@@ -2,34 +2,25 @@
 
 The plan lives in PLAN.md. This file holds only today's task cards.
 
-## Fri 27 Nov: appointments and patient screens
+## Sun 29 Nov
 
-### Naya: appointments backend
-- Goal: a patient books a doctor's slot, the state moves through
-  requested, confirmed, completed, cancelled, and two people cannot book the
-  same slot.
-- Acceptance criteria:
-  1. Doctor profile and availability slots (create and list).
-  2. Booking state machine with only legal transitions.
-  3. Double booking prevented (test with two simultaneous bookings).
-  4. Jitsi link attached to a confirmed appointment.
-  5. Authorization matrix: each role against each endpoint; patients see
-     only their own appointments; every read and write is audited.
-- Out of scope: chat, reminders, payments.
-- Test: `make check`; try booking the same slot twice.
+### Naya
+1. Apply the workflow upgrade: `python3 scripts/apply_upgrade.py`, commit, PR, merge.
+2. Invoices and payments ledger (thin).
+   - Goal: when an appointment is completed, the doctor can issue an invoice;
+     the patient sees it; the doctor marks it paid (cash).
+   - Acceptance criteria: invoice only for a completed appointment of that
+     doctor; one invoice per appointment; status issued, paid; amount is a
+     positive whole number with a currency code; patient sees only their own
+     invoices; every write audited; authorization matrix for all roles.
+   - Out of scope: card payments, clinic scoping, refunds.
 
-### Nadeem: patient screens
-- Goal: a patient manages their own profile, consents and access log from the UI.
-- Acceptance criteria:
-  1. Profile page (view and edit) using `/api/v1/patients/me/profile`.
-  2. Consents page: grant to a doctor by email with scope and expiry, list,
-     revoke (`/api/v1/consents`, `/consents/{id}/revoke`).
-  3. Access log page using `/api/v1/audit-logs/me`.
-  4. English and Arabic (RTL), works at 360px width, clear error messages.
-- Out of scope: doctor screens.
-- Test: `pnpm --dir frontend build`; click through as `patient@demo.example`.
+### Nadeem
+- Patient screens: profile (view, edit), consents (grant by doctor email with
+  scope and expiry, list, revoke), my access log. English and Arabic (RTL),
+  360px width, clear error messages. API: `/api/v1/patients/me/profile`,
+  `/api/v1/consents`, `/api/v1/audit-logs/me` (see `/docs` on the running API).
+- Open a draft PR today, even if unfinished.
 
 ### Both
-- Merge the workflow upgrade PR; run `make status` to see the plan.
-- Both can run the project outside Replit (docs/DEV_ENVIRONMENT.md).
-- AI provider feasibility test, VPN off first; record in DECISIONS.md.
+- AI provider feasibility test (VPN off first). Fill the table in DECISIONS.md.
