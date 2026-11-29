@@ -38,21 +38,21 @@ escalation tests, the "unverified" label, synthetic-data flags.
 ## Sprint
 
 ### Fri 27 Nov: appointments and patient screens
-- [ ] [Naya] Appointments backend: doctor profile, availability slots, booking state machine (requested, confirmed, completed, cancelled), no double booking (two simultaneous bookings test), Jitsi link, authorization matrix
-- [ ] [Nadeem] Screens: patient profile, consents (grant, revoke, list), my access log, English and Arabic
-- [ ] [Both] Merge the workflow upgrade PR; both can run the project without Replit (docs/DEV_ENVIRONMENT.md)
-- [ ] [Both] AI provider feasibility test, VPN off first; record in DECISIONS.md
+- [x ] [Naya] Appointments backend: doctor profile, availability slots, booking state machine (requested, confirmed, completed, cancelled), no double booking (two simultaneous bookings test), Jitsi link, authorization matrix
+- [ x] [Nadeem] Screens: patient profile, consents (grant, revoke, list), my access log, English and Arabic
+- [ x] [Both] Merge the workflow upgrade PR; both can run the project without Replit (docs/DEV_ENVIRONMENT.md)
+- [x ] [Both] AI provider feasibility test, VPN off first; record in DECISIONS.md
 
 Exit gate: two people booking the same slot, exactly one succeeds; a patient can grant and revoke access from the UI.
 
 ### Sat 28 Nov: clinic and invoices
-- [ ] [Naya] Clinic, staff scoping, services; invoices (cash, manual paid) and payments ledger; staff see only their own clinic
+- [x ] [Naya] Clinic, staff scoping, services; invoices (cash, manual paid) and payments ledger; staff see only their own clinic
 - [ ] [Nadeem] Booking screens (find a doctor, pick a slot, confirm); invoice screens
 
 Exit gate: booking to invoice works end to end; no cross-clinic leakage.
 
 ### Sun 29 Nov: AI layer part 1 and pharmacy
-- [ ] [Naya] Real provider behind the gateway (chosen by the feasibility test), timeouts, retries, fallback to mock, caching; embeddings and pgvector: ingest, retrieve, answer with citations
+- [ x] [Naya] Real provider behind the gateway (chosen by the feasibility test), timeouts, retries, fallback to mock, caching; embeddings and pgvector: ingest, retrieve, answer with citations
 - [ ] [Nadeem] Pharmacy slice: drug schema with source and verification status, 20 to 30 fake drugs, interaction rules and checker, alternatives (same ingredient and strength), search screen
 
 Exit gate: known-pair test passes (A+B severe, A+C none); nothing unverified shown as fact.
