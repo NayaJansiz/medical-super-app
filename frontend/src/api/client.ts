@@ -2,6 +2,7 @@ import {
   ApiError,
   type ApiErrorBody,
   type LoginBody,
+  type ProfileBody,
   type RegisterBody,
   type User,
 } from "./types";
@@ -126,4 +127,16 @@ export function logout(): Promise<void> {
 export function me(): Promise<User> {
   if (USE_MOCK) return mockMe();
   return request<User>("/me");
+}
+
+// The patient's own profile. No mock: these need the real API.
+export function getMyProfile(): Promise<ProfileBody> {
+  return request<ProfileBody>("/patients/me/profile");
+}
+
+export function saveMyProfile(body: ProfileBody): Promise<ProfileBody> {
+  return request<ProfileBody>("/patients/me/profile", {
+    method: "PUT",
+    body: JSON.stringify(body),
+  });
 }
