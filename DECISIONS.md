@@ -11,6 +11,8 @@
 | 2026-11-25 | Doctors find patient ids through GET /consents/received, not by guessing | Avoids ID enumeration; patient_id = patient_profiles.id | A |
 | 2026-11-25 | No break-glass (emergency) access in the 10-day build | Needs its own review and rules; on the post-demo list | A |
 | 2026-11-25 | audit_logs is append-only, has no foreign keys and no updated_at; reads and denials are committed to the log before data is returned | The log must survive and must not be editable; no access without a log row | A |
+| 2026-11-28 | Doctors create each slot explicitly (15 to 120 min, no overlaps); no weekly schedule | Simplest model that supports no-double-booking; schedules can generate slots later | A |
+| 2026-11-28 | A doctor is bookable only while their user is currently an active doctor | Same lesson as the consent role check: roles change, so check at access time | A |
 
 ## Feasibility table (fill on Day 1)
 | Service | Works for us? | Works from Syria? | Free limits | Fallback | Date checked |
