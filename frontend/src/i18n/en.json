@@ -42,7 +42,8 @@
     "welcome": "Welcome, {{name}}",
     "emailLabel": "Email",
     "roleLabel": "Role",
-    "logout": "Log out"
+    "logout": "Log out",
+    "profile": "My health profile"
   },
   "validation": {
     "required": "This field is required.",
@@ -54,6 +55,22 @@
     "INVALID_CREDENTIALS": "Wrong email or password.",
     "RATE_LIMITED": "Too many attempts. Please wait and try again.",
     "NETWORK": "Cannot reach the server. Check your connection.",
-    "GENERIC": "Something went wrong. Please try again."
+    "GENERIC": "Something went wrong. Please try again.",
+    "NOT_AUTHENTICATED": "Your session ended. Please log in again.",
+    "FORBIDDEN": "You are not allowed to do this."
+  },
+  "profile": {
+    "title": "My health profile",
+    "back": "Back to home",
+    "save": "Save",
+    "saving": "Saving...",
+    "saved": "Saved.",
+    "retry": "Try again",
+    "fields": {
+      "allergies": "Allergies",
+      "surgeries": "Surgeries",
+      "medical_history": "Medical history",
+      "medication_history": "Past medications"
+    }
   }
 }

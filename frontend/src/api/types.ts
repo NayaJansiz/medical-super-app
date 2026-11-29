@@ -28,6 +28,13 @@ export interface LoginBody {
   password: string;
 }
 
+export interface ProfileBody {
+  allergies: string | null;
+  surgeries: string | null;
+  medical_history: string | null;
+  medication_history: string | null;
+}
+
 export interface ApiErrorBody {
   error: {
     code: string;

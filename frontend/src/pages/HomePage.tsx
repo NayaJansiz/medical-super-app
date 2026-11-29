@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 
 import { useAuth } from "../auth/AuthContext";
 import LanguageSwitcher from "../components/LanguageSwitcher";
@@ -49,6 +49,15 @@ export default function HomePage() {
             <dd className="text-slate-900">{t(`roles.${user.role}`)}</dd>
           </div>
         </dl>
+
+        {user.role === "patient" ? (
+          <Link
+            to="/profile"
+            className="mt-6 block w-full rounded-xl bg-emerald-600 px-4 py-3 text-center text-base font-semibold text-white hover:bg-emerald-700"
+          >
+            {t("home.profile")}
+          </Link>
+        ) : null}
 
         <button
           type="button"
