@@ -2,6 +2,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { Navigate, Route, Routes } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useAuth } from "./auth/AuthContext";
+import ConsentsPage from "./pages/ConsentsPage";
 import HomePage from "./pages/HomePage";
 import LoginPage from "./pages/LoginPage";
 import ProfilePage from "./pages/ProfilePage";
@@ -125,6 +126,16 @@ export default function App() {
           <RequireAuth>
             <PatientOnly>
               <ProfilePage />
+            </PatientOnly>
+          </RequireAuth>
+        }
+      />
+      <Route
+        path="/consents"
+        element={
+          <RequireAuth>
+            <PatientOnly>
+              <ConsentsPage />
             </PatientOnly>
           </RequireAuth>
         }

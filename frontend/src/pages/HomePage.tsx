@@ -58,6 +58,14 @@ export default function HomePage() {
             {t("home.profile")}
           </Link>
         ) : null}
+        {user.role === "patient" ? (
+          <Link
+            to="/consents"
+            className="mt-3 block w-full rounded-xl border border-emerald-600 px-4 py-3 text-center text-base font-semibold text-emerald-700 hover:bg-emerald-50"
+          >
+            {t("home.consents")}
+          </Link>
+        ) : null}
 
         <button
           type="button"
