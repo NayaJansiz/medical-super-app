@@ -21,8 +21,11 @@ is_synthetic = true.
 - doctor_profiles (user_id unique, specialty) [built Day 4]; availability_slots
   (doctor_id, starts_at, ends_at) [built Day 4]: one bookable window, UTC,
   15 to 120 minutes, in the future, at most 90 days ahead, no overlaps per doctor
-- appointments (patient, doctor, slot, status, jitsi_url)
+- appointments (patient_id = patient_profiles.id, doctor_id = doctor_profiles.id,
+  slot_id, status, jitsi_url) [built Day 4]
   status: requested -> confirmed -> completed | cancelled
+  Double booking is stopped by a partial unique index on slot_id (any status
+  except cancelled). jitsi_url is set on confirm and shown only to its two parties
 - chat_messages (appointment or thread, sender, body)
 - chronic_readings (patient, type [glucose|bp|weight], value, taken_at)
 - notifications

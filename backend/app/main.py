@@ -5,6 +5,7 @@ from app.core.database import check_database_connection
 from app.core.errors import install_error_handlers
 from app.modules.audit.router import router as audit_router
 from app.modules.auth.router import router as auth_router
+from app.modules.care.appointments_router import router as appointments_router
 from app.modules.care.router import router as care_router
 from app.modules.records.router import router as records_router
 
@@ -13,6 +14,7 @@ install_error_handlers(app)
 app.include_router(auth_router)
 app.include_router(records_router)
 app.include_router(care_router)
+app.include_router(appointments_router)
 app.include_router(audit_router)
 
 
