@@ -1,5 +1,5 @@
-"""Create one fake user per role, a demo patient profile and one consent
-(all is_synthetic = true).
+"""Create one fake user per role, a demo patient profile and one consent,
+and a demo doctor profile with a few open slots (all is_synthetic = true).
 
 Run from the repo root:
     SEED_PASSWORD='choose-a-long-password' PYTHONPATH=backend \
@@ -20,6 +20,7 @@ from app.core.timeutil import utcnow
 from app.db import models  # noqa: F401
 from app.modules.auth.roles import Role
 from app.modules.auth.service import get_user_by_email, register_user
+from app.modules.care.models import AvailabilitySlot, DoctorProfile
 from app.modules.records.models import Consent, PatientProfile, Scope
 
 DEMO_DOMAIN = "demo.example"
@@ -86,6 +87,44 @@ def seed_records(db: Session) -> int:
     return created
 
 
+def seed_care(db: Session) -> int:
+    """Give the demo doctor a fake profile and three open slots."""
+    doctor = get_user_by_email(db, f"doctor@{DEMO_DOMAIN}")
+    if doctor is None:
+        return 0
+    created = 0
+    profile = db.scalar(select(DoctorProfile).where(DoctorProfile.user_id == doctor.id))
+    if profile is None:
+        profile = DoctorProfile(
+            user_id=doctor.id,
+            specialty="General practice (synthetic)",
+            is_synthetic=True,
+        )
+        db.add(profile)
+        db.flush()
+        created += 1
+    has_slots = db.scalar(
+        select(AvailabilitySlot).where(AvailabilitySlot.doctor_id == profile.id)
+    )
+    if has_slots is None:
+        first = utcnow().replace(hour=9, minute=0, second=0, microsecond=0) + timedelta(
+            days=2
+        )
+        for index in range(3):
+            start = first + timedelta(minutes=30 * index)
+            db.add(
+                AvailabilitySlot(
+                    doctor_id=profile.id,
+                    starts_at=start,
+                    ends_at=start + timedelta(minutes=30),
+                    is_synthetic=True,
+                )
+            )
+            created += 1
+    db.commit()
+    return created
+
+
 def main() -> None:
     password = os.getenv("SEED_PASSWORD", "")
     if len(password) < 8:
@@ -95,7 +134,11 @@ def main() -> None:
     with Session(database.engine) as db:
         created = seed_users(db, password)
         records = seed_records(db)
-    print(f"Seeded {created} synthetic user(s) and {records} record item(s).")
+        care = seed_care(db)
+    print(
+        f"Seeded {created} synthetic user(s), {records} record item(s) "
+        f"and {care} care item(s)."
+    )
 
 
 if __name__ == "__main__":

@@ -42,3 +42,18 @@ def test_seed_creates_demo_profile_and_consent_once(engine: Engine) -> None:
         consents = session.scalar(select(func.count()).select_from(Consent))
         assert (profiles, consents) == (1, 1)
         assert session.scalars(select(PatientProfile)).one().is_synthetic is True
+
+
+def test_seed_creates_demo_doctor_profile_and_slots_once(engine: Engine) -> None:
+    from sqlalchemy import func
+
+    from app.modules.care.models import AvailabilitySlot, DoctorProfile
+
+    with Session(engine) as session:
+        seed.seed_users(session, "a-long-demo-password")
+        assert seed.seed_care(session) == 4
+        assert seed.seed_care(session) == 0  # safe to run twice
+        profiles = session.scalar(select(func.count()).select_from(DoctorProfile))
+        slots = session.scalar(select(func.count()).select_from(AvailabilitySlot))
+        assert (profiles, slots) == (1, 3)
+        assert session.scalars(select(DoctorProfile)).one().is_synthetic is True

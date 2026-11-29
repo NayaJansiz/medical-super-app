@@ -18,7 +18,9 @@ is_synthetic = true.
   updated_at. outcome: success | denied. detail: short text, never patient content
 
 ## Digital care (Module 2)
-- doctor_profiles (user_id, specialty); availability_slots
+- doctor_profiles (user_id unique, specialty) [built Day 4]; availability_slots
+  (doctor_id, starts_at, ends_at) [built Day 4]: one bookable window, UTC,
+  15 to 120 minutes, in the future, at most 90 days ahead, no overlaps per doctor
 - appointments (patient, doctor, slot, status, jitsi_url)
   status: requested -> confirmed -> completed | cancelled
 - chat_messages (appointment or thread, sender, body)
