@@ -11,7 +11,12 @@ from app.core.timeutil import as_utc, utcnow
 from app.modules.audit import service as audit
 from app.modules.auth.models import User
 from app.modules.auth.roles import Role
-from app.modules.care.models import AvailabilitySlot, DoctorProfile
+from app.modules.care.models import (
+    Appointment,
+    AppointmentStatus,
+    AvailabilitySlot,
+    DoctorProfile,
+)
 from app.modules.care.schemas import (
     DoctorListItem,
     DoctorProfileOut,
@@ -102,12 +107,27 @@ def list_doctors(db: Session) -> list[DoctorListItem]:
     ]
 
 
-def _slot_out(slot: AvailabilitySlot) -> SlotOut:
+def booked_slot_ids(db: Session, slot_ids: list[uuid.UUID]) -> set[uuid.UUID]:
+    """Slots that hold an appointment in any status except cancelled."""
+    if not slot_ids:
+        return set()
+    return set(
+        db.scalars(
+            select(Appointment.slot_id).where(
+                Appointment.slot_id.in_(slot_ids),
+                Appointment.status != AppointmentStatus.CANCELLED.value,
+            )
+        ).all()
+    )
+
+
+def _slot_out(slot: AvailabilitySlot, *, is_booked: bool = False) -> SlotOut:
     return SlotOut(
         id=slot.id,
         doctor_id=slot.doctor_id,
         starts_at=slot.starts_at,
         ends_at=slot.ends_at,
+        is_booked=is_booked,
     )
 
 
@@ -159,11 +179,9 @@ def list_my_slots(db: Session, doctor: User, *, include_past: bool) -> list[Slot
         .order_by(AvailabilitySlot.starts_at)
     ).all()
     now = utcnow()
-    return [
-        _slot_out(slot)
-        for slot in slots
-        if include_past or as_utc(slot.starts_at) > now
-    ]
+    shown = [s for s in slots if include_past or as_utc(s.starts_at) > now]
+    booked = booked_slot_ids(db, [s.id for s in shown])
+    return [_slot_out(s, is_booked=s.id in booked) for s in shown]
 
 
 def delete_slot(db: Session, doctor: User, slot_id: uuid.UUID) -> None:
@@ -172,6 +190,15 @@ def delete_slot(db: Session, doctor: User, slot_id: uuid.UUID) -> None:
     # Someone else's slot looks exactly like a missing one.
     if profile is None or slot is None or slot.doctor_id != profile.id:
         raise AppError(404, "NOT_FOUND", "Slot not found.")
+    if (
+        db.scalar(select(Appointment.id).where(Appointment.slot_id == slot.id))
+        is not None
+    ):
+        raise AppError(
+            409,
+            "SLOT_HAS_APPOINTMENTS",
+            "This slot has appointments and cannot be deleted.",
+        )
     audit.log(
         db,
         actor_id=doctor.id,
@@ -192,4 +219,6 @@ def list_open_slots(db: Session, doctor_id: uuid.UUID) -> list[SlotOut]:
         .order_by(AvailabilitySlot.starts_at)
     ).all()
     now = utcnow()
-    return [_slot_out(slot) for slot in slots if as_utc(slot.starts_at) > now]
+    future = [s for s in slots if as_utc(s.starts_at) > now]
+    booked = booked_slot_ids(db, [s.id for s in future])
+    return [_slot_out(s) for s in future if s.id not in booked]

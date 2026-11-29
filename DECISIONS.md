@@ -13,6 +13,11 @@
 | 2026-11-25 | audit_logs is append-only, has no foreign keys and no updated_at; reads and denials are committed to the log before data is returned | The log must survive and must not be editable; no access without a log row | A |
 | 2026-11-28 | Doctors create each slot explicitly (15 to 120 min, no overlaps); no weekly schedule | Simplest model that supports no-double-booking; schedules can generate slots later | A |
 | 2026-11-28 | A doctor is bookable only while their user is currently an active doctor | Same lesson as the consent role check: roles change, so check at access time | A |
+| 2026-11-28 | Booking requires a patient profile (409 PROFILE_REQUIRED); appointment.patient_id = patient_profiles.id | Keeps ids and the patient's access log consistent with consents | A |
+| 2026-11-28 | An appointment does not give the doctor access to the patient's record; consent stays separate | Least privilege; the patient grants record access on purpose | A |
+| 2026-11-28 | Double booking is prevented by a database partial unique index, not only by app checks | Two simultaneous requests cannot both succeed; tested with threads and on Postgres | A |
+| 2026-11-28 | Patient or doctor may cancel until the slot starts; the doctor may confirm only before it starts and complete any time after confirming | Simple rules that keep the demo easy | A |
+| 2026-11-28 | Video link is JITSI_BASE_URL plus a random room name, created on confirm and shown only to the patient and the doctor | Unguessable; never derived from ids | A |
 
 ## Feasibility table (fill on Day 1)
 | Service | Works for us? | Works from Syria? | Free limits | Fallback | Date checked |

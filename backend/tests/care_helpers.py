@@ -36,3 +36,13 @@ def add_slot(client: TestClient, start_hours: float = 24, minutes: int = 30) -> 
 
 def slots_url(doctor_id: str) -> str:
     return f"{DOCTORS_URL}/{doctor_id}/slots"
+
+
+APPOINTMENTS_URL = "/api/v1/appointments"
+
+
+def book_slot(client: TestClient, slot_id: str) -> str:
+    """Log in as a patient with a profile first. Returns the appointment id."""
+    response = client.post(APPOINTMENTS_URL, json={"slot_id": slot_id})
+    assert response.status_code == 201, response.text
+    return str(response.json()["id"])

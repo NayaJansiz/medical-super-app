@@ -1,6 +1,6 @@
 import uuid
 from datetime import datetime, timedelta
-from typing import Annotated, Self
+from typing import Annotated, Literal, Self
 
 from pydantic import AwareDatetime, BaseModel, StringConstraints, model_validator
 
@@ -61,3 +61,22 @@ class SlotOut(BaseModel):
     doctor_id: uuid.UUID
     starts_at: datetime
     ends_at: datetime
+    is_booked: bool = False
+
+
+class AppointmentCreate(BaseModel):
+    slot_id: uuid.UUID
+
+
+class AppointmentOut(BaseModel):
+    id: uuid.UUID
+    status: Literal["requested", "confirmed", "completed", "cancelled"]
+    slot_id: uuid.UUID
+    starts_at: datetime
+    ends_at: datetime
+    doctor_id: uuid.UUID
+    doctor_name: str | None
+    specialty: str
+    patient_name: str | None
+    jitsi_url: str | None
+    created_at: datetime
