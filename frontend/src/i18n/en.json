@@ -43,7 +43,8 @@
     "emailLabel": "Email",
     "roleLabel": "Role",
     "logout": "Log out",
-    "profile": "My health profile"
+    "profile": "My health profile",
+    "consents": "Who can see my record"
   },
   "validation": {
     "required": "This field is required.",
@@ -71,6 +72,34 @@
       "surgeries": "Surgeries",
       "medical_history": "Medical history",
       "medication_history": "Past medications"
+    }
+  },
+  "consents": {
+    "title": "Consents",
+    "email": "Doctor's email",
+    "scope": "Access",
+    "read": "Read only",
+    "write": "Edit my record",
+    "expires": "Valid until",
+    "grant": "Give access",
+    "granted": "Access given.",
+    "listTitle": "My consents",
+    "empty": "You have not shared your record with anyone.",
+    "until": "until {{date}}",
+    "revoke": "Revoke",
+    "confirm": "Yes, revoke access",
+    "keep": "Cancel",
+    "status": {
+      "active": "Active",
+      "expired": "Expired",
+      "revoked": "Revoked"
+    },
+    "errors": {
+      "profile": "Save your health profile first.",
+      "exists": "This doctor already has this access.",
+      "revoked": "This consent is already revoked.",
+      "invalid": "Check the email and the date.",
+      "noDoctor": "No doctor found with this email."
     }
   }
 }

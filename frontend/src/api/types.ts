@@ -35,6 +35,22 @@ export interface ProfileBody {
   medication_history: string | null;
 }
 
+export type ConsentScope = "records:read" | "records:write";
+
+export interface GrantConsentBody {
+  grantee_email: string;
+  scope: ConsentScope;
+  expires_at: string;
+}
+
+export interface Consent {
+  id: string;
+  grantee_name: string | null;
+  scope: ConsentScope;
+  expires_at: string;
+  status: "active" | "expired" | "revoked";
+}
+
 export interface ApiErrorBody {
   error: {
     code: string;

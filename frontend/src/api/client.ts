@@ -1,6 +1,8 @@
 import {
   ApiError,
   type ApiErrorBody,
+  type Consent,
+  type GrantConsentBody,
   type LoginBody,
   type ProfileBody,
   type RegisterBody,
@@ -138,5 +140,22 @@ export function saveMyProfile(body: ProfileBody): Promise<ProfileBody> {
   return request<ProfileBody>("/patients/me/profile", {
     method: "PUT",
     body: JSON.stringify(body),
+  });
+}
+
+export function listConsents(): Promise<Consent[]> {
+  return request<Consent[]>("/consents");
+}
+
+export function grantConsent(body: GrantConsentBody): Promise<Consent> {
+  return request<Consent>("/consents", {
+    method: "POST",
+    body: JSON.stringify(body),
+  });
+}
+
+export function revokeConsent(id: string): Promise<Consent> {
+  return request<Consent>(`/consents/${encodeURIComponent(id)}/revoke`, {
+    method: "POST",
   });
 }
