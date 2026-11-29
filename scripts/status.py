@@ -16,6 +16,7 @@ PLAN = ROOT / "PLAN.md"
 
 HEADING = re.compile(r"^#{2,3} (?P<title>.+)$")
 TASK = re.compile(r"^- \[(?P<done>[ xX])\] (?:\[(?P<owner>[^\]]+)\] )?(?P<text>.+)$")
+BAD_BOX = re.compile(r"^- \[(?![ xX]\])[^\]]*\]")
 DATED = re.compile(r"^\w{3} (?P<day>\d{1,2}) (?P<mon>\w{3})")
 MONTHS = {
     m: i
@@ -40,6 +41,12 @@ class Section:
         if not match or match["mon"] not in MONTHS:
             return None
         return date(date.today().year, MONTHS[match["mon"]], int(match["day"]))
+
+
+def bad_checkboxes() -> list[int]:
+    """Line numbers whose checkbox is not exactly "[ ]" or "[x]"."""
+    lines = PLAN.read_text(encoding="utf-8").splitlines()
+    return [n for n, line in enumerate(lines, start=1) if BAD_BOX.match(line)]
 
 
 def parse_plan() -> list[Section]:
@@ -74,6 +81,17 @@ def git(*args: str) -> str:
     return result.stdout.strip()
 
 
+def warning() -> str:
+    bad = bad_checkboxes()
+    if not bad:
+        return ""
+    lines = ", ".join(str(n) for n in bad)
+    return (
+        f"WARNING: {len(bad)} checkbox(es) in PLAN.md are not written as "
+        f"'[ ]' or '[x]' (GitHub and this script ignore them): lines {lines}"
+    )
+
+
 def summary(sections: list[Section]) -> str:
     total = sum(len(s.tasks) for s in sections)
     done = sum(s.done for s in sections)
@@ -86,6 +104,8 @@ def summary(sections: list[Section]) -> str:
     ]
     for s in sections:
         lines.append(f"| {s.title} | {s.done}/{len(s.tasks)} |")
+    if warning():
+        lines += ["", f"**{warning()}**"]
     return "\n".join(lines)
 
 
@@ -131,6 +151,8 @@ def report(sections: list[Section]) -> str:
         for b in git("branch", "-r").splitlines()
         if "->" not in b and b.strip() != "origin/main"
     ]
+    if warning():
+        out += ["", warning()]
     out += ["", f"GIT: branch {branch}, {dirty} uncommitted file(s)"]
     out.append("Last commits on main:")
     log = git(
