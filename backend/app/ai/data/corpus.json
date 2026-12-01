@@ -1,0 +1,196 @@
+[
+  {
+    "id": "fever",
+    "title_en": "Fever",
+    "title_ar": "الحمى",
+    "text_en": "A fever is often the body's response to an infection. Rest and drinking fluids usually help. See a doctor if the fever is very high, lasts several days, or comes with a stiff neck, confusion, or trouble breathing.",
+    "text_ar": "الحمى غالبًا استجابة من الجسم لعدوى. الراحة وشرب السوائل تساعد عادةً. راجع الطبيب إذا كانت الحمى مرتفعة جدًا أو استمرت عدة أيام أو صاحبها تيبس في الرقبة أو ارتباك أو صعوبة في التنفس.",
+    "source": "Synthetic demo reference",
+    "verified": false,
+    "is_synthetic": true,
+    "keywords": [
+      "fever",
+      "high temperature",
+      "temperature",
+      "حمى",
+      "الحمى",
+      "سخونه",
+      "حراره",
+      "ارتفاع الحراره"
+    ]
+  },
+  {
+    "id": "headache",
+    "title_en": "Mild headache",
+    "title_ar": "الصداع الخفيف",
+    "text_en": "Mild headaches often improve with rest, fluids, and a quiet, dark room. See a doctor if headaches are frequent, keep getting worse, or follow a head injury.",
+    "text_ar": "الصداع الخفيف يتحسن غالبًا بالراحة وشرب السوائل والبقاء في غرفة هادئة معتمة. راجع الطبيب إذا كان الصداع متكررًا أو يزداد سوءًا أو جاء بعد إصابة في الرأس.",
+    "source": "Synthetic demo reference",
+    "verified": false,
+    "is_synthetic": true,
+    "keywords": [
+      "headache",
+      "head ache",
+      "migraine",
+      "صداع",
+      "شقيقه"
+    ]
+  },
+  {
+    "id": "sore-throat",
+    "title_en": "Sore throat",
+    "title_ar": "التهاب الحلق",
+    "text_en": "A sore throat is often caused by a viral infection and usually improves with rest, warm drinks, and fluids. See a doctor if it lasts more than a week or makes swallowing very difficult.",
+    "text_ar": "التهاب الحلق غالبًا سببه عدوى فيروسية ويتحسن عادةً بالراحة والمشروبات الدافئة والسوائل. راجع الطبيب إذا استمر أكثر من أسبوع أو جعل البلع صعبًا جدًا.",
+    "source": "Synthetic demo reference",
+    "verified": false,
+    "is_synthetic": true,
+    "keywords": [
+      "sore throat",
+      "throat pain",
+      "التهاب الحلق",
+      "الم الحلق",
+      "وجع الحلق",
+      "الم في الحلق"
+    ]
+  },
+  {
+    "id": "common-cold",
+    "title_en": "Common cold",
+    "title_ar": "نزلة البرد",
+    "text_en": "The common cold is caused by viruses and usually clears up on its own. Rest, fluids, and washing hands often help. See a doctor if symptoms get worse or last longer than expected.",
+    "text_ar": "نزلة البرد سببها فيروسات وتزول عادةً من تلقاء نفسها. الراحة والسوائل وغسل اليدين بانتظام تساعد. راجع الطبيب إذا ازدادت الأعراض سوءًا أو استمرت أطول من المتوقع.",
+    "source": "Synthetic demo reference",
+    "verified": false,
+    "is_synthetic": true,
+    "keywords": [
+      "common cold",
+      "cold",
+      "runny nose",
+      "cough",
+      "flu",
+      "نزله برد",
+      "نزلة برد",
+      "زكام",
+      "رشح",
+      "سعال",
+      "كحه"
+    ]
+  },
+  {
+    "id": "sleep",
+    "title_en": "Healthy sleep",
+    "title_ar": "النوم الصحي",
+    "text_en": "Regular sleep and wake times, a dark and quiet bedroom, and less screen time and caffeine in the evening can improve sleep. Talk to a doctor if poor sleep continues for weeks.",
+    "text_ar": "مواعيد نوم واستيقاظ منتظمة وغرفة مظلمة وهادئة وتقليل الشاشات والكافيين في المساء قد تحسن النوم. تحدث إلى الطبيب إذا استمر اضطراب النوم لأسابيع.",
+    "source": "Synthetic demo reference",
+    "verified": false,
+    "is_synthetic": true,
+    "keywords": [
+      "sleep",
+      "insomnia",
+      "cant sleep",
+      "نوم",
+      "النوم",
+      "ارق",
+      "الارق"
+    ]
+  },
+  {
+    "id": "dehydration",
+    "title_en": "Diarrhea and dehydration",
+    "title_ar": "الإسهال والجفاف",
+    "text_en": "With mild diarrhea or vomiting, small frequent sips of fluids help prevent dehydration. See a doctor if there is blood in the stool, signs of dehydration, or symptoms last more than a couple of days.",
+    "text_ar": "عند الإسهال أو القيء الخفيف تساعد رشفات صغيرة ومتكررة من السوائل على منع الجفاف. راجع الطبيب إذا ظهر دم في البراز أو علامات جفاف أو استمرت الأعراض أكثر من يومين.",
+    "source": "Synthetic demo reference",
+    "verified": false,
+    "is_synthetic": true,
+    "keywords": [
+      "diarrhea",
+      "diarrhoea",
+      "dehydration",
+      "vomiting",
+      "stomach flu",
+      "اسهال",
+      "الاسهال",
+      "جفاف",
+      "الجفاف",
+      "استفراغ",
+      "قيء"
+    ]
+  },
+  {
+    "id": "blood-pressure",
+    "title_en": "High blood pressure",
+    "title_ar": "ارتفاع ضغط الدم",
+    "text_en": "High blood pressure often has no symptoms, so it is found by measuring it. Less salt, regular activity, a healthy weight, and not smoking can help. A doctor decides on any treatment.",
+    "text_ar": "ارتفاع ضغط الدم غالبًا بلا أعراض، لذلك يُكتشف بقياسه. تقليل الملح والنشاط المنتظم والوزن الصحي وترك التدخين قد تساعد. الطبيب هو من يقرر أي علاج.",
+    "source": "Synthetic demo reference",
+    "verified": false,
+    "is_synthetic": true,
+    "keywords": [
+      "blood pressure",
+      "hypertension",
+      "ضغط الدم",
+      "ارتفاع الضغط",
+      "الضغط"
+    ]
+  },
+  {
+    "id": "diabetes",
+    "title_en": "Type 2 diabetes",
+    "title_ar": "السكري من النوع الثاني",
+    "text_en": "Type 2 diabetes is managed with healthy eating, regular activity, and medicines prescribed by a doctor. Regular check-ups help catch problems early.",
+    "text_ar": "يُدار السكري من النوع الثاني بالأكل الصحي والنشاط المنتظم والأدوية التي يصفها الطبيب. الفحوص الدورية تساعد على اكتشاف المشكلات مبكرًا.",
+    "source": "Synthetic demo reference",
+    "verified": false,
+    "is_synthetic": true,
+    "keywords": [
+      "diabetes",
+      "blood sugar",
+      "glucose",
+      "السكري",
+      "سكر الدم",
+      "السكر"
+    ]
+  },
+  {
+    "id": "hand-washing",
+    "title_en": "Hand washing",
+    "title_ar": "غسل اليدين",
+    "text_en": "Washing hands with soap and water for at least twenty seconds, especially before eating and after using the toilet, helps stop infections from spreading.",
+    "text_ar": "غسل اليدين بالماء والصابون لمدة عشرين ثانية على الأقل، خصوصًا قبل الأكل وبعد استخدام المرحاض، يساعد على منع انتشار العدوى.",
+    "source": "Synthetic demo reference",
+    "verified": false,
+    "is_synthetic": true,
+    "keywords": [
+      "hand washing",
+      "handwashing",
+      "wash hands",
+      "wash my hands",
+      "hygiene",
+      "غسل اليدين",
+      "غسل الايدي",
+      "نظافه اليدين"
+    ]
+  },
+  {
+    "id": "sun-protection",
+    "title_en": "Sun and heat protection",
+    "title_ar": "الوقاية من الشمس والحرارة",
+    "text_en": "To prevent sunburn and heat illness, use shade, wear a hat, use sunscreen, and drink plenty of fluids. Cool a sunburn with cool water and see a doctor for blistering or fever.",
+    "text_ar": "للوقاية من حروق الشمس والإجهاد الحراري استخدم الظل وارتد قبعة واستعمل واقي الشمس واشرب كثيرًا من السوائل. برّد حروق الشمس بماء بارد وراجع الطبيب عند ظهور فقاعات أو حمى.",
+    "source": "Synthetic demo reference",
+    "verified": false,
+    "is_synthetic": true,
+    "keywords": [
+      "sunburn",
+      "sun burn",
+      "sunscreen",
+      "heat exhaustion",
+      "حروق الشمس",
+      "لفحه شمس",
+      "واقي الشمس"
+    ]
+  }
+]
