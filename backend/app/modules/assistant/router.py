@@ -1,0 +1,85 @@
+"""POST /api/v1/assistant/chat: the safe health assistant.
+
+Allowed: any logged-in user. The assistant never reads patient records, so it
+needs no consent check. Each call writes one audit row (action
+assistant.chat, outcome in `detail`). The question text is NOT stored.
+A small per-user rate limit protects the model budget.
+"""
+
+import time
+import uuid
+from collections import defaultdict, deque
+from typing import Annotated
+
+from fastapi import APIRouter
+from pydantic import BaseModel, StringConstraints
+
+from app.ai.assistant import Citation, answer
+from app.core.errors import AppError
+from app.modules.audit import service as audit
+from app.modules.auth.deps import CurrentUser, DbSession
+
+router = APIRouter(prefix="/api/v1")
+
+RATE_LIMIT_CALLS = 20
+RATE_LIMIT_WINDOW_SECONDS = 60.0
+
+Question = Annotated[
+    str, StringConstraints(strip_whitespace=True, min_length=1, max_length=1000)
+]
+
+_recent_calls: dict[uuid.UUID, deque[float]] = defaultdict(deque)
+
+
+def reset_rate_limits() -> None:
+    """For tests."""
+    _recent_calls.clear()
+
+
+def _check_rate_limit(user_id: uuid.UUID) -> None:
+    now = time.monotonic()
+    calls = _recent_calls[user_id]
+    while calls and now - calls[0] > RATE_LIMIT_WINDOW_SECONDS:
+        calls.popleft()
+    if len(calls) >= RATE_LIMIT_CALLS:
+        raise AppError(429, "RATE_LIMITED", "Too many questions. Please wait a minute.")
+    calls.append(now)
+
+
+class ChatRequest(BaseModel):
+    question: Question
+
+
+class ChatResponse(BaseModel):
+    outcome: str
+    text: str
+    language: str
+    citations: list[Citation]
+    unverified: bool
+    emergency_categories: list[str]
+
+
+@router.post("/assistant/chat", response_model=ChatResponse)
+def chat(payload: ChatRequest, user: CurrentUser, db: DbSession) -> ChatResponse:
+    """Allowed: any logged-in role. See the module docstring."""
+    _check_rate_limit(user.id)
+    result = answer(payload.question)
+    detail: str = result.outcome
+    if result.emergency_categories:
+        detail += ":" + ",".join(result.emergency_categories)
+    audit.log(
+        db,
+        actor_id=user.id,
+        action="assistant.chat",
+        resource_type="assistant",
+        detail=detail,
+    )
+    db.commit()
+    return ChatResponse(
+        outcome=result.outcome,
+        text=result.text,
+        language=result.language,
+        citations=result.citations,
+        unverified=result.unverified,
+        emergency_categories=result.emergency_categories,
+    )
