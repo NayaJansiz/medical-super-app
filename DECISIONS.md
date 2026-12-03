@@ -22,6 +22,12 @@
 | 2026-12-03 | A dose is never returned unless the drug is verified; every answer carries verification_status and a notice | SAFETY_RULES.md and AGENTS.md rule 8 | A |
 | 2026-12-03 | "No interaction found" is reported as severity none with an unverified label and "not proof of safety" | Absence of a rule is not evidence | A |
 | 2026-12-03 | Drug and interaction lookups are not audited | Reference data, no patient data involved | A |
+| 2026-12-03 | Lab flags are computed on the server from the range matching sex and age; the client cannot send a flag | Single source of truth, testable with boundary values | A |
+| 2026-12-03 | Lab staff supply sex and age with each result (stored on the result); patient_profiles is not changed | Avoids a migration on an existing table; labs record this on the request anyway | A |
+| 2026-12-03 | Lab staff find a patient by email; unknown email, non-patient and no profile all return the same 404, audited as denied | No ID enumeration, no leak of who exists | A |
+| 2026-12-03 | Results are saved unconfirmed; patients and doctors see confirmed ones only; any lab_staff or super_admin may confirm (no second-person rule in the demo) | Keeps the demo to one lab account; a four-eyes rule is on the post-demo list | A |
+| 2026-12-03 | A lab result stays "unverified" until confirmed and while its reference range is unverified; the range used is stored on the result | Seeded ranges are invented; later range edits must not rewrite history | A |
+| 2026-12-03 | Scope decision: nothing is cut for the demo; work is split into chunks with handoffs (handoff/) | Naya's call on Thu 3 Dec | Naya |
 
 ## Feasibility table (fill on Day 1)
 | Service | Works for us? | Works from Syria? | Free limits | Fallback | Date checked |

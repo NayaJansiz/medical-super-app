@@ -21,6 +21,9 @@ The plan lives in PLAN.md. This file holds only today's task cards.
 3. One Playwright flow, demo script, user guide per role, known limitations.
 
 ### Rules for today
-- No new features after midday. Bug fixes only.
+- Nothing is cut and there is no midday freeze (Naya, Thu 3 Dec). Work the chunks in handoff/.
 - Never cut: authorization matrix tests, audit log, consent, emergency
   escalation tests, the "unverified" label, synthetic-data flags.
+
+### Handoffs
+Start every Claude chat with the START PROMPT in handoff/README.md. The baton is handoff/STATE.md.
