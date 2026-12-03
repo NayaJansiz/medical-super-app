@@ -2,25 +2,25 @@
 
 The plan lives in PLAN.md. This file holds only today's task cards.
 
-## Sun 29 Nov
+## Thu 3 Dec: final day
 
 ### Naya
-1. Apply the workflow upgrade: `python3 scripts/apply_upgrade.py`, commit, PR, merge.
-2. Invoices and payments ledger (thin).
-   - Goal: when an appointment is completed, the doctor can issue an invoice;
-     the patient sees it; the doctor marks it paid (cash).
-   - Acceptance criteria: invoice only for a completed appointment of that
-     doctor; one invoice per appointment; status issued, paid; amount is a
-     positive whole number with a currency code; patient sees only their own
-     invoices; every write audited; authorization matrix for all roles.
-   - Out of scope: card payments, clinic scoping, refunds.
+1. Merge in this order, each PR approved by Nadeem: workflow upgrade, billing,
+   assistant endpoint.
+2. Hardening-lite: security headers, CORS, login rate limiting, audit_logs
+   append-only trigger (migration).
+3. Feasibility test (VPN off) and the DECISIONS.md table.
+4. Break-it session with Nadeem, the "fill with real data" guide, tag
+   `v0.1.0-demo`, freeze `main`.
 
 ### Nadeem
-- Patient screens: profile (view, edit), consents (grant by doctor email with
-  scope and expiry, list, revoke), my access log. English and Arabic (RTL),
-  360px width, clear error messages. API: `/api/v1/patients/me/profile`,
-  `/api/v1/consents`, `/api/v1/audit-logs/me` (see `/docs` on the running API).
-- Open a draft PR today, even if unfinished.
+1. Screens in order: my access log, booking and doctor, invoices, assistant
+   chat. One small PR each, merged on green CI.
+2. Review Naya's PRs when tagged (upgrade, billing, assistant endpoint,
+   hardening, and #18 after the fact).
+3. One Playwright flow, demo script, user guide per role, known limitations.
 
-### Both
-- AI provider feasibility test (VPN off first). Fill the table in DECISIONS.md.
+### Rules for today
+- No new features after midday. Bug fixes only.
+- Never cut: authorization matrix tests, audit log, consent, emergency
+  escalation tests, the "unverified" label, synthetic-data flags.
