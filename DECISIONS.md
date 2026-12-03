@@ -32,6 +32,8 @@
 | 2026-12-03 | A quiz serves up to `count` questions (fewer if the bank is smaller, 409 if none); unanswered counts as wrong; one submission per attempt, enforced by a conditional update | Simple, and two simultaneous submissions cannot both succeed | A |
 | 2026-12-03 | Served questions also return `source` and `is_synthetic` (added to the frozen contract) | The B2 card requires every question to show its source | A |
 | 2026-12-03 | Seeded courses and questions are about invented things only; super_admin may publish any question, including their own | No invented text can be mistaken for medical teaching; demo has no second reviewer | A |
+| 2026-12-03 | Dashboard returns counts only and is not audited; lab_staff counts their own entries; average_score is the mean percentage of submitted attempts | No record content leaves; raw scores of different quiz lengths cannot be averaged | A |
+| 2026-12-03 | CSV import: bad file rejected whole, bad rows reported and good rows saved; unknown columns rejected; duplicates matched ignoring case; imported rows are unverified and is_synthetic | A file can never mark itself verified; the project holds synthetic data only | A |
 
 ## Feasibility table (fill on Day 1)
 | Service | Works for us? | Works from Syria? | Free limits | Fallback | Date checked |

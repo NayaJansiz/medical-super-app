@@ -64,3 +64,16 @@ class InteractionResult(BaseModel):
     overall_severity: SeverityName
     verification_status: VerificationName
     notice: str = NOTICE
+
+
+class RowError(BaseModel):
+    row: int
+    message: str
+
+
+class ImportResult(BaseModel):
+    """On a dry run, created is how many rows would be created."""
+
+    created: int
+    skipped: int
+    errors: list[RowError]

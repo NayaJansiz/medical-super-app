@@ -10,6 +10,7 @@ from app.modules.auth.router import router as auth_router
 from app.modules.billing.router import router as billing_router
 from app.modules.care.appointments_router import router as appointments_router
 from app.modules.care.router import router as care_router
+from app.modules.dashboard.router import router as dashboard_router
 from app.modules.education.router import router as education_router
 from app.modules.lab.router import router as lab_router
 from app.modules.pharmacy.router import router as pharmacy_router
@@ -28,6 +29,7 @@ app.include_router(education_router)
 app.include_router(appointments_router)
 app.include_router(audit_router)
 app.include_router(assistant_router)
+app.include_router(dashboard_router)
 
 
 class HealthResponse(BaseModel):

@@ -53,7 +53,7 @@ Merge pipeline (Naya), in this order. Nadeem approves each (TEAM.md).
 Backend chunks (Naya, one Claude chat each, details in handoff/NAYA.md).
 - [x] [Naya] B1 Lab backend: tests, reference ranges, results, flags
 - [x] [Naya] B2 Education and quiz backend
-- [ ] [Naya] B3 Dashboard counts and CSV drug import
+- [x] [Naya] B3 Dashboard counts and CSV drug import
 - [ ] [Naya] B4 Real AI provider and feasibility script
 - [ ] [Naya] B5 Clinic staff scoping
 - [ ] [Naya] B6 Care extras: chat, reminders, chronic readings, notifications
