@@ -21,6 +21,7 @@ from app.db import models  # noqa: F401
 from app.modules.auth.roles import Role
 from app.modules.auth.service import get_user_by_email, register_user
 from app.modules.care.models import AvailabilitySlot, DoctorProfile
+from app.modules.lab.models import LabTest, ReferenceRange
 from app.modules.pharmacy.models import Drug, InteractionRule
 from app.modules.pharmacy.service import pair_key
 from app.modules.records.models import Consent, PatientProfile, Scope
@@ -224,6 +225,85 @@ def seed_pharmacy(db: Session) -> int:
     return created
 
 
+# code, name, unit, then (sex, age_min, age_max, low, high, critical_low, critical_high)
+DEMO_LAB: list[
+    tuple[str, str, str, list[tuple[str, int, int, float, float, float, float]]]
+] = [
+    ("GLU", "Fasting glucose", "mg/dL", [("any", 18, 120, 70, 99, 40, 400)]),
+    (
+        "HGB",
+        "Hemoglobin",
+        "g/dL",
+        [
+            ("male", 18, 120, 13.5, 17.5, 7, 20),
+            ("female", 18, 120, 12.0, 15.5, 7, 20),
+            ("any", 0, 17, 11.0, 15.5, 7, 20),
+        ],
+    ),
+    ("WBC", "White blood cells", "10^3/uL", [("any", 0, 120, 4.0, 11.0, 2.0, 30.0)]),
+    (
+        "CREA",
+        "Creatinine",
+        "mg/dL",
+        [
+            ("male", 18, 120, 0.7, 1.3, 0.2, 7.0),
+            ("female", 18, 120, 0.6, 1.1, 0.2, 7.0),
+        ],
+    ),
+    ("K", "Potassium", "mmol/L", [("any", 0, 120, 3.5, 5.0, 2.5, 6.5)]),
+]
+LAB_SOURCE = (
+    "Synthetic teaching values, not a clinical reference (invented for the demo)"
+)
+
+
+def seed_lab(db: Session) -> int:
+    """Invented lab tests and ranges, all unverified and synthetic."""
+    created = 0
+    for code, name, unit, bands in DEMO_LAB:
+        test = db.scalar(select(LabTest).where(LabTest.code == code))
+        if test is None:
+            test = LabTest(
+                code=code,
+                name=name,
+                unit=unit,
+                source=LAB_SOURCE,
+                verification_status="unverified",
+                is_synthetic=True,
+            )
+            db.add(test)
+            db.flush()
+            created += 1
+        for sex, age_min, age_max, low, high, crit_low, crit_high in bands:
+            known = db.scalar(
+                select(ReferenceRange).where(
+                    ReferenceRange.test_id == test.id,
+                    ReferenceRange.sex == sex,
+                    ReferenceRange.age_min_years == age_min,
+                    ReferenceRange.age_max_years == age_max,
+                )
+            )
+            if known is None:
+                db.add(
+                    ReferenceRange(
+                        test_id=test.id,
+                        sex=sex,
+                        age_min_years=age_min,
+                        age_max_years=age_max,
+                        low=low,
+                        high=high,
+                        critical_low=crit_low,
+                        critical_high=crit_high,
+                        source=LAB_SOURCE,
+                        verification_status="unverified",
+                        is_synthetic=True,
+                    )
+                )
+                created += 1
+    db.commit()
+    return created
+
+
 def main() -> None:
     password = os.getenv("SEED_PASSWORD", "")
     if len(password) < 8:
@@ -235,9 +315,10 @@ def main() -> None:
         records = seed_records(db)
         care = seed_care(db)
         pharmacy = seed_pharmacy(db)
+        lab = seed_lab(db)
     print(
         f"Seeded {created} synthetic user(s), {records} record item(s), "
-        f"{care} care item(s) and {pharmacy} pharmacy item(s)."
+        f"{care} care item(s), {pharmacy} pharmacy item(s) and {lab} lab item(s)."
     )
 
 

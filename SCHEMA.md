@@ -45,8 +45,8 @@ is_synthetic = true.
 - medication_reminders; adherence_logs
 
 ## Lab and radiology (Module 5)
-- lab_tests; reference_ranges (test, age band, sex, low, high)
-- lab_results (patient, test, value, flag, entered_by, confirmed)
+- lab_tests (code, name, unit, source, verification_status) [built Dec 3]; reference_ranges (test, sex male|female|any, age band, low, high, critical_low, critical_high, source, verification_status) [built Dec 3]
+- lab_results (patient_id = patient_profiles.id, test, value, sex, age_years, taken_at, flag, range snapshot, entered_by, confirmed, confirmed_by) [built Dec 3]. Flag computed on the server; patients and doctors see confirmed results only
 - imaging_studies (patient, modality, file_id, metadata)
 
 ## AI (Module 6)
