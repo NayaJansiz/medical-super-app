@@ -2,7 +2,14 @@
 
 from app.modules.audit import models as audit_models
 from app.modules.auth import models as auth_models
+from app.modules.billing import models as billing_models
 from app.modules.care import models as care_models
 from app.modules.records import models as records_models
 
-__all__ = ["audit_models", "auth_models", "care_models", "records_models"]
+__all__ = [
+    "audit_models",
+    "auth_models",
+    "billing_models",
+    "care_models",
+    "records_models",
+]
