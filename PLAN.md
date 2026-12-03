@@ -6,8 +6,9 @@ end-to-end tests, demo material).
 Deadline: Replit Core ends **Thu 3 Dec**. Today is the final day. The scope
 below was cut on Thu 3 Dec to what can be finished and verified today.
 
-Last verified against `main` on Thu 3 Dec (`b19b66d`): 452 backend tests pass,
-golden set 40/40, ruff and mypy clean.
+Last verified against `main` on Thu 3 Dec (`b2c8377`): 557 backend tests pass,
+golden set 40/40, ruff and mypy clean, migrations 0001 to 0007 run on
+Postgres 16 with no drift, audit_logs trigger tested on Postgres.
 
 Rule: a box is ticked only in the PR that merges the work, as exactly `[x]`.
 Check progress any time with `make status` (or ask Claude to check the repo).
@@ -20,6 +21,9 @@ Check progress any time with `make status` (or ask Claude to check the repo).
 - [x] [Naya] Appointments backend: doctor profile, availability slots, booking state machine, Jitsi link, double-booking race test (#12, #13)
 - [x] [Nadeem] Patient profile and consents screens (#16, #17)
 - [x] [Naya] AI safety layer on the mock provider: keyword emergency triage before any model call, safety prompt v1, output filter, citations from a seeded corpus, golden set of 40, prompt-injection tests (#18)
+- [x] [Naya] Invoices and payments ledger (#20)
+- [x] [Naya] Assistant endpoint `POST /api/v1/assistant/chat` (#21)
+- [x] [Naya] Hardening-lite: security headers, CORS, login rate limiting, Postgres trigger making audit_logs append-only (#22)
 
 ## Demo scope (final)
 **Must:** invoices; AI assistant with citations, emergency triage and the
@@ -43,9 +47,6 @@ escalation tests, the "unverified" label, synthetic-data flags.
 
 Merge pipeline (Naya), in this order. Nadeem approves each (TEAM.md).
 - [ ] [Naya] Apply the workflow upgrade: `python3 scripts/apply_upgrade.py`, PR, merge (adds the Postgres migrations job to CI)
-- [ ] [Naya] Invoices and payments ledger (billing-backend.zip, 440 tests): PR, wait for the Postgres migrations job, merge
-- [ ] [Naya] Assistant endpoint `POST /api/v1/assistant/chat` (after billing is merged, or CI fails at import): PR, merge
-- [ ] [Naya] Hardening-lite: security headers, CORS, login rate limiting, Postgres trigger making audit_logs append-only (migration, Nadeem approves)
 - [ ] [Both] AI provider feasibility test, VPN off first; fill the table in DECISIONS.md
 
 Screens (Nadeem), in this order. One small PR each.
@@ -70,10 +71,8 @@ screens (keep the API)  3. assistant chat screen (keep the API)  4. Playwright
 beyond the login check. Never cut anything on the Never cut list.
 
 ## Risks
-- One day left. Billing, the assistant endpoint and the upgrade are built but
-  not merged, and Nadeem's screens depend on them.
-- The assistant-endpoint PR fails at import until billing is merged (its
-  `main.py` also registers billing). Merge billing first.
+- One day left. The backend is merged (billing, assistant, hardening). No new
+  screen has been merged since Sun 29 Nov, so the screens are the main risk.
 - AI provider access from Syria is unverified until the feasibility test.
 - The reference corpus is synthetic and unverified, and the AI provider is a
   mock. Say so in the demo and in the known-limitations list.
