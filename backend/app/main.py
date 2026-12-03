@@ -3,6 +3,7 @@ from pydantic import BaseModel
 
 from app.core.database import check_database_connection
 from app.core.errors import install_error_handlers
+from app.modules.assistant.router import router as assistant_router
 from app.modules.audit.router import router as audit_router
 from app.modules.auth.router import router as auth_router
 from app.modules.billing.router import router as billing_router
@@ -18,6 +19,7 @@ app.include_router(billing_router)
 app.include_router(care_router)
 app.include_router(appointments_router)
 app.include_router(audit_router)
+app.include_router(assistant_router)
 
 
 class HealthResponse(BaseModel):
