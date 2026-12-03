@@ -18,6 +18,10 @@
 | 2026-11-28 | Double booking is prevented by a database partial unique index, not only by app checks | Two simultaneous requests cannot both succeed; tested with threads and on Postgres | A |
 | 2026-11-28 | Patient or doctor may cancel until the slot starts; the doctor may confirm only before it starts and complete any time after confirming | Simple rules that keep the demo easy | A |
 | 2026-11-28 | Video link is JITSI_BASE_URL plus a random room name, created on confirm and shown only to the patient and the doctor | Unguessable; never derived from ids | A |
+| 2026-12-03 | Pharmacy is read-only for patient, doctor, pharmacist and super_admin; every seeded drug and rule is unverified and synthetic | Safe default; verification needs a real reviewer and sources | A |
+| 2026-12-03 | A dose is never returned unless the drug is verified; every answer carries verification_status and a notice | SAFETY_RULES.md and AGENTS.md rule 8 | A |
+| 2026-12-03 | "No interaction found" is reported as severity none with an unverified label and "not proof of safety" | Absence of a rule is not evidence | A |
+| 2026-12-03 | Drug and interaction lookups are not audited | Reference data, no patient data involved | A |
 
 ## Feasibility table (fill on Day 1)
 | Service | Works for us? | Works from Syria? | Free limits | Fallback | Date checked |

@@ -21,6 +21,8 @@ from app.db import models  # noqa: F401
 from app.modules.auth.roles import Role
 from app.modules.auth.service import get_user_by_email, register_user
 from app.modules.care.models import AvailabilitySlot, DoctorProfile
+from app.modules.pharmacy.models import Drug, InteractionRule
+from app.modules.pharmacy.service import pair_key
 from app.modules.records.models import Consent, PatientProfile, Scope
 
 DEMO_DOMAIN = "demo.example"
@@ -125,6 +127,103 @@ def seed_care(db: Session) -> int:
     return created
 
 
+SYNTHETIC_SOURCE = "Synthetic demo data (not medical advice)"
+DEMO_TEXT = "Synthetic demo text. Not real medical information."
+
+# (brand, active ingredient, strength, form). All names are invented.
+DEMO_DRUGS = [
+    ("Alphamed 100", "alpharin", "100 mg", "tablet"),
+    ("Alphamed 200", "alpharin", "200 mg", "tablet"),
+    ("Alphafast 100", "alpharin", "100 mg", "tablet"),
+    ("Betazol 50", "betazol", "50 mg", "tablet"),
+    ("Betazol 100", "betazol", "100 mg", "tablet"),
+    ("Zolbeta 50", "betazol", "50 mg", "tablet"),
+    ("Gammavir 250", "gammavir", "250 mg", "tablet"),
+    ("Gammavir Syrup", "gammavir", "250 mg/5 ml", "syrup"),
+    ("Deltacin 500", "deltacin", "500 mg", "capsule"),
+    ("Delta-C 500", "deltacin", "500 mg", "capsule"),
+    ("Epsilomide 10", "epsilomide", "10 mg", "tablet"),
+    ("Epsilo 10", "epsilomide", "10 mg", "tablet"),
+    ("Zetapril 5", "zetapril", "5 mg", "tablet"),
+    ("Zetapril 10", "zetapril", "10 mg", "tablet"),
+    ("Thetamed 20", "thetamed", "20 mg", "tablet"),
+    ("Iotanex 75", "iotanex", "75 mg", "capsule"),
+    ("Kappadone 5", "kappadone", "5 mg", "tablet"),
+    ("Kappadone 10", "kappadone", "10 mg", "tablet"),
+    ("Lambdarin 400", "lambdarin", "400 mg", "tablet"),
+    ("Mutavir 150", "mutavir", "150 mg", "tablet"),
+    ("Nuzole 25", "nuzole", "25 mg", "tablet"),
+    ("Nuzo-Fast 25", "nuzole", "25 mg", "tablet"),
+    ("Xipril 40", "xipril", "40 mg", "tablet"),
+    ("Omicrin 1 g", "omicrin", "1 g", "sachet"),
+]
+
+# (ingredient, ingredient, severity). alpharin + gammavir has no rule on purpose.
+DEMO_RULES = [
+    ("alpharin", "betazol", "severe"),
+    ("alpharin", "deltacin", "moderate"),
+    ("betazol", "epsilomide", "moderate"),
+    ("gammavir", "zetapril", "minor"),
+    ("deltacin", "thetamed", "severe"),
+    ("epsilomide", "kappadone", "minor"),
+    ("lambdarin", "zetapril", "moderate"),
+    ("iotanex", "mutavir", "severe"),
+    ("nuzole", "xipril", "minor"),
+    ("kappadone", "omicrin", "minor"),
+]
+
+
+def seed_pharmacy(db: Session) -> int:
+    """Invented drugs and interaction rules, all unverified and synthetic."""
+    created = 0
+    for brand, ingredient, strength, form in DEMO_DRUGS:
+        exists = db.scalar(
+            select(Drug).where(Drug.brand == brand, Drug.strength == strength)
+        )
+        if exists is None:
+            db.add(
+                Drug(
+                    brand=brand,
+                    active_ingredient=ingredient,
+                    strength=strength,
+                    form=form,
+                    manufacturer="Synthetic Pharma (invented)",
+                    indications=DEMO_TEXT,
+                    contraindications=DEMO_TEXT,
+                    dose_guidance="Synthetic demo dose text. Never use as a real dose.",
+                    source=SYNTHETIC_SOURCE,
+                    verification_status="unverified",
+                    is_synthetic=True,
+                )
+            )
+            created += 1
+    for first, second, severity in DEMO_RULES:
+        a, b = pair_key(first, second)
+        known_rule = db.scalar(
+            select(InteractionRule).where(
+                InteractionRule.ingredient_a == a, InteractionRule.ingredient_b == b
+            )
+        )
+        if known_rule is None:
+            db.add(
+                InteractionRule(
+                    ingredient_a=a,
+                    ingredient_b=b,
+                    severity=severity,
+                    description=(
+                        f"Synthetic demo rule ({severity}). Invented for the demo; "
+                        "not real medical information."
+                    ),
+                    source=SYNTHETIC_SOURCE,
+                    verification_status="unverified",
+                    is_synthetic=True,
+                )
+            )
+            created += 1
+    db.commit()
+    return created
+
+
 def main() -> None:
     password = os.getenv("SEED_PASSWORD", "")
     if len(password) < 8:
@@ -135,9 +234,10 @@ def main() -> None:
         created = seed_users(db, password)
         records = seed_records(db)
         care = seed_care(db)
+        pharmacy = seed_pharmacy(db)
     print(
-        f"Seeded {created} synthetic user(s), {records} record item(s) "
-        f"and {care} care item(s)."
+        f"Seeded {created} synthetic user(s), {records} record item(s), "
+        f"{care} care item(s) and {pharmacy} pharmacy item(s)."
     )
 
 

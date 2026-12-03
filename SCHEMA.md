@@ -35,11 +35,13 @@ is_synthetic = true.
 - invoices (appointment, patient, amount, status); payments_ledger
 
 ## Pharmacy (Module 4)
-- drugs (brand, active_ingredient, strength, form, manufacturer,
+- drugs (brand, active_ingredient [lower-case], strength, form, manufacturer,
   indications, contraindications, dose_guidance, source,
-  verification_status)
-- interaction_rules (ingredient_a, ingredient_b, severity, source,
-  verification_status)
+  verification_status verified|unverified) [built Dec 3]. Unique (brand, strength).
+  dose_guidance is returned only when verification_status is verified
+- interaction_rules (ingredient_a < ingredient_b, severity minor|moderate|severe,
+  description, source, verification_status) [built Dec 3]. One row per pair,
+  applied in both directions; "none" is never stored (no rule = none found)
 - medication_reminders; adherence_logs
 
 ## Lab and radiology (Module 5)
