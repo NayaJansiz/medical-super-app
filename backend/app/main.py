@@ -10,6 +10,7 @@ from app.modules.auth.router import router as auth_router
 from app.modules.billing.router import router as billing_router
 from app.modules.care.appointments_router import router as appointments_router
 from app.modules.care.router import router as care_router
+from app.modules.pharmacy.router import router as pharmacy_router
 from app.modules.records.router import router as records_router
 
 app = FastAPI(title="Medical Records API", version="0.1.0")
@@ -19,6 +20,7 @@ app.include_router(auth_router)
 app.include_router(records_router)
 app.include_router(billing_router)
 app.include_router(care_router)
+app.include_router(pharmacy_router)
 app.include_router(appointments_router)
 app.include_router(audit_router)
 app.include_router(assistant_router)
