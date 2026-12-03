@@ -21,6 +21,13 @@ from app.db import models  # noqa: F401
 from app.modules.auth.roles import Role
 from app.modules.auth.service import get_user_by_email, register_user
 from app.modules.care.models import AvailabilitySlot, DoctorProfile
+from app.modules.education.models import (
+    Course,
+    Lecture,
+    Question,
+    QuestionTag,
+    Tag,
+)
 from app.modules.lab.models import LabTest, ReferenceRange
 from app.modules.pharmacy.models import Drug, InteractionRule
 from app.modules.pharmacy.service import pair_key
@@ -304,6 +311,69 @@ def seed_lab(db: Session) -> int:
     return created
 
 
+# Every course, lecture and question is about invented things, on purpose.
+DEMO_COURSES = [
+    ("Invented Anatomy 101", ["Zorvian", "Quellic", "Brimic"]),
+    ("Invented Pharmacology 101", ["Alpharin", "Betazol", "Gammavir"]),
+]
+DEMO_COLOURS = ["blue", "green", "red", "yellow"]
+# 15 per course: 10 published, 3 reviewed, 2 draft.
+DEMO_STATUSES = ["published"] * 10 + ["reviewed"] * 3 + ["draft"] * 2
+
+
+def seed_education(db: Session) -> int:
+    """2 courses, 6 lectures, 30 questions. All synthetic and fictional."""
+    created = 0
+    tag = db.scalar(select(Tag).where(Tag.name == "synthetic"))
+    if tag is None:
+        tag = Tag(name="synthetic", is_synthetic=True)
+        db.add(tag)
+        db.flush()
+    for title, topics in DEMO_COURSES:
+        if db.scalar(select(Course).where(Course.title == title)) is not None:
+            continue
+        course = Course(title=title, description=DEMO_TEXT, is_synthetic=True)
+        db.add(course)
+        db.flush()
+        created += 1
+        for position, topic in enumerate(topics, start=1):
+            db.add(
+                Lecture(
+                    course_id=course.id,
+                    position=position,
+                    title=f"The {topic} system (fictional)",
+                    content=DEMO_TEXT,
+                    source=SYNTHETIC_SOURCE,
+                    is_synthetic=True,
+                )
+            )
+            created += 1
+        for number, status in enumerate(DEMO_STATUSES):
+            correct = number % len(DEMO_COLOURS)
+            topic = topics[number % len(topics)]
+            question = Question(
+                course_id=course.id,
+                text=(
+                    f"Demo question {number + 1}: in the fictional {topic} model, "
+                    f"which colour is card {number + 1}? "
+                    f"(The card says {DEMO_COLOURS[correct]}.)"
+                ),
+                options=list(DEMO_COLOURS),
+                correct_index=correct,
+                explanation=f"The card says {DEMO_COLOURS[correct]}. Invented.",
+                source=SYNTHETIC_SOURCE,
+                difficulty=number % 3 + 1,
+                review_status=status,
+                is_synthetic=True,
+            )
+            db.add(question)
+            db.flush()
+            db.add(QuestionTag(question_id=question.id, tag_id=tag.id))
+            created += 1
+    db.commit()
+    return created
+
+
 def main() -> None:
     password = os.getenv("SEED_PASSWORD", "")
     if len(password) < 8:
@@ -316,9 +386,11 @@ def main() -> None:
         care = seed_care(db)
         pharmacy = seed_pharmacy(db)
         lab = seed_lab(db)
+        education = seed_education(db)
     print(
         f"Seeded {created} synthetic user(s), {records} record item(s), "
-        f"{care} care item(s), {pharmacy} pharmacy item(s) and {lab} lab item(s)."
+        f"{care} care item(s), {pharmacy} pharmacy item(s), {lab} lab item(s) "
+        f"and {education} education item(s)."
     )
 
 
