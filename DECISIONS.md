@@ -28,6 +28,10 @@
 | 2026-12-03 | Results are saved unconfirmed; patients and doctors see confirmed ones only; any lab_staff or super_admin may confirm (no second-person rule in the demo) | Keeps the demo to one lab account; a four-eyes rule is on the post-demo list | A |
 | 2026-12-03 | A lab result stays "unverified" until confirmed and while its reference range is unverified; the range used is stored on the result | Seeded ranges are invented; later range edits must not rewrite history | A |
 | 2026-12-03 | Scope decision: nothing is cut for the demo; work is split into chunks with handoffs (handoff/) | Naya's call on Thu 3 Dec | Naya |
+| 2026-12-03 | Only published questions are served; answers and explanations are returned only after submission; the score is computed on the server | A student must not be able to read or forge the result | A |
+| 2026-12-03 | A quiz serves up to `count` questions (fewer if the bank is smaller, 409 if none); unanswered counts as wrong; one submission per attempt, enforced by a conditional update | Simple, and two simultaneous submissions cannot both succeed | A |
+| 2026-12-03 | Served questions also return `source` and `is_synthetic` (added to the frozen contract) | The B2 card requires every question to show its source | A |
+| 2026-12-03 | Seeded courses and questions are about invented things only; super_admin may publish any question, including their own | No invented text can be mistaken for medical teaching; demo has no second reviewer | A |
 
 ## Feasibility table (fill on Day 1)
 | Service | Works for us? | Works from Syria? | Free limits | Fallback | Date checked |

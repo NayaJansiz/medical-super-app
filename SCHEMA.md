@@ -54,7 +54,8 @@ is_synthetic = true.
   tokens, latency, cache_key); golden_set_results
 
 ## Education (Module 7)
-- courses; lectures; tags
-- questions (options, correct, explanation, source, difficulty,
-  review_status [draft|reviewed|published])
-- quiz_attempts; cases; case_nodes (branching)
+- courses (title unique, description) [built Dec 3]; lectures (course_id, position, title, content, source) [built Dec 3]
+- tags (name unique); question_tags (question_id, tag_id) [built Dec 3]
+- questions (course_id, text, options JSON, correct_index, explanation, source, difficulty 1-3, review_status [draft|reviewed|published]) [built Dec 3]
+- quiz_attempts (user_id, course_id, question_ids JSON, started_at, submitted_at, score, answers JSON) [built Dec 3]
+- cases; case_nodes (branching)
