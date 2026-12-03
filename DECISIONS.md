@@ -34,6 +34,10 @@
 | 2026-12-03 | Seeded courses and questions are about invented things only; super_admin may publish any question, including their own | No invented text can be mistaken for medical teaching; demo has no second reviewer | A |
 | 2026-12-03 | Dashboard returns counts only and is not audited; lab_staff counts their own entries; average_score is the mean percentage of submitted attempts | No record content leaves; raw scores of different quiz lengths cannot be averaged | A |
 | 2026-12-03 | CSV import: bad file rejected whole, bad rows reported and good rows saved; unknown columns rejected; duplicates matched ignoring case; imported rows are unverified and is_synthetic | A file can never mark itself verified; the project holds synthetic data only | A |
+| 2026-12-03 | gemini and groq use the standard library over HTTPS; models set by GEMINI_MODEL / GROQ_MODEL; redirects refused | No new dependency; model names get retired; a redirect would forward the key | A |
+| 2026-12-03 | A real provider is retried once on timeout, network error, 429 or 5xx, then the mock answers; other failures and a missing key go to the mock at once | The demo keeps working; the log records every fallback | A |
+| 2026-12-03 | A real model's answer is unverified unless every sentence cites a verified reference | Strict is the safe failure | A |
+| 2026-12-03 | With a real provider the typed question leaves the server; demo users type synthetic questions only | Third-party service, synthetic data only | A |
 
 ## Feasibility table (fill on Day 1)
 | Service | Works for us? | Works from Syria? | Free limits | Fallback | Date checked |

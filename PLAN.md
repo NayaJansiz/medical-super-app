@@ -54,7 +54,7 @@ Backend chunks (Naya, one Claude chat each, details in handoff/NAYA.md).
 - [x] [Naya] B1 Lab backend: tests, reference ranges, results, flags
 - [x] [Naya] B2 Education and quiz backend
 - [x] [Naya] B3 Dashboard counts and CSV drug import
-- [ ] [Naya] B4 Real AI provider and feasibility script
+- [x] [Naya] B4 Real AI provider and feasibility script
 - [ ] [Naya] B5 Clinic staff scoping
 - [ ] [Naya] B6 Care extras: chat, reminders, chronic readings, notifications
 - [ ] [Naya] B7 Uploads, image archive metadata, branching case

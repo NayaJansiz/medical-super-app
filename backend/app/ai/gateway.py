@@ -1,9 +1,13 @@
 """AI gateway: the only way feature code may call an AI model.
 
 Configuration is read from environment variables at call time:
-- AI_PROVIDER         provider name (default "mock")
+- AI_PROVIDER         "mock" (default), "gemini" or "groq"
 - AI_KILL_SWITCH      "true"/"1"/"yes" blocks every call
-- AI_TIMEOUT_SECONDS  per-call timeout in seconds (default 10)
+- AI_TIMEOUT_SECONDS  timeout per attempt in seconds (default 10)
+
+A real provider is retried once after a temporary failure (timeout, network,
+HTTP 429 or 5xx). If it still fails, or its key is missing, the mock answers
+and AIResponse.provider says "mock".
 
 Message content is never logged.
 """
@@ -18,10 +22,14 @@ from concurrent.futures import TimeoutError as FutureTimeoutError
 from app.ai.errors import (
     AIConfigError,
     AIDisabledError,
+    AIGatewayError,
+    AIProviderError,
     AITimeoutError,
     UnknownProviderError,
 )
 from app.ai.providers.base import Provider
+from app.ai.providers.gemini import GeminiProvider
+from app.ai.providers.groq import GroqProvider
 from app.ai.providers.mock import MockProvider
 from app.ai.schemas import AIRequest, AIResponse
 
@@ -30,10 +38,14 @@ logger = logging.getLogger("app.ai.gateway")
 DEFAULT_PROVIDER = "mock"
 DEFAULT_TIMEOUT_SECONDS = 10.0
 
-# Provider registry: name -> factory. Real providers are added here later.
+# Provider registry: name -> factory.
 PROVIDERS: dict[str, Callable[[], Provider]] = {
     "mock": MockProvider,
+    "gemini": GeminiProvider,
+    "groq": GroqProvider,
 }
+# Providers that use the network. Only these are retried and fall back to mock.
+REMOTE_PROVIDERS = frozenset({"gemini", "groq"})
 
 
 def _kill_switch_on() -> bool:
@@ -71,16 +83,9 @@ def _build_provider(name: str) -> Provider:
     return factory()
 
 
-def complete(request: AIRequest) -> AIResponse:
-    """Route a request to the configured provider, with kill switch and timeout."""
-    if _kill_switch_on():
-        logger.warning("ai call blocked by kill switch task=%s", request.task)
-        raise AIDisabledError("AI is disabled (AI_KILL_SWITCH is on)")
-
-    name = _get_provider_name()
+def _call(name: str, request: AIRequest, timeout: float) -> AIResponse:
+    """One attempt against one provider, with a timeout."""
     provider = _build_provider(name)
-    timeout = _timeout_seconds()
-
     start = time.monotonic()
     executor = ThreadPoolExecutor(max_workers=1)
     future = executor.submit(provider.complete, request)
@@ -109,3 +114,48 @@ def complete(request: AIRequest) -> AIResponse:
         latency_ms,
     )
     return response
+
+
+def _check_kill_switch(task: str) -> None:
+    if _kill_switch_on():
+        logger.warning("ai call blocked by kill switch task=%s", task)
+        raise AIDisabledError("AI is disabled (AI_KILL_SWITCH is on)")
+
+
+def probe(name: str, request: AIRequest) -> AIResponse:
+    """Call one named provider once: no retry, no fallback (feasibility test)."""
+    _check_kill_switch(request.task)
+    return _call(name, request, _timeout_seconds())
+
+
+def complete(request: AIRequest) -> AIResponse:
+    """Route a request to the configured provider. See the module docstring."""
+    _check_kill_switch(request.task)
+    name = _get_provider_name()
+    timeout = _timeout_seconds()
+    if name not in REMOTE_PROVIDERS:
+        return _call(name, request, timeout)
+
+    for attempt in (1, 2):
+        try:
+            return _call(name, request, timeout)
+        except Exception as error:  # any provider failure ends in the fallback
+            retryable = isinstance(error, AITimeoutError) or (
+                isinstance(error, AIProviderError) and error.retryable
+            )
+            detail = str(error) if isinstance(error, AIGatewayError) else ""
+            logger.warning(
+                "ai provider failed task=%s provider=%s attempt=%d error=%s %s",
+                request.task,
+                name,
+                attempt,
+                type(error).__name__,
+                detail,
+            )
+            if not retryable:
+                break
+        # The switch may have been turned on while the first attempt ran.
+        _check_kill_switch(request.task)
+
+    logger.warning("ai falling back to mock task=%s", request.task)
+    return _call(DEFAULT_PROVIDER, request, timeout)

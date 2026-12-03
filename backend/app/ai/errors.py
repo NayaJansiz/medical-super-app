@@ -19,3 +19,11 @@ class AITimeoutError(AIGatewayError):
 
 class AIConfigError(AIGatewayError):
     """A gateway environment variable has an invalid value."""
+
+
+class AIProviderError(AIGatewayError):
+    """A real provider failed. `retryable` marks temporary failures."""
+
+    def __init__(self, message: str, retryable: bool = False) -> None:
+        super().__init__(message)
+        self.retryable = retryable

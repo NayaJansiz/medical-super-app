@@ -21,6 +21,21 @@ MakeUser = Callable[..., User]
 
 
 @pytest.fixture(autouse=True)
+def no_real_ai(monkeypatch: pytest.MonkeyPatch) -> None:
+    """A local .env must never make the tests call a real provider."""
+    for name in (
+        "AI_PROVIDER",
+        "AI_KILL_SWITCH",
+        "AI_TIMEOUT_SECONDS",
+        "GEMINI_API_KEY",
+        "GEMINI_MODEL",
+        "GROQ_API_KEY",
+        "GROQ_MODEL",
+    ):
+        monkeypatch.delenv(name, raising=False)
+
+
+@pytest.fixture(autouse=True)
 def fast_password_hashing(monkeypatch: pytest.MonkeyPatch) -> None:
     """Tests use cheap argon2id settings. Production keeps the defaults."""
     monkeypatch.setattr(

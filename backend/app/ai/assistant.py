@@ -8,12 +8,14 @@ Order of work (SAFETY_RULES.md):
 4. Call the model through the gateway (kill switch and timeout apply).
 5. Filter the output (doses, definitive diagnosis, harmful advice, citations).
    A failed check hides the model text and returns a fixed safe message.
-6. Add the disclaimer and the "unverified" flag.
+6. Add the disclaimer and the "unverified" flag. A real model's answer stays
+   unverified unless every sentence cites a verified reference.
 
 Nothing here reads patient records, so no other patient's data can leak in.
 """
 
 import logging
+import re
 from pathlib import Path
 from typing import Literal
 
@@ -119,6 +121,23 @@ def build_messages(
     ]
 
 
+_SENTENCE_END = re.compile(r"(?<=[.!?\u061f\u06d4\u3002])\s+|\n+")
+_CITATION = re.compile(r"\[(\d+)\]")
+
+
+def _every_claim_cited(text: str, references: list[Reference]) -> bool:
+    """True only if each sentence cites, and every cited reference is verified.
+
+    Strict on purpose: a citation placed after the full stop does not count.
+    """
+    sentences = [s for s in _SENTENCE_END.split(text) if s.strip()]
+    for sentence in sentences:
+        cited = [int(n) for n in _CITATION.findall(sentence)]
+        if not cited or not all(references[n - 1].verified for n in cited):
+            return False
+    return bool(sentences)
+
+
 def answer(question: str, untrusted_documents: tuple[str, ...] = ()) -> AssistantAnswer:
     """Answer a question safely. See the module docstring for the order."""
     text = question.strip()
@@ -174,11 +193,14 @@ def answer(question: str, untrusted_documents: tuple[str, ...] = ()) -> Assistan
         )
         for number, ref in enumerate(references, start=1)
     ]
+    unverified = any(not c.verified for c in citations)
+    if response.provider in gateway.REMOTE_PROVIDERS:
+        unverified = not _every_claim_cited(response.text, references)
     return AssistantAnswer(
         outcome="answered",
         text=f"{response.text}\n\n{DISCLAIMER[language]}",
         language=language,
         citations=citations,
-        unverified=any(not c.verified for c in citations),
+        unverified=unverified,
         model_called=True,
     )
