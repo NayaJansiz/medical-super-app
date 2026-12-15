@@ -1,44 +1,70 @@
-# STATE (the baton). Update at the end of every chunk.
+# STATE (the baton). Update at the end of every batch.
 
-Last updated: Thu 3 Dec 2026 · Baseline on main (`69ce84a`): 619 backend tests pass. With B1 (merged): 713 pass. With B2 (merged): 801 pass, 1 skipped. With B3: 833 pass, 1 skipped. With B4: 868 pass, 1 skipped. Migration head: 0010.
+Last updated: Tue 15 Dec 2026 · `main` @ `73877af` + S0 · 868 backend tests pass, 1 skipped · ruff and mypy clean · migration head: 0010 · frontend: 5 pages.
+Schedule: `handoff/MASTER_PLAN.md` (replaces the schedule in PLAN.md). Nothing is cut.
+Rule: nothing on this board is done until it is merged to `main` and green in CI.
 
-Scope decision (Thu 3 Dec, Naya): NOTHING is cut. Pharmacy, lab, education
-and quiz, dashboard, CSV import all ship today. No midday freeze.
+## Batch board (MASTER_PLAN.md section 7)
+| ID | Lane | Batch | Status |
+|----|------|-------|--------|
+| B1..B4 | A | Lab, education and quiz, dashboard and CSV import, real AI provider behind the gateway (mock stays default) | DONE, merged |
+| A0 | Naya by hand | Apply `scripts/apply_upgrade.py`, PR, merge; branch ruleset (checks `backend`, `frontend`); Dependabot; Neon project and Render account; keys in a password manager | todo (CI still has no `migrations` job, no CODEOWNERS) |
+| S0 | C | Sync docs to reality (this file, PLAN.md, DECISIONS.md, registries) | DONE in this PR |
+| D1 | C | Deploy to Render + Neon | todo, needs A0 |
+| D2, O1 | C, A+C | CI/CD, observability | todo |
+| R1..R3 | A | Live providers and PII safety, pgvector retrieval, AI evaluation | todo, R1 needs D1 |
+| F0..F7 | B | Frontend screens | todo, F0 can start now |
+| E1..E3, B5a..B7b | A | Email, auth hardening, organizations, care extras, files and OCR, payments | todo |
+| DATA1..DATA3 | C | Drug data, lab ranges, knowledge corpus (block Gate G3) | todo |
+| Q1..Q5, P1..P3, B8 | mixed | Quality, polish, release v0.1.0 | todo |
 
-## Chunk board
-| ID | Owner | Chunk | Status |
-|----|-------|-------|--------|
-| P0 | Naya | Apply workflow upgrade, merge #19..#25 backlog, fill feasibility table | todo (Naya by hand) |
-| B1 | Naya/Claude | Lab backend: tests, reference ranges, results, flags | DONE, merged |
-| B2 | Naya/Claude | Education + quiz backend | DONE, merged |
-| B3 | Naya/Claude | Dashboard counts + CSV drug import | DONE, merged |
-| B4 | Naya/Claude | Real AI provider behind the gateway + feasibility script | DONE (868 tests pass), merge it |
-| B5 | Naya/Claude | Clinic staff scoping (organizations, memberships) | todo |
-| B6 | Naya/Claude | Care extras: chat, reminders, chronic readings, notifications | todo |
-| B7 | Naya/Claude | Lab file upload, image archive metadata, branching case | todo |
-| B8 | Naya/Claude | Break-it session fixes, regression, REAL_DATA.md, tag v0.1.0-demo | todo |
-| N1..N12 | Nadeem | Frontend screens (see NADEEM.md) | todo |
-
-## Next chunk
-B5 (Clinic staff scoping). Card: handoff/NAYA.md. Merge B4 first; B5 starts from main after that.
+## Next batch
+A0 (Naya by hand), then D1 (lane C). In parallel, F0 (lane B) needs no backend change.
+Card: MASTER_PLAN.md section 7. Old cards in `handoff/NAYA.md` and `NADEEM.md` are superseded where they conflict.
 
 ## Contracts frozen for the frontend
-Lab: built (B1). Education: built (B2); served questions also carry `source` and
-`is_synthetic`, and responses carry `notice` (additions only). Dashboard, CSV import: built (B3), fields as in NAYA.md.
-- Dashboard is a flat object; `average_score` is a percentage 0-100 or null;
-  `clinic_admin` gets `{}` until B5.
-- Import: multipart field `file`; `dry_run` is a QUERY parameter (`?dry_run=false`
-  to save). CSV columns: brand, active_ingredient, strength, form, source
-  (required); manufacturer, indications, contraindications, dose_guidance
-  (optional). Row numbers count the header as row 1.
+Lab, education, dashboard and CSV import are built (B1 to B3); fields as in NAYA.md.
+- Education served questions carry `source` and `is_synthetic`; responses carry `notice` (additions only).
+- Dashboard is a flat object; `average_score` is a percentage 0-100 or null; `clinic_admin` gets `{}` until B5b.
+- Import: multipart field `file`; `dry_run` is a QUERY parameter (`?dry_run=false` to save). CSV columns: brand, active_ingredient, strength, form, source (required); manufacturer, indications, contraindications, dose_guidance (optional). Row numbers count the header as row 1.
+
+## Session log (newest first)
+2026-12-15 claude S0 docs synced · 868 passed, 1 skipped · MASTER_PLAN.md added to handoff/, STATE.md rewritten, PLAN.md and DECISIONS.md updated
+
+## Migration reservations
+(none yet; next free number: 0011)
+
+## Env var registry (names only; where each is set)
+Existing in `.env.example`; add rows as batches add variables.
+SESSION_SECRET      render:prod,staging  local:.env
+DATABASE_URL        render:prod,staging  github:secrets (migrations job uses a service container)  local:.env
+APP_ENV             render:prod,staging  local:.env
+AI_PROVIDER         render:prod,staging  local:.env
+GEMINI_API_KEY      render:prod,staging  github:secrets  local:.env  (not set yet)
+GROQ_API_KEY        render:prod,staging  github:secrets  local:.env  (not set yet)
+AI_KILL_SWITCH      render:prod,staging  local:.env
+OPENROUTER_API_KEY  render:prod,staging  github:secrets  local:.env  (fallback, not set yet)
+EMBEDDING_PROVIDER  render:prod,staging  local:.env  (provider chosen in R2)
+HF_API_KEY          render:prod,staging  github:secrets  local:.env  (if chosen in R2)
+JITSI_BASE_URL      render:prod,staging  local:.env
+UPLOAD_MAX_MB       render:prod,staging  local:.env
+
+## Open decisions (owner: Naya)
+D1 Render plan for demo day (default: free + ping monitor, paid for demo week) · due before D1 batch
+D2 AI providers after the feasibility test (default: Gemini primary, Groq secondary) · due before R1
+D3 Email provider that works from your region (default: Resend or Brevo) · due before E1
+D4 Data region and legal basis for real patient data (default: synthetic only) · due before G3
+D5 Payments: gateway or staff-confirmed manual (default: manual) · due before E3
+D6 SMS in scope (default: no)
+D7 Named clinical reviewer for drug, lab and corpus data (required for G3)
+D8 Production domain name (default: Render's domain)
+
+## Resume at
+(nothing split)
 
 ## Blockers / notes
-- No endpoint lists draft questions: review needs the id returned at creation.
-  Nadeem's review screen (N8) needs a list endpoint; add it if agreed.
-- AI provider access from Syria untested. Mock stays default until
-  `uv run python scripts/feasibility.py` passes (Naya runs it, VPN off).
-- Real providers were tested with fake responses only, never against the live APIs.
-- New dependency `python-multipart` (run `uv sync`).
-- The 2 MB limit is checked after the upload is received; cap the request body
-  size at the host or in B8.
-- Nothing on this board is marked done until it is merged to main.
+- AI provider access from Syria is untested. Mock stays default until `uv run python scripts/feasibility.py` passes against the live APIs (Naya runs it, VPN off). Real providers have only been tested with fake responses.
+- `python-multipart` is a dependency (run `uv sync`).
+- The 2 MB CSV limit is checked after the upload is received; cap the request body at the host (D1) and in the app.
+- No endpoint lists draft questions; F6 adds `GET /education/questions?review_status=`.
+- Unit tests run on SQLite. Until A0 lands, Postgres migrations are not checked in CI.

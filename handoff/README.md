@@ -4,7 +4,7 @@ GitHub is the shared memory. Claude accounts do not share chats or memory, so
 every chunk ends by writing `handoff/STATE.md` and every new chat starts by
 reading it.
 
-Files: `STATE.md` (baton) · `NAYA.md` (backend chunks B1..B8) · `NADEEM.md`
+Files: `MASTER_PLAN.md` (schedule, rules, gates) · `STATE.md` (baton) · `NAYA.md` (backend chunks B1..B8) · `NADEEM.md`
 (frontend chunks N1..N12) · `REPLIT.md` (get it all running on Replit).
 
 ## Rules for every chunk
@@ -20,10 +20,12 @@ Files: `STATE.md` (baton) · `NAYA.md` (backend chunks B1..B8) · `NADEEM.md`
 ## START PROMPT (paste into a fresh Claude chat)
 ```
 Repo: github.com/NayaJansiz/medical-super-app (clone it if you can run code).
-Read in this order: handoff/STATE.md, AGENTS.md, CONVENTIONS.md,
-SAFETY_RULES.md, then the chunk card named in STATE.md "Next chunk".
-Do ONLY that chunk. Low token mode. Run `make check` (or `uv run pytest -q`
-and `pnpm --dir frontend build`) before you finish.
+Read in this order: handoff/STATE.md, AGENTS.md, CONVENTIONS.md, SAFETY_RULES.md,
+handoff/MASTER_PLAN.md sections 0, 1 and 4, then the batch card named in
+STATE.md "Next batch". Do ONLY that batch. Low token mode.
+Real services are required: do not leave a mock where the card says live.
+Run `make check` before you finish. At about 70% of usage, finish the current
+file, update STATE.md "Resume at", and stop.
 ```
 If the chat cannot clone, paste the files listed in the chunk card's
 "Paste these" line instead.

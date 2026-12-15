@@ -1,14 +1,17 @@
-# Plan: done by Thu 3 Dec
+# Plan (history up to Thu 3 Dec; schedule superseded)
+
+> **The schedule in this file is replaced by `handoff/MASTER_PLAN.md`**
+> (written Tue 15 Dec 2026). Nothing is cut: real services, production-grade
+> build, multi-account handoff. This file keeps the history of what was merged
+> and the original scope. New work is tracked as batches in MASTER_PLAN.md
+> section 7; `handoff/STATE.md` is the baton.
 
 Team: **Naya** (backend, security, AI layer) and **Nadeem** (frontend screens,
 end-to-end tests, demo material).
 
-Deadline: Replit Core ends **Thu 3 Dec**. Today is the final day. The scope
-below was cut on Thu 3 Dec to what can be finished and verified today.
-
-Last verified against `main` on Thu 3 Dec (`b2c8377`): 557 backend tests pass,
-golden set 40/40, ruff and mypy clean, migrations 0001 to 0007 run on
-Postgres 16 with no drift, audit_logs trigger tested on Postgres.
+Last verified against `main` on Tue 15 Dec (`73877af`): 868 backend tests pass
+(1 skipped), ruff and mypy clean, migrations 0001 to 0010, frontend has 5 pages.
+CI does not yet run the Postgres migrations job (A0 not applied).
 
 Rule: a box is ticked only in the PR that merges the work, as exactly `[x]`.
 Check progress any time with `make status` (or ask Claude to check the repo).
@@ -42,7 +45,7 @@ escalation tests, the "unverified" label, synthetic-data flags.
 
 Work is split into chunks with handoffs: see `handoff/README.md`.
 
-## Sprint
+## Sprint (original Thu 3 Dec schedule, superseded by MASTER_PLAN.md)
 
 ### Thu 3 Dec: final day (Replit Core ends)
 
@@ -81,7 +84,7 @@ Wrap-up.
 Exit gate: no critical or high issue open; the demo runs end to end: register,
 book, confirm, complete, invoice, ask the assistant, see the access log.
 
-## If the clock forces a cut (last resort, Naya decides)
+## If the clock forces a cut (SUPERSEDED: see MASTER_PLAN.md critical path and cut line)
 Cut in this order, Stretch first, then: 1. hardening-lite except the audit trigger  2. invoice
 screens (keep the API)  3. assistant chat screen (keep the API)  4. Playwright
 beyond the login check. Never cut anything on the Never cut list.

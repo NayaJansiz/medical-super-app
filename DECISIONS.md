@@ -38,6 +38,11 @@
 | 2026-12-03 | A real provider is retried once on timeout, network error, 429 or 5xx, then the mock answers; other failures and a missing key go to the mock at once | The demo keeps working; the log records every fallback | A |
 | 2026-12-03 | A real model's answer is unverified unless every sentence cites a verified reference | Strict is the safe failure | A |
 | 2026-12-03 | With a real provider the typed question leaves the server; demo users type synthetic questions only | Third-party service, synthetic data only | A |
+| 2026-12-15 | The Thu 3 Dec cut list is superseded: nothing is cut; the schedule is `handoff/MASTER_PLAN.md` (batches, lanes, gates) | Replit deadline is gone; the target is a production-grade build, not a one-day demo | Naya |
+| 2026-12-15 | Real services policy: every external dependency is wired to a real provider and verified live at least once; mocks stay only as test doubles and as a fallback behind a switch | A mock that passes proves nothing about the live path | Naya |
+| 2026-12-15 | Real services is not real patient data: the database holds `is_synthetic=True` data only until Gate G3 is signed off | Provider terms, legal basis and clinical review come first | Naya |
+| 2026-12-15 | Hosting target: Render (app) + Neon (Postgres), pooled connection, secrets in Render env, GitHub secrets and local `.env` only | Public repo, so no secret ever lives in it | Naya |
+| 2026-12-15 | Open decisions D1..D8 (Render plan, AI providers, email, data region and legal basis, payments, SMS, clinical reviewer, domain) are tracked in STATE.md with the defaults from MASTER_PLAN.md section 6 | Defaults let work continue while owners decide | Naya |
 
 ## Feasibility table (fill on Day 1)
 | Service | Works for us? | Works from Syria? | Free limits | Fallback | Date checked |
