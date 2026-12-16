@@ -8,9 +8,9 @@ Rule: nothing on this board is done until it is merged to `main` and green in CI
 | ID | Lane | Batch | Status |
 |----|------|-------|--------|
 | B1..B4 | A | Lab, education and quiz, dashboard and CSV import, real AI provider behind the gateway (mock stays default) | DONE, merged |
-| A0 | Naya by hand | Apply `scripts/apply_upgrade.py`, PR, merge; branch ruleset (checks `backend`, `frontend`); Dependabot; Neon project and Render account; keys in a password manager | PARTLY: ruleset, Neon and Render done; `apply_upgrade.py` NOT yet applied on main (no `migrations` job, no CODEOWNERS or dependabot.yml, `_dot/` still present); a stray `0001-*.patch` sits in the repo root and must be deleted |
+| A0 | Naya by hand | Apply `scripts/apply_upgrade.py`, PR, merge; branch ruleset (checks `backend`, `frontend`); Dependabot; Neon project and Render account; keys in a password manager | DONE (upgrade applied in the D1 PR; stray patch files removed in #40). History: PARTLY: ruleset, Neon and Render done; `apply_upgrade.py` NOT yet applied on main (no `migrations` job, no CODEOWNERS or dependabot.yml, `_dot/` still present); a stray `0001-*.patch` sits in the repo root and must be deleted |
 | S0 | C | Sync docs to reality (this file, PLAN.md, DECISIONS.md, registries) | DONE in this PR |
-| D1 | C | Deploy to Render + Neon | CODE DONE in PR `lane-c/D1-deploy` (Dockerfile, startup checks, static serving, /ready, render.yaml, docs/DEPLOY.md; 894 tests pass). Not done until the live URL works: follow docs/DEPLOY.md |
+| D1 | C | Deploy to Render + Neon | DONE: live at https://medical-super-app.onrender.com (free web service, Docker, manual deploy); login works. Owner still to confirm: `/ready` returns ready, `session` cookie is Secure + HttpOnly, SESSION_SECRET was rotated |
 | D2, O1 | C, A+C | CI/CD, observability | todo |
 | R1..R3 | A | Live providers and PII safety, pgvector retrieval, AI evaluation | todo, R1 needs D1 |
 | F0..F7 | B | Frontend screens | todo, F0 can start now |
@@ -19,7 +19,7 @@ Rule: nothing on this board is done until it is merged to `main` and green in CI
 | Q1..Q5, P1..P3, B8 | mixed | Quality, polish, release v0.1.0 | todo |
 
 ## Next batch
-Finish A0 (apply_upgrade.py, delete the stray patch file), merge the D1 PR, deploy with docs/DEPLOY.md, then R1 (needs the live deploy) and F0. In parallel, F0 (lane B) needs no backend change.
+R1 (live provider chain; needs GEMINI_API_KEY, optional NVIDIA and OpenRouter keys in Render), then F0 in parallel. In parallel, F0 (lane B) needs no backend change.
 Card: MASTER_PLAN.md section 7. Old cards in `handoff/NAYA.md` and `NADEEM.md` are superseded where they conflict.
 
 ## Contracts frozen for the frontend
@@ -29,6 +29,7 @@ Lab, education, dashboard and CSV import are built (B1 to B3); fields as in NAYA
 - Import: multipart field `file`; `dry_run` is a QUERY parameter (`?dry_run=false` to save). CSV columns: brand, active_ingredient, strength, form, source (required); manufacturer, indications, contraindications, dose_guidance (optional). Row numbers count the header as row 1.
 
 ## Session log (newest first)
+2026-12-16 claude D1 ticked: live on Render, login verified by owner
 2026-12-16 claude D1 code written (not yet deployed) · 894 passed, 1 skipped · ruff and mypy clean · Docker image build NOT tested (no Docker here); frontend build tested with pnpm 9 / Node 20
 2026-12-15 claude S0 docs synced · 868 passed, 1 skipped · MASTER_PLAN.md added to handoff/, STATE.md rewritten, PLAN.md and DECISIONS.md updated
 
