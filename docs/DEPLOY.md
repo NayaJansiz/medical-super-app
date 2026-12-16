@@ -27,6 +27,16 @@ migrations are at the code's head; Render waits for it before sending traffic.
 4. Both strings must end with `sslmode=require`.
 
 ### 2. Render (browser)
+
+**No credit card? Use the manual route (the one used for the live site).** The
+Blueprint flow asks for a payment method; a single Docker web service on the
+Free plan did not. **New > Web Service** > this repo > Language **Docker** >
+Branch `main` > Instance Type **Free** (check the `$0 / month` card is the
+selected one, or Render shows an Add Card box) > Advanced: Health Check Path
+`/ready`, Auto-Deploy **No** > add the environment variables from the table
+below, one by one > **Create Web Service**.
+
+**Blueprint route (needs a card on file):**
 1. **New > Blueprint**, choose this repo, branch `main`. Render reads
    `render.yaml` and proposes one web service, `medical-super-app`.
 2. Fill the values it asks for (all marked secret):
