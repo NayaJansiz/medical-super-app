@@ -43,13 +43,18 @@
 | 2026-12-15 | Real services is not real patient data: the database holds `is_synthetic=True` data only until Gate G3 is signed off | Provider terms, legal basis and clinical review come first | Naya |
 | 2026-12-15 | Hosting target: Render (app) + Neon (Postgres), pooled connection, secrets in Render env, GitHub secrets and local `.env` only | Public repo, so no secret ever lives in it | Naya |
 | 2026-12-15 | Open decisions D1..D8 (Render plan, AI providers, email, data region and legal basis, payments, SMS, clinical reviewer, domain) are tracked in STATE.md with the defaults from MASTER_PLAN.md section 6 | Defaults let work continue while owners decide | Naya |
+| 2026-12-16 | AI provider order: the strongest model is primary (gpt-oss-120b on Groq); on failure the gateway falls to Gemini, then NVIDIA NIM, then OpenRouter `:free` models, then the mock (behind the kill switch). The order is re-checked after the R3 evaluation | Published roundups rank gpt-oss-120b top among open models on health tasks (self-reported, not independent); free tiers have low caps, so one provider is not enough | Naya |
+| 2026-12-16 | The ordered failover chain replaces the 2026-12-03 rule "one real provider, retried once, then the mock"; the mock stays the last step | One provider hitting its free cap should not drop straight to the mock | Naya |
+| 2026-12-16 | A generic `openai_compat` provider (AI_BASE_URL, AI_MODEL, optional key) is added in R1; it goes through the same PII filter, output filter and kill switch as the others | Lets NVIDIA NIM, a hosted MedGemma or any OpenAI-compatible endpoint be added by configuration | Naya |
+| 2026-12-16 | Free AI tiers receive synthetic data only; Gemini's free tier may use prompts to improve Google products | Privacy terms differ by provider and are unverified for Groq; real data is also blocked by Gate G3 | Naya |
+| 2026-12-16 | MedGemma 2 is not used in the live app: no Hugging Face Inference Provider serves it and the official hosted route (Vertex AI) is paid. It may be run locally or on a temporary notebook for the R3 comparison only | A free live path does not exist; the model card says outputs need validation and are not for direct clinical use | Naya |
 
 ## Feasibility table (fill on Day 1)
 | Service | Works for us? | Works from Syria? | Free limits | Fallback | Date checked |
 |---------|---------------|-------------------|-------------|----------|--------------|
-| Replit | | | | | |
-| Gemini (AI Studio) | | | | | |
-| Groq | | | | | |
+| Replit | n/a: development left Replit (see 2026-11-27) | | | | |
+| Gemini (AI Studio) | yes (gemini-3.5-flash-lite, 2026-12-16) | FILL: yes if run with VPN off | FILL: copy from AI Studio rate-limit page | Groq, NVIDIA NIM, OpenRouter, mock | 2026-12-16 |
+| Groq | yes (openai/gpt-oss-20b default; gpt-oss-120b: FILL after rerun with GROQ_MODEL set) | FILL: yes if run with VPN off | FILL: copy from Groq console limits page for the model | Gemini, NVIDIA NIM, OpenRouter, mock | 2026-12-16 |
 | OpenRouter | | | | | |
 | Hugging Face | | | | | |
 | Embedding source | | | | | |
@@ -59,3 +64,17 @@
 ## Replit credit log
 | Date | Balance | Note |
 |------|---------|------|
+
+## 2026-11-27 decisions (partly superseded 2026-12-15: the cut list and 6-day finish no longer apply; see MASTER_PLAN.md)
+- **6-day finish.** Replit Core ends 3 Dec, so the remaining modules are
+  compressed into 6 days (see PLAN.md). Cut list agreed: radiology, OCR, SMS,
+  doctor-patient chat, chronic charts, reminders, model-based triage.
+- **Leave Replit.** Development moves to GitHub Codespaces or local; Replit is
+  optional. Reason: Replit's free plan has limited compute and no Full build.
+  See docs/DEV_ENVIRONMENT.md.
+- **Risk-based review.** The other engineer approves auth, consent, audit, AI
+  safety, security code, migrations and CI changes. Everything else
+  self-merges on green CI. CODEOWNERS requests reviews automatically.
+- **Migrations tested on Postgres in CI** (new `migrations` job), because unit
+  tests use SQLite.
+- **Repo is public.** Synthetic data only, no secrets, ever.
