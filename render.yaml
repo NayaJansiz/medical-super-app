@@ -1,0 +1,27 @@
+# Render Blueprint. Create it from the dashboard: New > Blueprint > this repo.
+# Secrets are never stored here: every `sync: false` value is typed into the
+# Render dashboard. See docs/DEPLOY.md.
+services:
+  - type: web
+    name: medical-super-app
+    runtime: docker
+    plan: free
+    healthCheckPath: /ready
+    autoDeploy: false
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: DATABASE_URL
+        sync: false
+      - key: DATABASE_URL_DIRECT
+        sync: false
+      - key: AI_PROVIDER
+        value: mock
+      - key: GROQ_MODEL
+        value: openai/gpt-oss-120b
+      - key: GROQ_API_KEY
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
