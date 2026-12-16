@@ -16,3 +16,7 @@ Follow AGENTS.md in the repo root.
 - Use Agent only for scaffolding, wiring and environment problems.
   One small task per prompt. Do not change files not listed.
 - Do not leave deployments running during development.
+
+## Replit is optional from 3 Dec
+Replit Core ends on 3 Dec. Use GitHub Codespaces or a local machine instead
+(see docs/DEV_ENVIRONMENT.md). Nothing in the repo depends on Replit.

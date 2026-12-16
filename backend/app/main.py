@@ -4,6 +4,8 @@ from pydantic import BaseModel
 from app.core.database import check_database_connection
 from app.core.errors import install_error_handlers
 from app.core.hardening import install_hardening
+from app.core.readiness import readiness_problem
+from app.core.static import install_static
 from app.modules.assistant.router import router as assistant_router
 from app.modules.audit.router import router as audit_router
 from app.modules.auth.router import router as auth_router
@@ -44,3 +46,15 @@ def health() -> HealthResponse:
             detail="Database connection unavailable",
         )
     return HealthResponse(status="ok")
+
+
+@app.get("/ready", response_model=HealthResponse)
+def ready() -> HealthResponse:
+    problem = readiness_problem()
+    if problem is not None:
+        raise HTTPException(status_code=503, detail=problem)
+    return HealthResponse(status="ready")
+
+
+# Last, so the catch-all page route never hides a real route.
+install_static(app)

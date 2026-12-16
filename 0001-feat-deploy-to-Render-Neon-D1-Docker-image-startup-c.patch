@@ -1,0 +1,693 @@
+From 224fb49395f8c9cd81537e8cfbaddd939c265127 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 16 Dec 2026 08:25:18 +0000
+Subject: [PATCH] feat: deploy to Render + Neon (D1): Docker image, startup
+ checks, static serving, /ready
+
+---
+ .dockerignore                 |  17 +++
+ Dockerfile                    |  34 ++++++
+ backend/app/core/readiness.py |  46 ++++++++
+ backend/app/core/startup.py   |  59 ++++++++++
+ backend/app/core/static.py    |  52 +++++++++
+ backend/app/main.py           |  14 +++
+ backend/tests/test_deploy.py  | 214 ++++++++++++++++++++++++++++++++++
+ docs/DEPLOY.md                |  83 +++++++++++++
+ handoff/STATE.md              |  15 ++-
+ render.yaml                   |  27 +++++
+ 10 files changed, 556 insertions(+), 5 deletions(-)
+ create mode 100644 .dockerignore
+ create mode 100644 Dockerfile
+ create mode 100644 backend/app/core/readiness.py
+ create mode 100644 backend/app/core/startup.py
+ create mode 100644 backend/app/core/static.py
+ create mode 100644 backend/tests/test_deploy.py
+ create mode 100644 docs/DEPLOY.md
+ create mode 100644 render.yaml
+
+diff --git a/.dockerignore b/.dockerignore
+new file mode 100644
+index 0000000..2b2d1b6
+--- /dev/null
++++ b/.dockerignore
+@@ -0,0 +1,17 @@
++.git
++.github
++.venv
++node_modules
++**/node_modules
++frontend/dist
++**/__pycache__
++.pytest_cache
++.mypy_cache
++.ruff_cache
++.env
++.env.*
++!.env.example
++_dot
++docs
++handoff
++*.patch
+diff --git a/Dockerfile b/Dockerfile
+new file mode 100644
+index 0000000..16cc49a
+--- /dev/null
++++ b/Dockerfile
+@@ -0,0 +1,34 @@
++# syntax=docker/dockerfile:1
++# One image serves the API and the built frontend.
++
++# ---- 1. build the frontend -------------------------------------------------
++FROM node:20-slim AS web
++WORKDIR /repo
++RUN npm install -g pnpm@9
++COPY pnpm-lock.yaml pnpm-workspace.yaml ./
++COPY frontend/package.json frontend/package.json
++RUN pnpm install --frozen-lockfile
++COPY frontend frontend
++RUN pnpm --dir frontend build
++
++# ---- 2. run the API --------------------------------------------------------
++FROM python:3.12-slim AS app
++COPY --from=ghcr.io/astral-sh/uv:0.13 /uv /usr/local/bin/uv
++ENV UV_COMPILE_BYTECODE=1 \
++    UV_LINK_MODE=copy \
++    PYTHONUNBUFFERED=1 \
++    PYTHONDONTWRITEBYTECODE=1
++WORKDIR /app
++COPY pyproject.toml uv.lock ./
++RUN uv sync --frozen --no-dev --no-install-project
++COPY backend ./backend
++COPY --from=web /repo/frontend/dist ./frontend/dist
++ENV PATH="/app/.venv/bin:$PATH" \
++    PYTHONPATH=/app/backend \
++    FRONTEND_DIST=/app/frontend/dist
++RUN useradd --system --uid 10001 app && chown -R app /app
++USER app
++EXPOSE 10000
++# 1. refuse to boot on unsafe settings  2. migrate (direct URL if given)
++# 3. serve behind the host's proxy so HTTPS and client addresses are correct.
++CMD ["sh", "-c", "python -m app.core.startup && DATABASE_URL=\"${DATABASE_URL_DIRECT:-$DATABASE_URL}\" alembic -c backend/alembic.ini upgrade head && exec uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-10000} --proxy-headers --forwarded-allow-ips='*'"]
+diff --git a/backend/app/core/readiness.py b/backend/app/core/readiness.py
+new file mode 100644
+index 0000000..d55e3f6
+--- /dev/null
++++ b/backend/app/core/readiness.py
+@@ -0,0 +1,46 @@
++"""Readiness: the database answers and its migrations are at the code's head.
++
++/health only says the process is alive. /ready is what the host waits for
++before sending traffic, so a deploy whose migrations did not run never
++receives requests.
++"""
++
++from pathlib import Path
++
++from alembic.config import Config
++from alembic.script import ScriptDirectory
++from sqlalchemy import text
++from sqlalchemy.exc import SQLAlchemyError
++
++from app.core import database
++
++ALEMBIC_INI = Path(__file__).resolve().parents[2] / "alembic.ini"
++
++
++def code_head() -> str | None:
++    script = ScriptDirectory.from_config(Config(str(ALEMBIC_INI)))
++    return script.get_current_head()
++
++
++def database_revision() -> str | None:
++    if database.engine is None:
++        return None
++    try:
++        with database.engine.connect() as connection:
++            row = connection.execute(
++                text("SELECT version_num FROM alembic_version")
++            ).first()
++    except SQLAlchemyError:
++        return None
++    return None if row is None else str(row[0])
++
++
++def readiness_problem() -> str | None:
++    """None when ready, otherwise a short reason (never a connection string)."""
++    if not database.check_database_connection():
++        return "database unavailable"
++    head = code_head()
++    current = database_revision()
++    if current != head:
++        return "migrations are not at head"
++    return None
+diff --git a/backend/app/core/startup.py b/backend/app/core/startup.py
+new file mode 100644
+index 0000000..596957f
+--- /dev/null
++++ b/backend/app/core/startup.py
+@@ -0,0 +1,59 @@
++"""Startup checks. Run before the server starts:  python -m app.core.startup
++
++The server must refuse to boot with a missing or unsafe setting, because a
++quiet default in production (an unset APP_ENV turns off Secure cookies and
++HSTS) is worse than a loud failure. Values are never printed, only names.
++"""
++
++import os
++import sys
++from collections.abc import Mapping
++
++ALLOWED_ENVS = ("development", "test", "staging", "production")
++HOSTED_ENVS = ("staging", "production")
++MIN_SECRET_LENGTH = 32
++WEAK_MARKERS = ("change-me", "changeme", "replace-me", "ci-only-secret")
++
++
++def startup_problems(env: Mapping[str, str] | None = None) -> list[str]:
++    """Return a list of problems. An empty list means the settings are safe."""
++    values = os.environ if env is None else env
++    problems: list[str] = []
++
++    app_env = values.get("APP_ENV", "").strip().lower()
++    if not app_env:
++        problems.append("APP_ENV is not set (use development, staging or production)")
++    elif app_env not in ALLOWED_ENVS:
++        problems.append(
++            f"APP_ENV has an unknown value (allowed: {', '.join(ALLOWED_ENVS)})"
++        )
++
++    if not values.get("DATABASE_URL", "").strip():
++        problems.append("DATABASE_URL is not set")
++
++    secret = values.get("SESSION_SECRET", "").strip()
++    if not secret:
++        problems.append("SESSION_SECRET is not set")
++    elif app_env in HOSTED_ENVS:
++        if len(secret) < MIN_SECRET_LENGTH:
++            problems.append(
++                f"SESSION_SECRET is shorter than {MIN_SECRET_LENGTH} characters"
++            )
++        elif any(marker in secret.lower() for marker in WEAK_MARKERS):
++            problems.append("SESSION_SECRET is a known placeholder")
++
++    return problems
++
++
++def main() -> int:
++    problems = startup_problems()
++    if not problems:
++        return 0
++    print("Refusing to start:", file=sys.stderr)
++    for problem in problems:
++        print(f"  - {problem}", file=sys.stderr)
++    return 1
++
++
++if __name__ == "__main__":
++    raise SystemExit(main())
+diff --git a/backend/app/core/static.py b/backend/app/core/static.py
+new file mode 100644
+index 0000000..288b15d
+--- /dev/null
++++ b/backend/app/core/static.py
+@@ -0,0 +1,52 @@
++"""Serve the built frontend (frontend/dist) from the API process.
++
++One container serves both the API and the single-page app, so the browser uses
++one origin and the session cookie needs no CORS. Installed last, so every real
++route (the API, /health, /ready, /docs) is matched first.
++
++- /assets/* are fingerprinted by the build, so they are cached for a year.
++- index.html and every other file are never cached, so a deploy shows at once.
++- Unknown paths return index.html (the router decides what to show), except
++  under /api, which stays a JSON 404.
++"""
++
++import os
++from pathlib import Path
++
++from fastapi import FastAPI, HTTPException
++from fastapi.responses import FileResponse
++
++IMMUTABLE = "public, max-age=31536000, immutable"
++NO_CACHE = "no-cache"
++
++
++def default_dist_dir() -> Path:
++    configured = os.getenv("FRONTEND_DIST", "").strip()
++    if configured:
++        return Path(configured)
++    return Path(__file__).resolve().parents[3] / "frontend" / "dist"
++
++
++def install_static(app: FastAPI, dist: Path | None = None) -> bool:
++    """Add the single-page-app route. Returns False when there is no build."""
++    root = (dist or default_dist_dir()).resolve()
++    index = root / "index.html"
++    if not index.is_file():
++        return False
++
++    @app.get("/{full_path:path}", include_in_schema=False)
++    def serve_frontend(full_path: str) -> FileResponse:
++        if full_path == "api" or full_path.startswith("api/"):
++            raise HTTPException(status_code=404, detail="Not found")
++        try:
++            candidate = (root / full_path).resolve()
++            is_file = bool(full_path) and candidate.is_file()
++            inside = candidate.is_relative_to(root)
++        except (OSError, ValueError):
++            is_file, inside = False, False
++        if is_file and inside:
++            cache = IMMUTABLE if full_path.startswith("assets/") else NO_CACHE
++            return FileResponse(candidate, headers={"Cache-Control": cache})
++        return FileResponse(index, headers={"Cache-Control": NO_CACHE})
++
++    return True
+diff --git a/backend/app/main.py b/backend/app/main.py
+index 5fc9a9b..b3b7886 100644
+--- a/backend/app/main.py
++++ b/backend/app/main.py
+@@ -4,6 +4,8 @@ from pydantic import BaseModel
+ from app.core.database import check_database_connection
+ from app.core.errors import install_error_handlers
+ from app.core.hardening import install_hardening
++from app.core.readiness import readiness_problem
++from app.core.static import install_static
+ from app.modules.assistant.router import router as assistant_router
+ from app.modules.audit.router import router as audit_router
+ from app.modules.auth.router import router as auth_router
+@@ -44,3 +46,15 @@ def health() -> HealthResponse:
+             detail="Database connection unavailable",
+         )
+     return HealthResponse(status="ok")
++
++
++@app.get("/ready", response_model=HealthResponse)
++def ready() -> HealthResponse:
++    problem = readiness_problem()
++    if problem is not None:
++        raise HTTPException(status_code=503, detail=problem)
++    return HealthResponse(status="ready")
++
++
++# Last, so the catch-all page route never hides a real route.
++install_static(app)
+diff --git a/backend/tests/test_deploy.py b/backend/tests/test_deploy.py
+new file mode 100644
+index 0000000..834f064
+--- /dev/null
++++ b/backend/tests/test_deploy.py
+@@ -0,0 +1,214 @@
++"""D1: startup checks, serving the built frontend, and /ready."""
++
++from pathlib import Path
++
++import pytest
++from fastapi import FastAPI
++from fastapi.testclient import TestClient
++from sqlalchemy import create_engine, text
++
++from app.core import database, readiness
++from app.core.startup import main as startup_main
++from app.core.startup import startup_problems
++from app.core.static import IMMUTABLE, NO_CACHE, install_static
++
++GOOD_SECRET = "x" * 40
++GOOD = {
++    "APP_ENV": "production",
++    "DATABASE_URL": "postgresql://user:pass@host/db",
++    "SESSION_SECRET": GOOD_SECRET,
++}
++
++
++# ---- startup checks ---------------------------------------------------------
++
++
++def test_good_production_settings_pass() -> None:
++    assert startup_problems(GOOD) == []
++
++
++def test_unset_app_env_is_refused() -> None:
++    env = {k: v for k, v in GOOD.items() if k != "APP_ENV"}
++    assert any("APP_ENV" in p for p in startup_problems(env))
++
++
++def test_blank_app_env_is_refused() -> None:
++    assert any("APP_ENV" in p for p in startup_problems({**GOOD, "APP_ENV": "  "}))
++
++
++def test_unknown_app_env_is_refused() -> None:
++    assert any("APP_ENV" in p for p in startup_problems({**GOOD, "APP_ENV": "prod"}))
++
++
++@pytest.mark.parametrize("name", ["DATABASE_URL", "SESSION_SECRET"])
++def test_missing_required_setting_is_refused(name: str) -> None:
++    env = {k: v for k, v in GOOD.items() if k != name}
++    assert any(name in p for p in startup_problems(env))
++
++
++def test_short_secret_is_refused_when_hosted() -> None:
++    problems = startup_problems({**GOOD, "SESSION_SECRET": "short"})
++    assert any("SESSION_SECRET" in p for p in problems)
++
++
++def test_placeholder_secret_is_refused_when_hosted() -> None:
++    env = {**GOOD, "SESSION_SECRET": "please-CHANGE-ME-" + "x" * 30}
++    problems = startup_problems(env)
++    assert any("placeholder" in p for p in problems)
++
++
++def test_short_secret_is_allowed_in_development() -> None:
++    env = {**GOOD, "APP_ENV": "development", "SESSION_SECRET": "short"}
++    assert startup_problems(env) == []
++
++
++def test_main_prints_names_and_never_values(
++    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
++) -> None:
++    for name in ("APP_ENV", "DATABASE_URL", "SESSION_SECRET"):
++        monkeypatch.delenv(name, raising=False)
++    monkeypatch.setenv("SESSION_SECRET", "super-secret-value")
++    assert startup_main() == 1
++    error = capsys.readouterr().err
++    assert "APP_ENV" in error and "DATABASE_URL" in error
++    assert "super-secret-value" not in error
++
++
++def test_main_returns_zero_for_good_settings(
++    monkeypatch: pytest.MonkeyPatch,
++) -> None:
++    for name, value in GOOD.items():
++        monkeypatch.setenv(name, value)
++    assert startup_main() == 0
++
++
++# ---- static serving ---------------------------------------------------------
++
++
++@pytest.fixture
++def dist(tmp_path: Path) -> Path:
++    (tmp_path / "assets").mkdir()
++    (tmp_path / "index.html").write_text("<html>app</html>")
++    (tmp_path / "assets" / "app-abc123.js").write_text("console.log(1)")
++    (tmp_path / "favicon.svg").write_text("<svg/>")
++    return tmp_path
++
++
++@pytest.fixture
++def web(dist: Path) -> TestClient:
++    app = FastAPI()
++
++    @app.get("/health")
++    def health() -> dict[str, str]:
++        return {"status": "ok"}
++
++    assert install_static(app, dist) is True
++    return TestClient(app)
++
++
++def test_root_serves_index_without_cache(web: TestClient) -> None:
++    response = web.get("/")
++    assert response.status_code == 200
++    assert "app" in response.text
++    assert response.headers["cache-control"] == NO_CACHE
++
++
++def test_unknown_page_falls_back_to_index(web: TestClient) -> None:
++    response = web.get("/dashboard/appointments")
++    assert response.status_code == 200
++    assert response.text == "<html>app</html>"
++    assert response.headers["cache-control"] == NO_CACHE
++
++
++def test_assets_are_cached_for_a_year(web: TestClient) -> None:
++    response = web.get("/assets/app-abc123.js")
++    assert response.status_code == 200
++    assert response.headers["cache-control"] == IMMUTABLE
++
++
++def test_other_files_are_served_uncached(web: TestClient) -> None:
++    response = web.get("/favicon.svg")
++    assert response.status_code == 200
++    assert response.headers["cache-control"] == NO_CACHE
++
++
++def test_missing_asset_is_index_not_a_crash(web: TestClient) -> None:
++    assert web.get("/assets/missing.js").status_code == 200
++
++
++def test_api_paths_never_fall_back_to_index(web: TestClient) -> None:
++    for path in ("/api/v1/nothing", "/api"):
++        assert web.get(path).status_code == 404
++
++
++def test_real_routes_win_over_the_page_route(web: TestClient) -> None:
++    assert web.get("/health").json() == {"status": "ok"}
++
++
++def test_path_traversal_cannot_leave_the_build(
++    web: TestClient, tmp_path: Path, dist: Path
++) -> None:
++    secret = dist.parent / "secret.txt"
++    secret.write_text("do-not-serve")
++    for path in ("/../secret.txt", "/%2e%2e/secret.txt", "/assets/../../secret.txt"):
++        response = web.get(path)
++        assert "do-not-serve" not in response.text
++
++
++def test_no_build_means_no_page_route(tmp_path: Path) -> None:
++    app = FastAPI()
++    assert install_static(app, tmp_path / "missing") is False
++    assert TestClient(app).get("/").status_code == 404
++
++
++# ---- /ready -----------------------------------------------------------------
++
++
++def test_ready_ok(client: TestClient, monkeypatch: pytest.MonkeyPatch) -> None:
++    monkeypatch.setattr("app.main.readiness_problem", lambda: None)
++    response = client.get("/ready")
++    assert response.status_code == 200
++    assert response.json() == {"status": "ready"}
++
++
++def test_ready_503_when_not_ready(
++    client: TestClient, monkeypatch: pytest.MonkeyPatch
++) -> None:
++    monkeypatch.setattr(
++        "app.main.readiness_problem", lambda: "migrations are not at head"
++    )
++    response = client.get("/ready")
++    assert response.status_code == 503
++    assert "migrations" in response.text
++
++
++def test_readiness_needs_a_database(monkeypatch: pytest.MonkeyPatch) -> None:
++    monkeypatch.setattr(database, "engine", None)
++    assert readiness.readiness_problem() == "database unavailable"
++
++
++def test_readiness_detects_old_migrations(
++    monkeypatch: pytest.MonkeyPatch,
++) -> None:
++    engine = create_engine("sqlite://")
++    with engine.begin() as connection:
++        connection.execute(text("CREATE TABLE alembic_version (version_num TEXT)"))
++        connection.execute(text("INSERT INTO alembic_version VALUES ('0001')"))
++    monkeypatch.setattr(database, "engine", engine)
++    monkeypatch.setattr(readiness, "code_head", lambda: "0010")
++    assert readiness.readiness_problem() == "migrations are not at head"
++
++
++def test_readiness_passes_at_head(monkeypatch: pytest.MonkeyPatch) -> None:
++    engine = create_engine("sqlite://")
++    with engine.begin() as connection:
++        connection.execute(text("CREATE TABLE alembic_version (version_num TEXT)"))
++        connection.execute(text("INSERT INTO alembic_version VALUES ('0010')"))
++    monkeypatch.setattr(database, "engine", engine)
++    monkeypatch.setattr(readiness, "code_head", lambda: "0010")
++    assert readiness.readiness_problem() is None
++
++
++def test_code_head_reads_the_real_migrations() -> None:
++    head = readiness.code_head()
++    assert head is not None and head[:4].isdigit()
+diff --git a/docs/DEPLOY.md b/docs/DEPLOY.md
+new file mode 100644
+index 0000000..370b67b
+--- /dev/null
++++ b/docs/DEPLOY.md
+@@ -0,0 +1,83 @@
++# Deploying to Render + Neon
++
++One Docker image serves the API and the built frontend. The database is Neon
++Postgres. Secrets live only in the Render dashboard, GitHub secrets and a local
++`.env`. The repo is public: never commit a key or a connection string.
++
++## What starts when the container boots
++1. `python -m app.core.startup` refuses to boot if `APP_ENV`, `DATABASE_URL` or
++   `SESSION_SECRET` is missing, if `APP_ENV` is not development, test, staging
++   or production, or (staging and production) if the secret is short or a
++   placeholder. It prints names only, never values.
++2. `alembic upgrade head` migrates the database (uses `DATABASE_URL_DIRECT` when
++   set, otherwise `DATABASE_URL`).
++3. `uvicorn` serves on `$PORT` with `--proxy-headers`, so HTTPS and client
++   addresses are read from Render's proxy.
++
++`/health` says the process is alive. `/ready` also checks the database and that
++migrations are at the code's head; Render waits for it before sending traffic.
++
++## One-time setup
++
++### 1. Neon (browser)
++1. Open the project, then **Connect**.
++2. Copy the **pooled** string (host contains `-pooler`) for `DATABASE_URL`.
++3. Turn pooling off in the same dialog and copy the **direct** string for
++   `DATABASE_URL_DIRECT`. Migrations should use the direct connection.
++4. Both strings must end with `sslmode=require`.
++
++### 2. Render (browser)
++1. **New > Blueprint**, choose this repo, branch `main`. Render reads
++   `render.yaml` and proposes one web service, `medical-super-app`.
++2. Fill the values it asks for (all marked secret):
++   - `DATABASE_URL`: the pooled Neon string
++   - `DATABASE_URL_DIRECT`: the direct Neon string
++   - `GROQ_API_KEY`, `GEMINI_API_KEY`: from the provider consoles, or leave
++     empty for the first deploy
++3. `SESSION_SECRET` is generated by Render. Do not set it yourself.
++4. Click **Apply**. The first build installs and builds the frontend; expect
++   several minutes.
++5. When the service is live, open its `https://....onrender.com` address.
++
++`autoDeploy` is off on purpose: deploy by clicking **Manual Deploy** until D2
++adds a CI-driven deploy.
++
++## Check it worked
++- `https://<your-service>/ready` returns `{"status":"ready"}`.
++- The home page loads and a reload on a deep link such as `/login` still shows
++  the app (not a 404).
++- Register a user and log in. In the browser's developer tools, Application >
++  Cookies, the `session` cookie shows **Secure** and **HttpOnly**.
++- `https://<your-service>/docs` loads the API documentation.
++
++## Environment variables
++| Name | Where | Notes |
++|------|-------|-------|
++| `APP_ENV` | render.yaml | `production`. Anything but `development` turns on Secure cookies and HSTS |
++| `SESSION_SECRET` | Render (generated) | 32+ characters; startup refuses shorter in staging and production |
++| `DATABASE_URL` | Render secret | Neon pooled string |
++| `DATABASE_URL_DIRECT` | Render secret | Neon direct string, used only for migrations |
++| `AI_PROVIDER` | render.yaml | `mock` for the first deploy; R1 switches it |
++| `GROQ_MODEL` | render.yaml | `openai/gpt-oss-120b` |
++| `GROQ_API_KEY`, `GEMINI_API_KEY` | Render secret | Free tiers: synthetic data only |
++| `PORT` | set by Render | Defaults to 10000 |
++| `FRONTEND_DIST` | Dockerfile | Where the built frontend sits in the image |
++
++## Free plan behaviour
++As far as I know, Render free web services stop after a period without
++traffic and take a short while to start again on the next request. An uptime
++ping or the paid plan avoids that (decision D1 in `handoff/STATE.md`). Check
++Render's current pricing page before relying on any limit.
++
++## When a deploy fails
++- Logs show `Refusing to start:` with a list: set the named variables.
++- Build fails at `pnpm install`: the lockfile and `frontend/package.json` are
++  out of step; run `pnpm install` locally and commit `pnpm-lock.yaml`.
++- `/ready` returns 503 `database unavailable`: check both Neon strings and that
++  they end with `sslmode=require`.
++- `/ready` returns 503 `migrations are not at head`: the migration step failed;
++  read the logs above the server start.
++
++## Roll back
++Render > service > **Events** > pick the last good deploy > **Rollback**. A
++migration that already ran is not undone; write a new migration to fix it.
+diff --git a/handoff/STATE.md b/handoff/STATE.md
+index 0cb049f..df4aaf2 100644
+--- a/handoff/STATE.md
++++ b/handoff/STATE.md
+@@ -1,6 +1,6 @@
+ # STATE (the baton). Update at the end of every batch.
+ 
+-Last updated: Tue 15 Dec 2026 · `main` @ `73877af` + S0 · 868 backend tests pass, 1 skipped · ruff and mypy clean · migration head: 0010 · frontend: 5 pages.
++Last updated: Wed 16 Dec 2026 · `main` @ `5f19d4f` (S0 merged) + D1 branch · 894 backend tests pass, 1 skipped on the D1 branch · ruff and mypy clean · migration head: 0010 · frontend: 5 pages.
+ Schedule: `handoff/MASTER_PLAN.md` (replaces the schedule in PLAN.md). Nothing is cut.
+ Rule: nothing on this board is done until it is merged to `main` and green in CI.
+ 
+@@ -8,9 +8,9 @@ Rule: nothing on this board is done until it is merged to `main` and green in CI
+ | ID | Lane | Batch | Status |
+ |----|------|-------|--------|
+ | B1..B4 | A | Lab, education and quiz, dashboard and CSV import, real AI provider behind the gateway (mock stays default) | DONE, merged |
+-| A0 | Naya by hand | Apply `scripts/apply_upgrade.py`, PR, merge; branch ruleset (checks `backend`, `frontend`); Dependabot; Neon project and Render account; keys in a password manager | todo (CI still has no `migrations` job, no CODEOWNERS) |
++| A0 | Naya by hand | Apply `scripts/apply_upgrade.py`, PR, merge; branch ruleset (checks `backend`, `frontend`); Dependabot; Neon project and Render account; keys in a password manager | PARTLY: ruleset, Neon and Render done; `apply_upgrade.py` NOT yet applied on main (no `migrations` job, no CODEOWNERS or dependabot.yml, `_dot/` still present); a stray `0001-*.patch` sits in the repo root and must be deleted |
+ | S0 | C | Sync docs to reality (this file, PLAN.md, DECISIONS.md, registries) | DONE in this PR |
+-| D1 | C | Deploy to Render + Neon | todo, needs A0 |
++| D1 | C | Deploy to Render + Neon | CODE DONE in PR `lane-c/D1-deploy` (Dockerfile, startup checks, static serving, /ready, render.yaml, docs/DEPLOY.md; 894 tests pass). Not done until the live URL works: follow docs/DEPLOY.md |
+ | D2, O1 | C, A+C | CI/CD, observability | todo |
+ | R1..R3 | A | Live providers and PII safety, pgvector retrieval, AI evaluation | todo, R1 needs D1 |
+ | F0..F7 | B | Frontend screens | todo, F0 can start now |
+@@ -19,7 +19,7 @@ Rule: nothing on this board is done until it is merged to `main` and green in CI
+ | Q1..Q5, P1..P3, B8 | mixed | Quality, polish, release v0.1.0 | todo |
+ 
+ ## Next batch
+-A0 (Naya by hand), then D1 (lane C). In parallel, F0 (lane B) needs no backend change.
++Finish A0 (apply_upgrade.py, delete the stray patch file), merge the D1 PR, deploy with docs/DEPLOY.md, then R1 (needs the live deploy) and F0. In parallel, F0 (lane B) needs no backend change.
+ Card: MASTER_PLAN.md section 7. Old cards in `handoff/NAYA.md` and `NADEEM.md` are superseded where they conflict.
+ 
+ ## Contracts frozen for the frontend
+@@ -29,6 +29,7 @@ Lab, education, dashboard and CSV import are built (B1 to B3); fields as in NAYA
+ - Import: multipart field `file`; `dry_run` is a QUERY parameter (`?dry_run=false` to save). CSV columns: brand, active_ingredient, strength, form, source (required); manufacturer, indications, contraindications, dose_guidance (optional). Row numbers count the header as row 1.
+ 
+ ## Session log (newest first)
++2026-12-16 claude D1 code written (not yet deployed) · 894 passed, 1 skipped · ruff and mypy clean · Docker image build NOT tested (no Docker here); frontend build tested with pnpm 9 / Node 20
+ 2026-12-15 claude S0 docs synced · 868 passed, 1 skipped · MASTER_PLAN.md added to handoff/, STATE.md rewritten, PLAN.md and DECISIONS.md updated
+ 
+ ## Migration reservations
+@@ -41,7 +42,11 @@ DATABASE_URL        render:prod,staging  github:secrets (migrations job uses a s
+ APP_ENV             render:prod,staging  local:.env
+ AI_PROVIDER         render:prod,staging  local:.env
+ GEMINI_API_KEY      render:prod,staging  github:secrets  local:.env  (not set yet)
+-GROQ_API_KEY        render:prod,staging  github:secrets  local:.env  (not set yet)
++GROQ_API_KEY        render:prod,staging  github:secrets  local:.env
++GROQ_MODEL          render:prod,staging  local:.env  (openai/gpt-oss-120b, works)
++DATABASE_URL_DIRECT render:prod,staging  local:.env  (Neon direct string, migrations only)
++PORT                render (set by host)
++FRONTEND_DIST       Dockerfile
+ AI_KILL_SWITCH      render:prod,staging  local:.env
+ OPENROUTER_API_KEY  render:prod,staging  github:secrets  local:.env  (fallback, not set yet)
+ EMBEDDING_PROVIDER  render:prod,staging  local:.env  (provider chosen in R2)
+diff --git a/render.yaml b/render.yaml
+new file mode 100644
+index 0000000..3025412
+--- /dev/null
++++ b/render.yaml
+@@ -0,0 +1,27 @@
++# Render Blueprint. Create it from the dashboard: New > Blueprint > this repo.
++# Secrets are never stored here: every `sync: false` value is typed into the
++# Render dashboard. See docs/DEPLOY.md.
++services:
++  - type: web
++    name: medical-super-app
++    runtime: docker
++    plan: free
++    healthCheckPath: /ready
++    autoDeploy: false
++    envVars:
++      - key: APP_ENV
++        value: production
++      - key: SESSION_SECRET
++        generateValue: true
++      - key: DATABASE_URL
++        sync: false
++      - key: DATABASE_URL_DIRECT
++        sync: false
++      - key: AI_PROVIDER
++        value: mock
++      - key: GROQ_MODEL
++        value: openai/gpt-oss-120b
++      - key: GROQ_API_KEY
++        sync: false
++      - key: GEMINI_API_KEY
++        sync: false
+-- 
+2.43.0
+
