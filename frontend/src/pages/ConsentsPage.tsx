@@ -8,6 +8,7 @@ import { errorKey } from "../api/errors";
 import { queryKeys } from "../api/query";
 import type { Consent, ConsentScope } from "../api/types";
 import Button from "../components/Button";
+import ConfirmButton from "../components/ConfirmButton";
 import FormField, { SelectField } from "../components/FormField";
 import Notice from "../components/Notice";
 import PageHeader from "../components/PageHeader";
@@ -36,23 +37,15 @@ const ERRORS = {
   404: "consents.errors.noDoctor",
 };
 
-interface ConsentRowProps {
-  consent: Consent;
-  busy: boolean;
-  confirming: boolean;
-  onAsk: () => void;
-  onCancel: () => void;
-  onConfirm: () => void;
-}
-
 function ConsentRow({
   consent,
   busy,
-  confirming,
-  onAsk,
-  onCancel,
-  onConfirm,
-}: ConsentRowProps) {
+  onRevoke,
+}: {
+  consent: Consent;
+  busy: boolean;
+  onRevoke: () => void;
+}) {
   const { t } = useTranslation();
   const format = useFormat();
   const active = consent.status === "active";
@@ -78,20 +71,14 @@ function ConsentRow({
           {t(`consents.status.${consent.status}`)}
         </p>
       </div>
-      {active && !confirming ? (
-        <Button variant="plain" disabled={busy} onClick={onAsk}>
-          {t("consents.revoke")}
-        </Button>
-      ) : null}
-      {active && confirming ? (
-        <div className="flex flex-wrap gap-2">
-          <Button variant="danger" disabled={busy} onClick={onConfirm}>
-            {t("consents.confirm")}
-          </Button>
-          <Button variant="plain" disabled={busy} onClick={onCancel}>
-            {t("consents.keep")}
-          </Button>
-        </div>
+      {active ? (
+        <ConfirmButton
+          label={t("consents.revoke")}
+          confirmLabel={t("consents.confirm")}
+          keepLabel={t("consents.keep")}
+          disabled={busy}
+          onConfirm={onRevoke}
+        />
       ) : null}
     </li>
   );
@@ -105,7 +92,6 @@ export default function ConsentsPage() {
   const [scope, setScope] = useState<ConsentScope>("records:read");
   const [expires, setExpires] = useState(() => dateValue(30));
   const [incomplete, setIncomplete] = useState(false);
-  const [confirmId, setConfirmId] = useState("");
 
   const list = useQuery({
     queryKey: queryKeys.consents,
@@ -125,10 +111,7 @@ export default function ConsentsPage() {
   const revoke = useMutation({
     mutationFn: api.revokeConsent,
     onSuccess: () => toast("success", "consents.removed"),
-    onSettled: async () => {
-      await reload();
-      setConfirmId("");
-    },
+    onSettled: reload,
   });
   const busy = grant.isPending || revoke.isPending;
   const grantError = grant.error ? errorKey(grant.error, ERRORS) : "";
@@ -217,10 +200,7 @@ export default function ConsentsPage() {
             key={consent.id}
             consent={consent}
             busy={busy}
-            confirming={confirmId === consent.id}
-            onAsk={() => setConfirmId(consent.id)}
-            onCancel={() => setConfirmId("")}
-            onConfirm={() => revoke.mutate(consent.id)}
+            onRevoke={() => revoke.mutate(consent.id)}
           />
         ))}
       </ul>

@@ -1,5 +1,9 @@
 import {
   ApiError,
+  type AccessEntry,
+  type Appointment,
+  type Doctor,
+  type Slot,
   type ApiErrorBody,
   type Consent,
   type GrantConsentBody,
@@ -185,4 +189,41 @@ export function revokeConsent(id: string): Promise<Consent> {
   return request<Consent>(`/consents/${encodeURIComponent(id)}/revoke`, {
     method: "POST",
   });
+}
+
+export function listDoctors(): Promise<Doctor[]> {
+  return request<Doctor[]>("/doctors");
+}
+
+export function listSlots(doctorId: string): Promise<Slot[]> {
+  return request<Slot[]>(`/doctors/${encodeURIComponent(doctorId)}/slots`);
+}
+
+// The server sends the oldest first, so ask for its maximum: a shorter page
+// could leave out the visits that are still to come.
+export function listAppointments(): Promise<Appointment[]> {
+  return request<Appointment[]>("/appointments?limit=200");
+}
+
+export function requestAppointment(slotId: string): Promise<Appointment> {
+  return request<Appointment>("/appointments", {
+    method: "POST",
+    body: JSON.stringify({ slot_id: slotId }),
+  });
+}
+
+export function cancelAppointment(id: string): Promise<Appointment> {
+  return request<Appointment>(
+    `/appointments/${encodeURIComponent(id)}/cancel`,
+    { method: "POST" },
+  );
+}
+
+export const ACCESS_LOG_PAGE = 20;
+
+/** What other people did with my record, newest first. */
+export function listAccessLog(offset: number): Promise<AccessEntry[]> {
+  return request<AccessEntry[]>(
+    `/audit-logs/me?others_only=true&limit=${ACCESS_LOG_PAGE}&offset=${offset}`,
+  );
 }

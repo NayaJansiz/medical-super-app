@@ -11,7 +11,9 @@
     "close": "Close",
     "demo": "This is a demo. Do not enter real health information.",
     "unverified": "Not reviewed by a clinician",
-    "comma": ", "
+    "comma": ", ",
+    "today": "Today",
+    "tomorrow": "Tomorrow"
   },
   "fields": {
     "email": "Email",
@@ -55,7 +57,9 @@
     "sharing_one": "You are sharing your record with 1 doctor.",
     "sharing_other": "You are sharing your record with {{shown}} doctors.",
     "until": "Until {{date}}",
-    "withAccess": "Doctors with access"
+    "nextVisit": "Next visit",
+    "noVisit": "You have no visits booked.",
+    "seeVisits": "See my visits"
   },
   "validation": {
     "required": "This field is required.",
@@ -128,10 +132,79 @@
     "home": "Home",
     "logout": "Log out",
     "profile": "Profile",
-    "sharing": "Sharing"
+    "sharing": "Sharing",
+    "access": "History"
   },
   "welcome": {
     "promise": "Your health record. Under your control.",
     "detail": "Doctors can open it only when you say so, and only for as long as you choose."
+  },
+  "visits": {
+    "title": "Visits",
+    "intro": "Visits happen by video. The link appears here once the doctor confirms.",
+    "book": "Book a visit",
+    "upcoming": "Coming up",
+    "past": "Earlier",
+    "none": "No visits coming up.",
+    "noneHint": "Book one and it will show up here.",
+    "join": "Join by video",
+    "cancel": "Cancel visit",
+    "cancelConfirm": "Yes, cancel it",
+    "keep": "Keep it",
+    "cancelled": "Visit cancelled.",
+    "status": {
+      "requested": "Waiting for the doctor to confirm",
+      "confirmed": "Confirmed",
+      "completed": "Completed",
+      "cancelled": "Cancelled",
+      "missed": "The doctor did not confirm in time"
+    },
+    "errors": {
+      "changed": "This visit was already changed. Check the list again.",
+      "started": "This visit has already started, so it cannot be cancelled."
+    }
+  },
+  "book": {
+    "intro": "Choose a doctor, then a time. The doctor confirms it.",
+    "search": "Search by name or specialty",
+    "noDoctors": "No doctors can be booked right now.",
+    "noMatch": "No doctor matches your search.",
+    "seeTimes": "See times",
+    "seeTimesOf": "See times, {{name}}",
+    "otherDoctor": "Choose another doctor",
+    "localTime": "Times are in your local time.",
+    "noTimes": "This doctor has no free times right now.",
+    "noTimesHint": "Try another doctor, or check again later.",
+    "pickFirst": "Choose a time first",
+    "askFor": "Ask for {{day}}, {{time}}",
+    "confirmNote": "Booking does not share your health record. You can do that separately.",
+    "sent": "Request sent to the doctor.",
+    "errors": {
+      "taken": "Someone just took this time. Choose another one.",
+      "profile": "Save your health profile first."
+    }
+  },
+  "access": {
+    "title": "Who opened my record",
+    "intro": "What other people did with your record, newest first. Your own activity is not listed.",
+    "empty": "Nobody else has opened your record.",
+    "unknown": "Unknown person",
+    "denied": "Blocked: this person had no access",
+    "more": "Show older",
+    "actions": {
+      "profile_read": "Health profile",
+      "profile_update": "Health profile, editing",
+      "lab_read": "Lab results",
+      "lab_result_create": "Lab result, adding",
+      "lab_result_confirm": "Lab result, confirming",
+      "appointment_read": "Visit",
+      "appointment_confirm": "Visit, confirming",
+      "appointment_complete": "Visit, marking as completed",
+      "appointment_cancel": "Visit, cancelling",
+      "invoice_create": "Invoice, creating",
+      "invoice_read": "Invoice",
+      "invoice_pay": "Invoice, recording a payment",
+      "other": "Another part of the record"
+    }
   }
 }

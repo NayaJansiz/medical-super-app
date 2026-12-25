@@ -14,6 +14,10 @@ export type Profile = Schemas["ProfileOut"];
 export type ProfileBody = Schemas["ProfileUpdate"];
 export type Consent = Schemas["ConsentOut"];
 export type ConsentScope = Consent["scope"];
+export type Doctor = Schemas["DoctorListItem"];
+export type Slot = Schemas["SlotOut"];
+export type Appointment = Schemas["AppointmentOut"];
+export type AccessEntry = Schemas["AuditEntryOut"];
 export type GrantConsentBody = Schemas["ConsentCreate"];
 
 // The error shape comes from app/core/errors.py; it is not in the schema.
