@@ -41,6 +41,13 @@ export function useFormat() {
       }
       return format(iso, { weekday: "long", day: "numeric", month: "long" });
     },
+    /** Whole amounts only, as the server stores them. */
+    money: (amount: number, currency: string) =>
+      new Intl.NumberFormat(locale, {
+        style: "currency",
+        currency,
+        maximumFractionDigits: 0,
+      }).format(amount),
     number: (value: number) => new Intl.NumberFormat(locale).format(value),
   };
 }

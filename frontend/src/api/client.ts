@@ -5,6 +5,9 @@ import {
   type Doctor,
   type DoctorProfile,
   type SlotBody,
+  type Invoice,
+  type InvoiceBody,
+  type Payment,
   type Slot,
   type ApiErrorBody,
   type Consent,
@@ -277,6 +280,28 @@ export function deleteSlot(id: string): Promise<void> {
   return request<void>(`/doctors/me/slots/${encodeURIComponent(id)}`, {
     method: "DELETE",
   });
+}
+
+export function listInvoices(): Promise<Invoice[]> {
+  return request<Invoice[]>("/invoices");
+}
+
+export function createInvoice(body: InvoiceBody): Promise<Invoice> {
+  return request<Invoice>("/invoices", {
+    method: "POST",
+    body: JSON.stringify(body),
+  });
+}
+
+/** The doctor says the full amount was received in cash. */
+export function payInvoice(id: string): Promise<Invoice> {
+  return request<Invoice>(`/invoices/${encodeURIComponent(id)}/pay`, {
+    method: "POST",
+  });
+}
+
+export function listPayments(): Promise<Payment[]> {
+  return request<Payment[]>("/payments");
 }
 
 export const ACCESS_LOG_PAGE = 20;

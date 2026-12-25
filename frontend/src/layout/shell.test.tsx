@@ -44,7 +44,7 @@ test("a doctor's menu has visits and times, not the patient's pages", async () =
   const server = signedInAs("doctor");
   server.replies["GET /doctors/me/slots"] = { status: 200, body: [] };
   renderApp("/profile");
-  expect(await menu()).toEqual(["/", "/visits", "/times"]);
+  expect(await menu()).toEqual(["/", "/visits", "/invoices", "/times"]);
   expect(await screen.findByText(/no free times to book/)).toBeVisible();
   expect(server.calls.map((call) => call.key)).not.toContain(
     "GET /patients/me/profile",
