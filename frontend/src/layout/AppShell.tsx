@@ -102,7 +102,7 @@ export default function AppShell({ user }: { user: User }) {
       >
         {t("nav.skip")}
       </a>
-      <header className="flex items-center justify-between gap-1 border-line px-4 py-2 lg:sticky lg:top-0 lg:h-screen lg:w-72 lg:shrink-0 lg:flex-col lg:items-stretch lg:justify-start lg:overflow-y-auto lg:border-e lg:px-3.5 lg:py-7">
+      <header className="flex items-center justify-between gap-1 border-line bg-sand px-4 py-2 lg:sticky lg:top-0 lg:h-screen lg:w-72 lg:shrink-0 lg:flex-col lg:items-stretch lg:justify-start lg:overflow-y-auto lg:border-e lg:px-3.5 lg:py-7">
         <div className="lg:mb-8 lg:px-3">
           <Brand />
         </div>
