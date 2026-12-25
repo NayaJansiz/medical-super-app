@@ -36,7 +36,8 @@ router) and its tests. Every module needs all of these.
 - `make check` before every push.
 
 ## Frontend
-1. API calls and types: `frontend/src/api/` (`client.ts`, `types.ts`).
+1. API calls and types: run `make api-types` after any route or schema change, name the
+   generated type in `frontend/src/api/types.ts`, add the call to `client.ts`.
 2. Page in `frontend/src/pages/`, route in `frontend/src/App.tsx`.
 3. Text in both `frontend/src/i18n/en.json` and `ar.json`. No hard-coded strings.
 4. RTL: use logical Tailwind classes (`ms-`, `me-`, `ps-`, `pe-`, `text-start`),

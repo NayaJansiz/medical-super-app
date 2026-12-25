@@ -160,7 +160,7 @@ def _consent_out(consent: Consent, grantee_name: str | None) -> ConsentOut:
         patient_id=consent.patient_id,
         grantee_user_id=consent.grantee_user_id,
         grantee_name=grantee_name,
-        scope=consent.scope,
+        scope=consent.scope,  # type: ignore[arg-type]
         expires_at=consent.expires_at,
         revoked_at=consent.revoked_at,
         status=consent_status(consent),  # type: ignore[arg-type]
@@ -262,7 +262,7 @@ def list_received_consents(db: Session, doctor: User) -> list[ReceivedConsentOut
             id=consent.id,
             patient_id=consent.patient_id,
             patient_name=name,
-            scope=consent.scope,
+            scope=consent.scope,  # type: ignore[arg-type]
             expires_at=consent.expires_at,
         )
         for consent, name in rows

@@ -60,7 +60,7 @@ class ConsentOut(BaseModel):
     patient_id: uuid.UUID
     grantee_user_id: uuid.UUID
     grantee_name: str | None
-    scope: str
+    scope: ScopeName
     expires_at: datetime
     revoked_at: datetime | None
     status: Literal["active", "expired", "revoked"]
@@ -70,5 +70,5 @@ class ReceivedConsentOut(BaseModel):
     id: uuid.UUID
     patient_id: uuid.UUID
     patient_name: str | None
-    scope: str
+    scope: ScopeName
     expires_at: datetime

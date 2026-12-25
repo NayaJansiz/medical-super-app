@@ -1,0 +1,27 @@
+import { QueryClient } from "@tanstack/react-query";
+
+import { ApiError } from "./types";
+
+export const queryKeys = {
+  me: ["me"] as const,
+  registration: ["registration"] as const,
+  profile: ["profile"] as const,
+  consents: ["consents"] as const,
+};
+
+// Try again only when a second attempt could help: no network, or a server
+// that is waking up. "Not found" and "not allowed" will not change.
+export function shouldRetry(failures: number, error: Error): boolean {
+  if (failures >= 2 || !(error instanceof ApiError)) return false;
+  return error.status === 0 || error.status >= 502;
+}
+
+export function createQueryClient(): QueryClient {
+  return new QueryClient({
+    defaultOptions: {
+      queries: { retry: shouldRetry, staleTime: 30_000 },
+      // Never repeat a write on its own: it may already have been saved.
+      mutations: { retry: false },
+    },
+  });
+}

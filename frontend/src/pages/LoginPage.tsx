@@ -1,8 +1,8 @@
 import { useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
-import { Link, useLocation, useNavigate } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 
-import { ApiError } from "../api/types";
+import { errorKey } from "../api/errors";
 import { useAuth } from "../auth/AuthContext";
 import FormField from "../components/FormField";
 import LanguageSwitcher from "../components/LanguageSwitcher";
@@ -16,8 +16,7 @@ const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export default function LoginPage() {
   const { t } = useTranslation();
-  const { login } = useAuth();
-  const navigate = useNavigate();
+  const { login, sessionEnded } = useAuth();
   const location = useLocation();
   const justRegistered =
     (location.state as { registered?: boolean } | null)?.registered === true;
@@ -37,15 +36,6 @@ export default function LoginPage() {
     return errors;
   };
 
-  const errorMessage = (error: unknown): string => {
-    if (error instanceof ApiError) {
-      if (error.code === "NETWORK") return t("errors.NETWORK");
-      if (error.status === 401) return t("errors.INVALID_CREDENTIALS");
-      if (error.status === 429) return t("errors.RATE_LIMITED");
-    }
-    return t("errors.GENERIC");
-  };
-
   const handleSubmit = async (event: FormEvent) => {
     event.preventDefault();
     setServerError("");
@@ -56,9 +46,8 @@ export default function LoginPage() {
     setSubmitting(true);
     try {
       await login({ email: email.trim(), password });
-      navigate("/", { replace: true });
     } catch (error) {
-      setServerError(errorMessage(error));
+      setServerError(errorKey(error));
     } finally {
       setSubmitting(false);
     }
@@ -83,12 +72,21 @@ export default function LoginPage() {
           </p>
         ) : null}
 
+        {sessionEnded && !serverError ? (
+          <p
+            role="status"
+            className="mb-4 rounded-xl bg-slate-100 px-3 py-2 text-sm text-slate-800"
+          >
+            {t("errors.NOT_AUTHENTICATED")}
+          </p>
+        ) : null}
+
         {serverError ? (
           <p
             role="alert"
             className="mb-4 rounded-xl bg-rose-50 px-3 py-2 text-sm text-rose-700"
           >
-            {serverError}
+            {t(serverError)}
           </p>
         ) : null}
 

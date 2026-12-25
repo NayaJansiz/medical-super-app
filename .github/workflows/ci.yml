@@ -42,6 +42,12 @@ jobs:
           cache: pnpm
           cache-dependency-path: pnpm-lock.yaml
       - run: pnpm install --frozen-lockfile
+      - name: API types match frontend/openapi.json
+        run: |
+          pnpm --dir frontend api:types
+          git diff --exit-code frontend/src/api/schema.d.ts
+      - run: pnpm --dir frontend lint
+      - run: pnpm --dir frontend test
       - run: pnpm --dir frontend build
 
   # Unit tests run on SQLite, so this proves the migrations work on real

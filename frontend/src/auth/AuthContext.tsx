@@ -1,3 +1,4 @@
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   createContext,
   useCallback,
@@ -9,58 +10,94 @@ import {
 } from "react";
 
 import * as api from "../api/client";
+import { queryKeys } from "../api/query";
 import { ApiError, type LoginBody, type User } from "../api/types";
 
 interface AuthContextValue {
   user: User | null;
   loading: boolean;
+  /** Set when we could not find out who is signed in, e.g. no network. */
+  error: Error | null;
+  retry: () => void;
+  /** True after the server ended a session, until the next sign-in. */
+  sessionEnded: boolean;
   login: (body: LoginBody) => Promise<void>;
   logout: () => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null);
 
+async function fetchCurrentUser(): Promise<User | null> {
+  try {
+    return await api.me();
+  } catch (error) {
+    if (error instanceof ApiError && error.status === 401) return null;
+    throw error;
+  }
+}
+
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const [user, setUser] = useState<User | null>(null);
-  const [loading, setLoading] = useState(true);
+  const queryClient = useQueryClient();
+  const [sessionEnded, setSessionEnded] = useState(false);
+  const me = useQuery({
+    queryKey: queryKeys.me,
+    queryFn: fetchCurrentUser,
+    staleTime: Infinity,
+  });
+  const { refetch } = me;
 
-  // On app start, ask the server whether a session already exists.
+  // Drops everything the last person loaded, so nobody else can see it.
+  const setUser = useCallback(
+    (user: User | null) => {
+      queryClient.removeQueries({
+        predicate: (query) => query.queryKey[0] !== queryKeys.me[0],
+      });
+      queryClient.getMutationCache().clear();
+      queryClient.setQueryData(queryKeys.me, user);
+    },
+    [queryClient],
+  );
+
   useEffect(() => {
-    let cancelled = false;
-    const checkSession = async () => {
-      try {
-        const current = await api.me();
-        if (!cancelled) setUser(current);
-      } catch (error) {
-        // 401 simply means "not logged in". Anything else: stay logged out.
-        if (!(error instanceof ApiError) && !cancelled) setUser(null);
-      } finally {
-        if (!cancelled) setLoading(false);
-      }
-    };
-    void checkSession();
-    return () => {
-      cancelled = true;
-    };
-  }, []);
+    api.setSessionEndedHandler(() => {
+      setSessionEnded(true);
+      setUser(null);
+    });
+    return () => api.setSessionEndedHandler(() => undefined);
+  }, [setUser]);
 
-  const login = useCallback(async (body: LoginBody) => {
-    await api.login(body);
-    const current = await api.me();
-    setUser(current);
-  }, []);
+  const login = useCallback(
+    async (body: LoginBody) => {
+      await api.login(body);
+      const user = await api.me();
+      setSessionEnded(false);
+      setUser(user);
+    },
+    [setUser],
+  );
 
+  // If this fails the person is still signed in, so the screen must say so.
   const logout = useCallback(async () => {
     try {
       await api.logout();
-    } finally {
-      setUser(null);
+    } catch (error) {
+      if (!(error instanceof ApiError && error.status === 401)) throw error;
     }
-  }, []);
+    setSessionEnded(false);
+    setUser(null);
+  }, [setUser]);
 
   const value = useMemo(
-    () => ({ user, loading, login, logout }),
-    [user, loading, login, logout],
+    () => ({
+      user: me.data ?? null,
+      loading: me.isPending,
+      error: me.error,
+      retry: () => void refetch(),
+      sessionEnded,
+      login,
+      logout,
+    }),
+    [me.data, me.isPending, me.error, refetch, sessionEnded, login, logout],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

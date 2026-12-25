@@ -16,6 +16,15 @@ FullName = Annotated[
     str, StringConstraints(strip_whitespace=True, min_length=1, max_length=200)
 ]
 NewPassword = Annotated[str, StringConstraints(min_length=8, max_length=128)]
+RoleName = Literal[
+    "patient",
+    "doctor",
+    "clinic_admin",
+    "pharmacist",
+    "student",
+    "lab_staff",
+    "super_admin",
+]
 
 
 class RegisterRequest(BaseModel):
@@ -38,15 +47,7 @@ class LoginRequest(BaseModel):
 
 
 class RoleUpdate(BaseModel):
-    role: Literal[
-        "patient",
-        "doctor",
-        "clinic_admin",
-        "pharmacist",
-        "student",
-        "lab_staff",
-        "super_admin",
-    ]
+    role: RoleName
 
 
 class UserOut(BaseModel):
@@ -55,7 +56,7 @@ class UserOut(BaseModel):
     id: uuid.UUID
     email: str
     full_name: str
-    role: str
+    role: RoleName
 
 
 class StatusOut(BaseModel):

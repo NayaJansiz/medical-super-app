@@ -22,7 +22,7 @@ This file is the only schedule. STATE.md is the baton. Put this file at `handoff
 
 ## 1. Definition of done (every batch)
 
-- [ ] `make check` green: ruff, ruff format, mypy, pytest, `pnpm --dir frontend build`. State the test count in the PR.
+- [ ] `make check` green: ruff, ruff format, mypy, pytest, frontend lint, tests and build. State the test count in the PR.
 - [ ] New code has tests: happy path, validation, authorization matrix, IDOR (wrong id returns 404, wrong role returns 403), and the error shape `{error:{code,message,details}}`.
 - [ ] Migrations are hand-checked, reversible, and pass the CI `migrations` job on Postgres (up, `alembic check`, down, up).
 - [ ] Every new string exists in `en.json` and `ar.json`. Arabic is checked in RTL.
@@ -236,8 +236,9 @@ Nothing is cut. The work is sequenced into three releases, and each one is somet
 - [x] **S1 One tracker** (C, S). `scripts/status.py` reads section 7 of this file instead of PLAN.md (CI currently reports 14/34 from the old sprint). Move PLAN.md, CURRENT_PHASE.md, NAYA.md, NADEEM.md, REPLIT.md and replit.md to `docs/archive/`. Update TEAM.md. Make the `migrations` check required in the branch ruleset. Set `TEST_POSTGRES_URL` in that job so the race tests also run on Postgres. Add npm to Dependabot.
 
 **Step 2: the screens people will use**
-- [ ] **F0 Foundation** (B, M). Types generated from FastAPI's OpenAPI schema (`openapi-typescript`), with a CI check that fails when they are stale; this replaces hand-written `types.ts`. TanStack Query for loading, caching and errors. Nav shell with role menu, `UnverifiedBadge`, `DemoNote`, toasts, error boundary, skeletons, empty states, design tokens, route-level code splitting. ESLint, Vitest and Testing Library in CI. If it passes 400 lines, split into F0a (types, query, tests) and F0b (shell and components).
-- [ ] **F1 Access log and patient booking** (B, M, depends F0). `/audit-logs/me?others_only=true`; find a doctor, pick a slot, request, my appointments, cancel.
+- [x] **F0a Data layer** (B, M). `frontend/openapi.json` is exported from FastAPI and a backend test fails when it is stale; `schema.d.ts` is generated from it and CI fails when that is stale (`make api-types` refreshes both). TanStack Query for loading, caching and errors; one error-to-text map; session handling. ESLint, Vitest and Testing Library in CI.
+- [ ] **F0b Shell** (B, M, depends F0a). Nav shell with role menu, `UnverifiedBadge`, `DemoNote`, toasts, error boundary, skeletons, empty states, design tokens, route-level code splitting.
+- [ ] **F1 Access log and patient booking** (B, M, depends F0b). `/audit-logs/me?others_only=true`; find a doctor, pick a slot, request, my appointments, cancel.
 - [ ] **F2a Doctor screens** (B, M, depends F1). Profile, slots, confirm, cancel, complete, video link.
 - [ ] **F2b Invoices** (B, S, depends F2a). Create after completion, list, pay, ledger.
 - [ ] **Q1a First end-to-end test** (B, S, depends F2b). Playwright: Arabic login, book, confirm, complete, invoice. Runs in CI on seeded Postgres. Every later screen adds its own flow in its own PR.
@@ -245,7 +246,7 @@ Nothing is cut. The work is sequenced into three releases, and each one is somet
 **Step 3: the assistant, live**
 - [ ] **R1a Provider chain** (A, M, depends H1, H2, DEC2). One primary and one fallback through the generic `openai_compat` provider, then `unavailable`. One total time budget of 20 seconds for the whole request, not per attempt. Circuit breaker. An **app-wide** daily counter stored in the database plus a per-user daily cap: the free quota is shared by everyone. Contract tests on recorded, scrubbed responses.
 - [ ] **R1b Privacy and second check** (A, M, depends R1a). Remove emails, phone numbers, ids, dates and the signed-in user's own name before any model call, with Arabic and English tests. Free-text names cannot be removed reliably, so the chat screen says "do not type names", and G3 requires a no-retention agreement. Add a model-based emergency check behind the keywords for every question the keywords did not flag. **It must understand any Arabic dialect as well as English (Naya, 25 Dec): it judges meaning, not wording, and keywords stay only as the instant first net.** Test it on phrases in several dialects that are not in the keyword list; report misses per dialect. If it is unavailable, the assistant does not answer the question and the emergency line is shown.
-- [ ] **F3 Assistant chat** (B, M, depends F0; can be built on the mock before R1a, but is not switched on for users until R1b's second emergency check is live). Emergency banner red and first, answer, citations, unverified badge, notice, loading, failure and quota-reached states.
+- [ ] **F3 Assistant chat** (B, M, depends F0b; can be built on the mock before R1a, but is not switched on for users until R1b's second emergency check is live). Emergency banner red and first, answer, citations, unverified badge, notice, loading, failure and quota-reached states.
 
 **Step 4: ship it**
 - [ ] **D2a Deploy pipeline** (C, S). After CI passes on `main`: deploy through Render's deploy hook, then smoke test `/ready`, login and one API call. Secrets scan in CI. The free database has a 6-hour restore window, so take a Neon branch before any deploy that has a migration.
@@ -284,7 +285,7 @@ Each backend batch ships with its screen in the next batch, so the backend never
 - [ ] **B8 Real-data readiness** (Both, M). Nightly encrypted backups, restore drill, `docs/REAL_DATA.md`, incident plan, user guide per role.
 
 ### Critical path
-`H2 → H1 → H3 → S1 → F0 → F1 → F2a → F2b → Q1a → F3 → D2a → O1a → V1`
+`H2 → H1 → H3 → S1 → F0a → F0b → F1 → F2a → F2b → Q1a → F3 → D2a → O1a → V1`
 Lane A runs R1a and R1b while lane B builds F0 to F2b. If time is short, v0.1 can ship with the assistant switched off; it cannot ship without H1 if the assistant is on, and it cannot ship without H2.
 
 ---

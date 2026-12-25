@@ -61,7 +61,9 @@
     "GENERIC": "Something went wrong. Please try again.",
     "NOT_AUTHENTICATED": "Your session ended. Please log in again.",
     "FORBIDDEN": "You are not allowed to do this.",
-    "INVITE_REQUIRED": "This invite code is not valid."
+    "INVITE_REQUIRED": "This invite code is not valid.",
+    "NOT_FOUND": "We could not find this.",
+    "CONFLICT": "This was already changed or already exists. Refresh and check."
   },
   "profile": {
     "title": "My health profile",
