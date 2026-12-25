@@ -3,10 +3,15 @@
     "name": "Medical Records"
   },
   "common": {
-    "language": "Language",
     "english": "English",
     "arabic": "العربية",
-    "loading": "Loading..."
+    "loading": "Loading...",
+    "retry": "Try again",
+    "reload": "Reload the page",
+    "close": "Close",
+    "demo": "This is a demo. Do not enter real health information.",
+    "unverified": "Not reviewed by a clinician",
+    "comma": ", "
   },
   "fields": {
     "email": "Email",
@@ -42,11 +47,15 @@
   },
   "home": {
     "welcome": "Welcome, {{name}}",
-    "emailLabel": "Email",
-    "roleLabel": "Role",
-    "logout": "Log out",
-    "profile": "My health profile",
-    "consents": "Who can see my record"
+    "sharingLink": "See or change who has access",
+    "profileLink": "Open my health profile",
+    "nothingYet": "There is nothing here for you yet.",
+    "nothingYetHint": "Pages for this account type ({{role}}) are still being built.",
+    "sharing_zero": "You are not sharing your record with any doctor.",
+    "sharing_one": "You are sharing your record with 1 doctor.",
+    "sharing_other": "You are sharing your record with {{shown}} doctors.",
+    "until": "Until {{date}}",
+    "withAccess": "Doctors with access"
   },
   "validation": {
     "required": "This field is required.",
@@ -63,24 +72,25 @@
     "FORBIDDEN": "You are not allowed to do this.",
     "INVITE_REQUIRED": "This invite code is not valid.",
     "NOT_FOUND": "We could not find this.",
-    "CONFLICT": "This was already changed or already exists. Refresh and check."
+    "CONFLICT": "This was already changed or already exists. Refresh and check.",
+    "CRASHED": "This page could not open. Reload it to try again."
   },
   "profile": {
     "title": "My health profile",
-    "back": "Back to home",
     "save": "Save",
     "saving": "Saving...",
-    "saved": "Saved.",
-    "retry": "Try again",
+    "saved": "Health profile saved.",
     "fields": {
       "allergies": "Allergies",
       "surgeries": "Surgeries",
       "medical_history": "Medical history",
       "medication_history": "Past medications"
-    }
+    },
+    "intro": "Doctors you share your record with see what you write here.",
+    "count": "{{used}} of {{max}} characters"
   },
   "consents": {
-    "title": "Consents",
+    "title": "Who can see my record",
     "email": "Doctor's email",
     "scope": "Access",
     "read": "Read only",
@@ -88,23 +98,40 @@
     "expires": "Valid until",
     "grant": "Give access",
     "granted": "Access given.",
-    "listTitle": "My consents",
+    "listTitle": "Access you have given",
     "empty": "You have not shared your record with anyone.",
     "until": "until {{date}}",
-    "revoke": "Revoke",
-    "confirm": "Yes, revoke access",
+    "revoke": "Remove access",
+    "confirm": "Yes, remove access",
     "keep": "Cancel",
     "status": {
       "active": "Active",
       "expired": "Expired",
-      "revoked": "Revoked"
+      "revoked": "Removed"
     },
     "errors": {
       "profile": "Save your health profile first.",
       "exists": "This doctor already has this access.",
-      "revoked": "This consent is already revoked.",
+      "revoked": "This access was already removed.",
       "invalid": "Check the email and the date.",
       "noDoctor": "No doctor found with this email."
-    }
+    },
+    "intro": "Give a doctor access for a limited time. You can take it back whenever you want.",
+    "grantTitle": "Give a doctor access",
+    "removed": "Access removed.",
+    "unknownDoctor": "Doctor (name not available)",
+    "emptyHint": "Use the form above to share it with a doctor."
+  },
+  "nav": {
+    "label": "Main menu",
+    "skip": "Skip to the page",
+    "home": "Home",
+    "logout": "Log out",
+    "profile": "Profile",
+    "sharing": "Sharing"
+  },
+  "welcome": {
+    "promise": "Your health record. Under your control.",
+    "detail": "Doctors can open it only when you say so, and only for as long as you choose."
   }
 }

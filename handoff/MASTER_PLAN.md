@@ -237,7 +237,7 @@ Nothing is cut. The work is sequenced into three releases, and each one is somet
 
 **Step 2: the screens people will use**
 - [x] **F0a Data layer** (B, M). `frontend/openapi.json` is exported from FastAPI and a backend test fails when it is stale; `schema.d.ts` is generated from it and CI fails when that is stale (`make api-types` refreshes both). TanStack Query for loading, caching and errors; one error-to-text map; session handling. ESLint, Vitest and Testing Library in CI.
-- [ ] **F0b Shell** (B, M, depends F0a). Nav shell with role menu, `UnverifiedBadge`, `DemoNote`, toasts, error boundary, skeletons, empty states, design tokens, route-level code splitting.
+- [x] **F0b Shell** (B, M, depends F0a). Nav shell with role menu, `UnverifiedBadge`, `DemoNote`, toasts, error boundary, skeletons, empty states, design tokens, route-level code splitting.
 - [ ] **F1 Access log and patient booking** (B, M, depends F0b). `/audit-logs/me?others_only=true`; find a doctor, pick a slot, request, my appointments, cancel.
 - [ ] **F2a Doctor screens** (B, M, depends F1). Profile, slots, confirm, cancel, complete, video link.
 - [ ] **F2b Invoices** (B, S, depends F2a). Create after completion, list, pay, ledger.
