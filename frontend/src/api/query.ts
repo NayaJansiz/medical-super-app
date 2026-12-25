@@ -9,6 +9,8 @@ export const queryKeys = {
   consents: ["consents"] as const,
   doctors: ["doctors"] as const,
   slots: (doctorId: string) => ["slots", doctorId] as const,
+  doctorProfile: ["doctorProfile"] as const,
+  mySlots: ["mySlots"] as const,
   appointments: ["appointments"] as const,
   accessLog: ["accessLog"] as const,
 };

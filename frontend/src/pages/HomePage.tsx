@@ -7,12 +7,12 @@ import { queryKeys } from "../api/query";
 import type { Consent } from "../api/types";
 import { useAuth } from "../auth/AuthContext";
 import { buttonClass } from "../components/Button";
-import Heartbeats from "../components/Heartbeats";
+import NextVisit from "../components/NextVisit";
 import PageHeader from "../components/PageHeader";
 import { EmptyState, ErrorState, Skeleton } from "../components/states";
-import { useNow } from "../components/useNow";
 import { useFormat } from "../i18n/format";
-import { splitVisits, useVisits } from "../visits";
+import { splitVisits } from "../visits";
+import DoctorHome from "./DoctorHome";
 
 // One doctor can hold both a read and an edit consent: list people, each with
 // the later end date.
@@ -26,72 +26,6 @@ function doctorsWithAccess(consents: Consent[]): Consent[] {
     }
   }
   return [...byDoctor.values()];
-}
-
-/** The dark panel: the next visit, or the way to book one. */
-function NextVisit() {
-  const { t } = useTranslation();
-  const format = useFormat();
-  const now = useNow();
-  const visits = useVisits();
-
-  if (visits.error) {
-    return (
-      <ErrorState error={visits.error} onRetry={() => void visits.refetch()} />
-    );
-  }
-  const next = splitVisits(visits.data ?? [], now).upcoming[0];
-
-  return (
-    <section
-      aria-busy={visits.isPending}
-      className="on-night relative flex min-h-[29rem] flex-col sm:min-h-96 justify-between gap-10 overflow-hidden rounded-3xl bg-night p-6 text-white sm:p-10"
-    >
-      <Heartbeats horizon={0.44} />
-      {visits.isPending ? (
-        <p role="status" className="relative text-night-muted">
-          {t("common.loading")}
-        </p>
-      ) : (
-        <>
-          <div className="relative">
-            <h2 className="text-night-muted">{t("home.nextVisit")}</h2>
-            <p className="mt-1 max-w-xl text-4xl font-medium leading-tight tracking-tight [text-wrap:balance] sm:text-6xl sm:leading-[1.1] rtl:leading-relaxed rtl:tracking-normal">
-              {next ? (
-                <>
-                  {format.day(next.starts_at, now)}
-                  {t("common.comma")}
-                  {format.time(next.starts_at)}
-                </>
-              ) : (
-                t("home.noVisit")
-              )}
-            </p>
-            {next ? (
-              <div className="mt-3">
-                <p className="text-xl font-medium">
-                  <bdi>{next.doctor_name ?? t("consents.unknownDoctor")}</bdi>
-                </p>
-                <p className="text-night-muted">
-                  <bdi>{next.specialty}</bdi>
-                  {t("common.comma")}
-                  {t(`visits.status.${next.status}`)}
-                </p>
-              </div>
-            ) : null}
-          </div>
-          <div className="relative">
-            <Link
-              to={next ? "/visits" : "/visits/new"}
-              className={buttonClass("light")}
-            >
-              {next ? t("home.seeVisits") : t("visits.book")}
-            </Link>
-          </div>
-        </>
-      )}
-    </section>
-  );
 }
 
 function Sharing() {
@@ -140,7 +74,17 @@ function PatientHome() {
   const { t } = useTranslation();
   return (
     <>
-      <NextVisit />
+      <NextVisit
+        pick={(all, now) => splitVisits(all, now).upcoming[0]}
+        action={(next) => (
+          <Link
+            to={next ? "/visits" : "/visits/new"}
+            className={buttonClass("light")}
+          >
+            {next ? t("home.seeVisits") : t("visits.book")}
+          </Link>
+        )}
+      />
       <div className="mt-10 grid gap-10 md:grid-cols-2 md:gap-0">
         <section className="md:pe-10">
           <Sharing />
@@ -165,13 +109,13 @@ export default function HomePage() {
   return (
     <>
       <PageHeader title={t("home.welcome", { name: user.full_name })} />
-      {user.role === "patient" ? (
-        <PatientHome />
-      ) : (
+      {user.role === "patient" ? <PatientHome /> : null}
+      {user.role === "doctor" ? <DoctorHome /> : null}
+      {user.role !== "patient" && user.role !== "doctor" ? (
         <EmptyState title={t("home.nothingYet")}>
           {t("home.nothingYetHint", { role: t(`roles.${user.role}`) })}
         </EmptyState>
-      )}
+      ) : null}
     </>
   );
 }

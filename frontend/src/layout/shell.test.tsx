@@ -11,7 +11,7 @@ function signedInAs(role: Role, consents: unknown[] = []) {
   return fakeServer({
     "GET /me": { status: 200, body: { ...patient, role } },
     "GET /consents": { status: 200, body: consents },
-    "GET /appointments?limit=200": { status: 200, body: [] },
+    "GET /appointments?limit=200&offset=0": { status: 200, body: [] },
   });
 }
 
@@ -40,8 +40,18 @@ test("a patient's menu has their record pages", async () => {
   ]);
 });
 
+test("a doctor's menu has visits and times, not the patient's pages", async () => {
+  const server = signedInAs("doctor");
+  server.replies["GET /doctors/me/slots"] = { status: 200, body: [] };
+  renderApp("/profile");
+  expect(await menu()).toEqual(["/", "/visits", "/times"]);
+  expect(await screen.findByText(/no free times to book/)).toBeVisible();
+  expect(server.calls.map((call) => call.key)).not.toContain(
+    "GET /patients/me/profile",
+  );
+});
+
 test.each<Role>([
-  "doctor",
   "clinic_admin",
   "pharmacist",
   "student",

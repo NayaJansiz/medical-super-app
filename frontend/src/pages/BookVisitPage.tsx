@@ -6,7 +6,7 @@ import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import * as api from "../api/client";
 import { errorKey } from "../api/errors";
 import { queryKeys } from "../api/query";
-import type { Doctor, Slot } from "../api/types";
+import type { Doctor } from "../api/types";
 import Button from "../components/Button";
 import FormField from "../components/FormField";
 import Notice from "../components/Notice";
@@ -14,7 +14,8 @@ import PageHeader from "../components/PageHeader";
 import { EmptyState, ErrorState, Skeleton } from "../components/states";
 import { useToast } from "../components/Toasts";
 import { useNow } from "../components/useNow";
-import { dayKey, useFormat } from "../i18n/format";
+import { useFormat } from "../i18n/format";
+import { groupByDay } from "../slots";
 
 const ERRORS = {
   SLOT_UNAVAILABLE: "book.errors.taken",
@@ -82,15 +83,6 @@ function DoctorPicker({
       </ul>
     </>
   );
-}
-
-function groupByDay(slots: Slot[]): Slot[][] {
-  const days = new Map<string, Slot[]>();
-  for (const slot of slots) {
-    const key = dayKey(slot.starts_at);
-    days.set(key, [...(days.get(key) ?? []), slot]);
-  }
-  return [...days.values()];
 }
 
 function TimePicker({

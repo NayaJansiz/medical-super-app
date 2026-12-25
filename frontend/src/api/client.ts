@@ -3,6 +3,8 @@ import {
   type AccessEntry,
   type Appointment,
   type Doctor,
+  type DoctorProfile,
+  type SlotBody,
   type Slot,
   type ApiErrorBody,
   type Consent,
@@ -157,14 +159,18 @@ export function me(): Promise<User> {
 }
 
 // The patient's own profile. No mock: these need the real API.
-export async function getMyProfile(): Promise<Profile | null> {
+// 404 means "nothing saved yet".
+async function orNull<T>(answer: Promise<T>): Promise<T | null> {
   try {
-    return await request<Profile>("/patients/me/profile");
+    return await answer;
   } catch (error) {
-    // 404 means "nothing saved yet".
     if (error instanceof ApiError && error.status === 404) return null;
     throw error;
   }
+}
+
+export function getMyProfile(): Promise<Profile | null> {
+  return orNull(request<Profile>("/patients/me/profile"));
 }
 
 export function saveMyProfile(body: ProfileBody): Promise<Profile> {
@@ -199,10 +205,19 @@ export function listSlots(doctorId: string): Promise<Slot[]> {
   return request<Slot[]>(`/doctors/${encodeURIComponent(doctorId)}/slots`);
 }
 
-// The server sends the oldest first, so ask for its maximum: a shorter page
-// could leave out the visits that are still to come.
-export function listAppointments(): Promise<Appointment[]> {
-  return request<Appointment[]>("/appointments?limit=200");
+const VISITS_PAGE = 200;
+
+// The server sends the oldest first, so one page could leave out the visits
+// that are still to come. Read all of them.
+export async function listAppointments(): Promise<Appointment[]> {
+  const all: Appointment[] = [];
+  for (;;) {
+    const page = await request<Appointment[]>(
+      `/appointments?limit=${VISITS_PAGE}&offset=${all.length}`,
+    );
+    all.push(...page);
+    if (page.length < VISITS_PAGE) return all;
+  }
 }
 
 export function requestAppointment(slotId: string): Promise<Appointment> {
@@ -212,11 +227,56 @@ export function requestAppointment(slotId: string): Promise<Appointment> {
   });
 }
 
-export function cancelAppointment(id: string): Promise<Appointment> {
+export function moveAppointment(
+  id: string,
+  step: "confirm" | "cancel" | "complete",
+): Promise<Appointment> {
   return request<Appointment>(
-    `/appointments/${encodeURIComponent(id)}/cancel`,
+    `/appointments/${encodeURIComponent(id)}/${step}`,
     { method: "POST" },
   );
+}
+
+export function getDoctorProfile(): Promise<DoctorProfile | null> {
+  return orNull(request<DoctorProfile>("/doctors/me/profile"));
+}
+
+export function saveDoctorProfile(specialty: string): Promise<DoctorProfile> {
+  return request<DoctorProfile>("/doctors/me/profile", {
+    method: "PUT",
+    body: JSON.stringify({ specialty }),
+  });
+}
+
+export function listMySlots(): Promise<Slot[]> {
+  return request<Slot[]>("/doctors/me/slots");
+}
+
+/** Adds times one by one. Those that overlap an existing time are skipped. */
+export async function addSlots(
+  slots: SlotBody[],
+): Promise<{ added: number; overlapping: number }> {
+  let overlapping = 0;
+  for (const slot of slots) {
+    try {
+      await request<Slot>("/doctors/me/slots", {
+        method: "POST",
+        body: JSON.stringify(slot),
+      });
+    } catch (error) {
+      if (!(error instanceof ApiError && error.code === "SLOT_OVERLAP")) {
+        throw error;
+      }
+      overlapping += 1;
+    }
+  }
+  return { added: slots.length - overlapping, overlapping };
+}
+
+export function deleteSlot(id: string): Promise<void> {
+  return request<void>(`/doctors/me/slots/${encodeURIComponent(id)}`, {
+    method: "DELETE",
+  });
 }
 
 export const ACCESS_LOG_PAGE = 20;

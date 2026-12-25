@@ -6,6 +6,15 @@ export function dayKey(time: number | string): string {
   return `${date.getFullYear()}-${date.getMonth()}-${date.getDate()}`;
 }
 
+/** YYYY-MM-DD in the person's own time zone, for <input type="date">. */
+export function dateInput(daysFromToday: number): string {
+  const d = new Date();
+  d.setDate(d.getDate() + daysFromToday);
+  const month = String(d.getMonth() + 1).padStart(2, "0");
+  const day = String(d.getDate()).padStart(2, "0");
+  return `${d.getFullYear()}-${month}-${day}`;
+}
+
 function nextDay(time: number): Date {
   const date = new Date(time);
   date.setDate(date.getDate() + 1);
