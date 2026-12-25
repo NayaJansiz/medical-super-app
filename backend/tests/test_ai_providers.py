@@ -11,7 +11,7 @@ import pytest
 
 from app.ai import gateway
 from app.ai.assistant import answer
-from app.ai.errors import AIDisabledError, AIProviderError
+from app.ai.errors import AIDisabledError, AIProviderError, AIUnavailableError
 from app.ai.providers import http
 from app.ai.retrieval import Reference
 from app.ai.schemas import AIRequest, AIResponse, Message
@@ -114,6 +114,19 @@ def test_failures_retry_then_fall_back_to_mock(
     response = gateway.complete(make_request())
     assert response.provider == "mock"
     assert len(opener.requests) == attempts
+
+
+@pytest.mark.parametrize("name", ["mock", "groq"])
+@pytest.mark.parametrize("env", ["production", "staging"])
+def test_hosted_never_answers_from_the_mock(
+    monkeypatch: pytest.MonkeyPatch, env: str, name: str
+) -> None:
+    use(monkeypatch, "groq", http_error(400))
+    monkeypatch.setenv("AI_PROVIDER", name)
+    monkeypatch.setenv("APP_ENV", env)
+    with pytest.raises(AIUnavailableError):
+        gateway.complete(make_request())
+    assert answer("I have a mild headache").outcome == "unavailable"
 
 
 def test_retry_can_succeed(monkeypatch: pytest.MonkeyPatch) -> None:

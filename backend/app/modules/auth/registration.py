@@ -1,0 +1,58 @@
+"""Who may create an account, and how often one address may try.
+
+Until Gate G3 the database holds synthetic people only, so an account created
+while registration is not "open" is stored with is_synthetic = true.
+"""
+
+import secrets
+import time
+from collections import deque
+
+from app.core.config import registration_invite_code, registration_mode
+from app.core.errors import AppError
+
+MAX_ATTEMPTS_PER_ADDRESS = 10
+WINDOW_SECONDS = 60 * 60.0
+_MAX_TRACKED_KEYS = 5000
+
+_attempts: dict[str, deque[float]] = {}
+
+
+def reset() -> None:
+    """For tests."""
+    _attempts.clear()
+
+
+def _prune(events: deque[float], now: float) -> None:
+    while events and now - events[0] > WINDOW_SECONDS:
+        events.popleft()
+
+
+def check_rate(address: str) -> None:
+    """Count this attempt; raise 429 after too many from one address."""
+    now = time.monotonic()
+    if len(_attempts) > _MAX_TRACKED_KEYS:
+        for key in list(_attempts):
+            _prune(_attempts[key], now)
+            if not _attempts[key]:
+                del _attempts[key]
+    events = _attempts.setdefault(address, deque())
+    _prune(events, now)
+    if len(events) >= MAX_ATTEMPTS_PER_ADDRESS:
+        raise AppError(
+            429, "RATE_LIMITED", "Too many sign-up attempts. Please try again later."
+        )
+    events.append(now)
+
+
+def check_allowed(invite_code: str | None) -> bool:
+    """Raise 403 if not allowed. Returns is_synthetic for the new account."""
+    mode = registration_mode()
+    if mode == "open":
+        return False
+    if mode == "closed":
+        raise AppError(403, "REGISTRATION_CLOSED", "Registration is closed.")
+    given = (invite_code or "").strip().encode()
+    if not secrets.compare_digest(given, registration_invite_code().encode()):
+        raise AppError(403, "INVITE_REQUIRED", "A valid invite code is needed.")
+    return True

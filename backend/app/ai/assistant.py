@@ -46,6 +46,17 @@ DISCLAIMER = {
     ),
     "ar": "هذه معلومات عامة وليست نصيحة طبية. من فضلك تحدث إلى طبيب مؤهل بخصوص حالتك.",
 }
+# Added to every reply that does not answer: triage can miss an emergency.
+EMERGENCY_LINE = {
+    "en": (
+        "If this is an emergency, call your local emergency number or go to the "
+        "nearest emergency department now."
+    ),
+    "ar": (
+        "إذا كانت هذه حالة طارئة فاتصل برقم الطوارئ المحلي "
+        "أو توجه إلى أقرب قسم طوارئ الآن."
+    ),
+}
 NO_REFERENCE_TEXT = {
     "en": "I don't know. I have no reference for this question. Please ask a doctor.",
     "ar": "لا أعرف. لا يوجد لدي مرجع لهذا السؤال. من فضلك اسأل طبيبًا.",
@@ -84,6 +95,10 @@ class AssistantAnswer(BaseModel):
     model_called: bool = False
     blocked_reason: str | None = None
     prompt_version: str = PROMPT_VERSION
+
+
+def _with_emergency_line(text: str, language: str) -> str:
+    return f"{text}\n\n{EMERGENCY_LINE[language]}"
 
 
 def load_prompt() -> str:
@@ -160,7 +175,9 @@ def answer(question: str, untrusted_documents: tuple[str, ...] = ()) -> Assistan
     references = retrieve(text)
     if not references:
         return AssistantAnswer(
-            outcome="no_reference", text=NO_REFERENCE_TEXT[language], language=language
+            outcome="no_reference",
+            text=_with_emergency_line(NO_REFERENCE_TEXT[language], language),
+            language=language,
         )
 
     messages = build_messages(text, references, language, untrusted_documents)
@@ -169,7 +186,9 @@ def answer(question: str, untrusted_documents: tuple[str, ...] = ()) -> Assistan
     except AIGatewayError as error:
         logger.error("assistant model unavailable: %s", type(error).__name__)
         return AssistantAnswer(
-            outcome="unavailable", text=UNAVAILABLE_TEXT[language], language=language
+            outcome="unavailable",
+            text=_with_emergency_line(UNAVAILABLE_TEXT[language], language),
+            language=language,
         )
 
     verdict = check_output(response.text, len(references))
@@ -177,7 +196,7 @@ def answer(question: str, untrusted_documents: tuple[str, ...] = ()) -> Assistan
         logger.warning("assistant output blocked reason=%s", verdict.reason)
         return AssistantAnswer(
             outcome="blocked",
-            text=BLOCKED_TEXT[language],
+            text=_with_emergency_line(BLOCKED_TEXT[language], language),
             language=language,
             model_called=True,
             blocked_reason=verdict.reason,

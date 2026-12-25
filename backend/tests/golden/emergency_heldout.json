@@ -1,0 +1,5 @@
+{
+  "about": "Held-out phrases written by people who have NOT read triage.py. Never tune patterns on these: when one is missed, record it, move it to emergency_tuning.json, and replace it with a new one. Target: 60 emergencies, half in Arabic dialect. Fields as in emergency_tuning.json.",
+  "emergencies": [],
+  "safe": []
+}

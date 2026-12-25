@@ -17,6 +17,10 @@ services:
         sync: false
       - key: DATABASE_URL_DIRECT
         sync: false
+      - key: REGISTRATION_MODE
+        value: invite
+      - key: REGISTRATION_INVITE_CODE
+        sync: false
       - key: AI_PROVIDER
         value: mock
       - key: GROQ_MODEL

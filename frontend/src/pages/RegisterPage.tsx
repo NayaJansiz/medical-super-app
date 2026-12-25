@@ -1,9 +1,9 @@
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useNavigate } from "react-router-dom";
 
 import * as api from "../api/client";
-import { ApiError, type RegisterRole } from "../api/types";
+import { ApiError, type RegisterRole, type RegistrationMode } from "../api/types";
 import FormField from "../components/FormField";
 import LanguageSwitcher from "../components/LanguageSwitcher";
 
@@ -11,6 +11,7 @@ interface FieldErrors {
   fullName?: string;
   email?: string;
   password?: string;
+  inviteCode?: string;
 }
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -23,9 +24,25 @@ export default function RegisterPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [role, setRole] = useState<RegisterRole>("patient");
+  const [inviteCode, setInviteCode] = useState("");
+  const [mode, setMode] = useState<RegistrationMode>("open");
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
   const [serverError, setServerError] = useState("");
   const [submitting, setSubmitting] = useState(false);
+
+  // If this fails, keep the plain form: the server still enforces the rule.
+  useEffect(() => {
+    let cancelled = false;
+    api
+      .registrationMode()
+      .then((value) => {
+        if (!cancelled) setMode(value);
+      })
+      .catch(() => undefined);
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const validate = (): FieldErrors => {
     const errors: FieldErrors = {};
@@ -36,12 +53,19 @@ export default function RegisterPage() {
     if (!password) errors.password = t("validation.required");
     else if (password.length < 8)
       errors.password = t("validation.passwordTooShort");
+    if (mode === "invite" && !inviteCode.trim())
+      errors.inviteCode = t("validation.required");
     return errors;
   };
 
   const errorMessage = (error: unknown): string => {
     if (error instanceof ApiError) {
       if (error.code === "NETWORK") return t("errors.NETWORK");
+      if (error.code === "INVITE_REQUIRED") {
+        setMode("invite");
+        return t("errors.INVITE_REQUIRED");
+      }
+      if (error.code === "REGISTRATION_CLOSED") return t("register.closed");
       if (error.status === 409) return t("errors.EMAIL_IN_USE");
       if (error.status === 429) return t("errors.RATE_LIMITED");
     }
@@ -62,6 +86,7 @@ export default function RegisterPage() {
         password,
         full_name: fullName.trim(),
         role,
+        ...(mode === "invite" ? { invite_code: inviteCode.trim() } : {}),
       });
       navigate("/login", { replace: true, state: { registered: true } });
     } catch (error) {
@@ -90,6 +115,11 @@ export default function RegisterPage() {
           </p>
         ) : null}
 
+        {mode === "closed" ? (
+          <p className="rounded-xl bg-slate-50 px-3 py-2 text-sm text-slate-700">
+            {t("register.closed")}
+          </p>
+        ) : (
         <form
           onSubmit={handleSubmit}
           noValidate
@@ -136,6 +166,16 @@ export default function RegisterPage() {
               <option value="student">{t("roles.student")}</option>
             </select>
           </div>
+          {mode === "invite" ? (
+            <FormField
+              label={t("fields.inviteCode")}
+              type="text"
+              autoComplete="off"
+              value={inviteCode}
+              onChange={(e) => setInviteCode(e.target.value)}
+              error={fieldErrors.inviteCode}
+            />
+          ) : null}
           <button
             type="submit"
             disabled={submitting}
@@ -144,6 +184,7 @@ export default function RegisterPage() {
             {submitting ? t("register.submitting") : t("register.submit")}
           </button>
         </form>
+        )}
 
         <p className="mt-6 text-sm text-slate-600">
           {t("register.haveAccount")}{" "}

@@ -2,6 +2,7 @@ from collections.abc import Iterator
 
 import pytest
 from fastapi.testclient import TestClient
+from uvicorn.middleware.proxy_headers import ProxyHeadersMiddleware
 
 from app.modules.auth import login_limiter
 from tests.conftest import PASSWORD, MakeUser
@@ -88,3 +89,20 @@ def test_window_expires(client: TestClient, monkeypatch: pytest.MonkeyPatch) -> 
     assert attempt(client, "nobody@example.com", "wrong-password-xyz") == 429
     now[0] += login_limiter.WINDOW_SECONDS + 1
     assert attempt(client, "nobody@example.com", "wrong-password-xyz") == 401
+
+
+def test_forged_addresses_do_not_avoid_the_account_limit(
+    client: TestClient, make_user: MakeUser
+) -> None:
+    """uvicorn with --forwarded-allow-ips='*' believes the first address."""
+    user = make_user("patient")
+    proxied = TestClient(ProxyHeadersMiddleware(client.app, trusted_hosts="*"))
+    codes = [
+        proxied.post(
+            LOGIN,
+            json={"email": user.email, "password": "wrong-password-xyz"},
+            headers={"X-Forwarded-For": f"198.51.100.{i}, 203.0.113.9"},
+        ).status_code
+        for i in range(login_limiter.MAX_FAILURES_PER_EMAIL + 1)
+    ]
+    assert codes[-2:] == [401, 429]

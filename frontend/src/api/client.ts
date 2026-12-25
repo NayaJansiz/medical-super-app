@@ -6,6 +6,7 @@ import {
   type LoginBody,
   type ProfileBody,
   type RegisterBody,
+  type RegistrationMode,
   type User,
 } from "./types";
 
@@ -104,6 +105,12 @@ async function mockMe(): Promise<User> {
 }
 
 // ---------- Public API (used by the screens) ----------
+
+export async function registrationMode(): Promise<RegistrationMode> {
+  if (USE_MOCK) return "open";
+  const info = await request<{ mode: RegistrationMode }>("/auth/registration");
+  return info.mode;
+}
 
 export function register(body: RegisterBody): Promise<User> {
   if (USE_MOCK) return mockRegister(body);

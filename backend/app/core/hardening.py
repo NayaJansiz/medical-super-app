@@ -19,6 +19,7 @@ from starlette.datastructures import MutableHeaders
 from starlette.middleware.cors import CORSMiddleware
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
+from app.core.body_limit import BodyLimitMiddleware
 from app.core.config import cookie_secure
 
 BASE_HEADERS: dict[str, str] = {
@@ -67,6 +68,7 @@ class SecurityHeadersMiddleware:
 
 
 def install_hardening(app: FastAPI) -> None:
+    app.add_middleware(BodyLimitMiddleware)
     origins = cors_allowed_origins()
     if origins:
         cors_options: dict[str, Any] = {

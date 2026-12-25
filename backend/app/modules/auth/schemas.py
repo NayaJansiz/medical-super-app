@@ -24,6 +24,12 @@ class RegisterRequest(BaseModel):
     full_name: FullName
     # Public registration may only create these two roles.
     role: Literal["patient", "student"]
+    # Needed only while registration is by invite.
+    invite_code: Annotated[str, StringConstraints(max_length=200)] | None = None
+
+
+class RegistrationInfo(BaseModel):
+    mode: Literal["open", "invite", "closed"]
 
 
 class LoginRequest(BaseModel):

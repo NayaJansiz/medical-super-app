@@ -13,6 +13,7 @@ from app.db import models  # noqa: F401
 from app.db.base import Base
 from app.db.session import get_db
 from app.main import app
+from app.modules.auth import registration
 from app.modules.auth.models import User
 
 PASSWORD = "correct-horse-battery"
@@ -33,6 +34,14 @@ def no_real_ai(monkeypatch: pytest.MonkeyPatch) -> None:
         "GROQ_MODEL",
     ):
         monkeypatch.delenv(name, raising=False)
+
+
+@pytest.fixture(autouse=True)
+def fresh_registration(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Attempt counters live in memory and would leak between tests."""
+    for name in ("REGISTRATION_MODE", "REGISTRATION_INVITE_CODE"):
+        monkeypatch.delenv(name, raising=False)
+    registration.reset()
 
 
 @pytest.fixture(autouse=True)

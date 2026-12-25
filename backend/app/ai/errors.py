@@ -21,6 +21,10 @@ class AIConfigError(AIGatewayError):
     """A gateway environment variable has an invalid value."""
 
 
+class AIUnavailableError(AIGatewayError):
+    """No real provider could answer, and a hosted app never uses the mock."""
+
+
 class AIProviderError(AIGatewayError):
     """A real provider failed. `retryable` marks temporary failures."""
 
