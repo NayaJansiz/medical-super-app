@@ -1,4 +1,4 @@
-.PHONY: help setup dev api api-types test web-test lint fmt typecheck web-build check migrate migration-new seed audit hooks status
+.PHONY: help setup dev api api-types test web-test e2e lint fmt typecheck web-build check migrate migration-new seed audit hooks status
 
 SHELL := /bin/bash
 
@@ -27,6 +27,10 @@ test: ## Run backend tests
 web-test: ## Lint and test the frontend
 	pnpm --dir frontend lint
 	pnpm --dir frontend test
+
+e2e: ## Browser tests (needs E2E_DATABASE_URL, a local Postgres database it may erase)
+	pnpm --dir frontend build
+	pnpm --dir frontend e2e
 
 lint: ## Ruff lint and format check
 	uv run ruff check .
