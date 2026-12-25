@@ -59,7 +59,15 @@
     "until": "Until {{date}}",
     "nextVisit": "Next visit",
     "noVisit": "You have no visits booked.",
-    "seeVisits": "See my visits"
+    "seeVisits": "See my visits",
+    "waiting_zero": "No requests are waiting for you.",
+    "waiting_one": "1 request is waiting for your answer.",
+    "waiting_other": "{{shown}} requests are waiting for your answer.",
+    "free_zero": "You have no free times to book.",
+    "free_one": "You have 1 free time to book.",
+    "free_other": "You have {{shown}} free times to book.",
+    "answer": "Answer requests",
+    "openTimes": "Add or remove times"
   },
   "validation": {
     "required": "This field is required.",
@@ -133,7 +141,8 @@
     "logout": "Log out",
     "profile": "Profile",
     "sharing": "Sharing",
-    "access": "History"
+    "access": "History",
+    "times": "My times"
   },
   "welcome": {
     "promise": "Your health record. Under your control.",
@@ -157,12 +166,27 @@
       "confirmed": "Confirmed",
       "completed": "Completed",
       "cancelled": "Cancelled",
-      "missed": "The doctor did not confirm in time"
+      "missed": "The doctor did not confirm in time",
+      "missedByYou": "Not answered in time"
     },
     "errors": {
       "changed": "This visit was already changed. Check the list again.",
-      "started": "This visit has already started, so it cannot be cancelled."
-    }
+      "started": "This visit has already started, so it cannot be cancelled.",
+      "startedDoctor": "This visit's time has already started, so it can no longer be confirmed or cancelled."
+    },
+    "unknownPatient": "Unknown patient",
+    "introDoctor": "Answer requests, join by video, and mark visits as completed.",
+    "waiting": "Waiting for your answer",
+    "toFinish": "Did these visits happen?",
+    "noneHintDoctor": "Patients can book the free times you add.",
+    "confirm": "Confirm",
+    "decline": "Decline",
+    "declineConfirm": "Yes, decline it",
+    "complete": "Mark as completed",
+    "completeConfirm": "Yes, it is completed",
+    "notYet": "Not yet",
+    "confirmed": "Visit confirmed. The patient now sees the video link.",
+    "completed": "Visit marked as completed."
   },
   "book": {
     "intro": "Choose a doctor, then a time. The doctor confirms it.",
@@ -206,5 +230,43 @@
       "invoice_pay": "Invoice, recording a payment",
       "other": "Another part of the record"
     }
+  },
+  "times": {
+    "title": "My times",
+    "intro": "The times patients can book with you, in your local time.",
+    "specialty": "Your specialty",
+    "specialtyFirst": "Start with your specialty. Patients see it next to your name when they choose a doctor.",
+    "saveSpecialty": "Save specialty",
+    "specialtySaved": "Specialty saved.",
+    "aboutYou": "What patients see",
+    "addTitle": "Add free times",
+    "date": "Date",
+    "to": "To",
+    "length": "Each visit",
+    "minutes": "{{shown}} minutes",
+    "adding": "Adding",
+    "upcoming": "Coming up",
+    "none": "You have no times coming up.",
+    "noneHint": "Add some above and patients can book them.",
+    "range": "{{from}} to {{to}}",
+    "booked": "Booked",
+    "remove": "Remove",
+    "removeConfirm": "Yes, remove it",
+    "keep": "Keep it",
+    "removed": "Time removed.",
+    "from": "From",
+    "errors": {
+      "used": "This time had a visit, so it stays as part of the history.",
+      "gone": "This time was already removed.",
+      "specialty": "Write 2 to 100 letters."
+    },
+    "add_zero": "No times to add",
+    "add_one": "Add 1 time",
+    "add_other": "Add {{shown}} times",
+    "added_zero": "No times were added.",
+    "added_one": "1 time added.",
+    "added_other": "{{shown}} times added.",
+    "overlapping_one": "1 was skipped because it overlaps a time you already have.",
+    "overlapping_other": "{{shown}} were skipped because they overlap times you already have."
   }
 }

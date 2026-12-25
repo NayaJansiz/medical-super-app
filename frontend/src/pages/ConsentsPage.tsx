@@ -14,20 +14,11 @@ import Notice from "../components/Notice";
 import PageHeader from "../components/PageHeader";
 import { EmptyState, ErrorState, Skeleton } from "../components/states";
 import { useToast } from "../components/Toasts";
-import { useFormat } from "../i18n/format";
+import { dateInput, useFormat } from "../i18n/format";
 
 // The server allows at most 365 days. We send the END of the chosen day,
 // so the last day we offer is 364 days from today.
 const MAX_DAYS = 364;
-
-// YYYY-MM-DD in the user's local time, for <input type="date">.
-function dateValue(daysFromToday: number): string {
-  const d = new Date();
-  d.setDate(d.getDate() + daysFromToday);
-  const month = String(d.getMonth() + 1).padStart(2, "0");
-  const day = String(d.getDate()).padStart(2, "0");
-  return `${d.getFullYear()}-${month}-${day}`;
-}
 
 const ERRORS = {
   PROFILE_REQUIRED: "consents.errors.profile",
@@ -90,7 +81,7 @@ export default function ConsentsPage() {
   const queryClient = useQueryClient();
   const [email, setEmail] = useState("");
   const [scope, setScope] = useState<ConsentScope>("records:read");
-  const [expires, setExpires] = useState(() => dateValue(30));
+  const [expires, setExpires] = useState(() => dateInput(30));
   const [incomplete, setIncomplete] = useState(false);
 
   const list = useQuery({
@@ -159,8 +150,8 @@ export default function ConsentsPage() {
         <FormField
           label={t("consents.expires")}
           type="date"
-          min={dateValue(0)}
-          max={dateValue(MAX_DAYS)}
+          min={dateInput(0)}
+          max={dateInput(MAX_DAYS)}
           value={expires}
           onChange={(e) => setExpires(e.target.value)}
         />

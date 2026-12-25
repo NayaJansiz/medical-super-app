@@ -19,7 +19,7 @@ test("a visitor is sent to log in, then back to the page they wanted", async () 
     ...signedOut,
     "POST /auth/login": { status: 200, body: patient },
     "GET /consents": { status: 200, body: [] },
-    "GET /appointments?limit=200": { status: 200, body: [] },
+    "GET /appointments?limit=200&offset=0": { status: 200, body: [] },
   });
   renderApp("/consents");
   await screen.findByLabelText("Password");
@@ -78,7 +78,7 @@ test("a failed log out does not pretend to have worked", async () => {
   fakeServer({
     ...signedIn,
     "GET /consents": { status: 200, body: [] },
-    "GET /appointments?limit=200": { status: 200, body: [] },
+    "GET /appointments?limit=200&offset=0": { status: 200, body: [] },
     "POST /auth/logout": "offline",
   });
   renderApp("/");

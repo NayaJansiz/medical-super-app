@@ -52,7 +52,7 @@ const entry = (id: string, more: Partial<AccessEntry> = {}): AccessEntry => ({
   ...more,
 });
 
-const LIST = "GET /appointments?limit=200";
+const LIST = "GET /appointments?limit=200&offset=0";
 const LOG = (offset: number) =>
   `GET /audit-logs/me?others_only=true&limit=20&offset=${offset}`;
 

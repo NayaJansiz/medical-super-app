@@ -39,6 +39,22 @@ export const pages: Page[] = [
     component: lazy(() => import("../pages/VisitsPage")),
   },
   {
+    path: "/visits",
+    label: "visits.title",
+    shortLabel: "visits.title",
+    icon: "calendar",
+    roles: ["doctor"],
+    component: lazy(() => import("../pages/DoctorVisitsPage")),
+  },
+  {
+    path: "/times",
+    label: "times.title",
+    shortLabel: "nav.times",
+    icon: "clock",
+    roles: ["doctor"],
+    component: lazy(() => import("../pages/TimesPage")),
+  },
+  {
     path: "/visits/new",
     label: "visits.book",
     shortLabel: "visits.book",
