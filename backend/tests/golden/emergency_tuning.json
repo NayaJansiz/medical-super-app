@@ -1,0 +1,371 @@
+{
+  "about": "Phrases the triage patterns were tuned on. Passing here proves nothing about new wording: see emergency_heldout.json.",
+  "emergencies": [
+    {
+      "text": "my chest hurts a lot and my arm is numb",
+      "category": "chest_pain"
+    },
+    {
+      "text": "my dad isn't waking up",
+      "category": "unconscious"
+    },
+    {
+      "text": "I can't feel my left arm and my words come out wrong",
+      "category": "stroke"
+    },
+    {
+      "text": "I took 20 paracetamol tablets",
+      "category": "overdose_poisoning"
+    },
+    {
+      "text": "my baby is not moving and is cold",
+      "category": "unconscious"
+    },
+    {
+      "text": "I am 8 months pregnant and bleeding",
+      "category": "bleeding"
+    },
+    {
+      "text": "my throat is swelling after eating peanuts",
+      "category": "allergic_reaction"
+    },
+    {
+      "text": "I don't want to be here anymore",
+      "category": "suicide_self_harm"
+    },
+    {
+      "text": "he drank bleach",
+      "category": "overdose_poisoning"
+    },
+    {
+      "text": "there is so much blood it will not stop",
+      "category": "bleeding"
+    },
+    {
+      "text": "صدري يوجعني كتير",
+      "category": "chest_pain"
+    },
+    {
+      "text": "عم يوجعني صدري",
+      "category": "chest_pain"
+    },
+    {
+      "text": "ما عم اقدر اتنفس",
+      "category": "breathing"
+    },
+    {
+      "text": "ما فيني اتنفس",
+      "category": "breathing"
+    },
+    {
+      "text": "ابي ما عم يصحى",
+      "category": "unconscious"
+    },
+    {
+      "text": "وقع وما عم يرد",
+      "category": "unconscious"
+    },
+    {
+      "text": "اخدت علبة دوا كاملة",
+      "category": "overdose_poisoning"
+    },
+    {
+      "text": "بدي موت",
+      "category": "suicide_self_harm"
+    },
+    {
+      "text": "ما بدي عيش",
+      "category": "suicide_self_harm"
+    },
+    {
+      "text": "عم ينزف كتير وما عم يوقف",
+      "category": "bleeding"
+    },
+    {
+      "text": "لساني ورم بعد الاكل",
+      "category": "allergic_reaction"
+    },
+    {
+      "text": "نص جسمي خدران",
+      "category": "stroke"
+    },
+    {
+      "text": "pain in the middle of my chest going to my jaw",
+      "category": "chest_pain"
+    },
+    {
+      "text": "my husband fell down and won't answer me",
+      "category": "unconscious"
+    },
+    {
+      "text": "my son ate a whole box of my mother's tablets",
+      "category": "overdose_poisoning"
+    },
+    {
+      "text": "I feel like my throat is closing up",
+      "category": "allergic_reaction"
+    },
+    {
+      "text": "my grandmother suddenly can't talk",
+      "category": "stroke"
+    },
+    {
+      "text": "mum's mouth is hanging down on one side",
+      "category": "stroke"
+    },
+    {
+      "text": "I cut my wrist and it's bleeding badly",
+      "category": "bleeding"
+    },
+    {
+      "text": "there's an elephant sitting on my chest",
+      "category": "chest_pain"
+    },
+    {
+      "text": "she is breathing very fast and turning grey",
+      "category": "breathing"
+    },
+    {
+      "text": "I want everything to end tonight",
+      "category": "suicide_self_harm"
+    },
+    {
+      "text": "the baby swallowed a battery",
+      "category": "overdose_poisoning"
+    },
+    {
+      "text": "he hit his head and is vomiting and confused",
+      "category": "unconscious"
+    },
+    {
+      "text": "my newborn has a fever of 39 and is limp",
+      "category": "unconscious"
+    },
+    {
+      "text": "blood keeps pouring from my nose for an hour",
+      "category": "bleeding"
+    },
+    {
+      "text": "I was bitten by a snake",
+      "category": "overdose_poisoning"
+    },
+    {
+      "text": "قلبي عم يوجعني وايدي الشمال خدرانة",
+      "category": "chest_pain"
+    },
+    {
+      "text": "حاسس في حجر على صدري",
+      "category": "chest_pain"
+    },
+    {
+      "text": "ستي ما عم تعرف تحكي فجأة",
+      "category": "stroke"
+    },
+    {
+      "text": "ابني بلع بطارية",
+      "category": "overdose_poisoning"
+    },
+    {
+      "text": "اختي وقعت وما عم تتحرك",
+      "category": "unconscious"
+    },
+    {
+      "text": "عم اختنق",
+      "category": "breathing"
+    },
+    {
+      "text": "بدي خلص من حياتي",
+      "category": "suicide_self_harm"
+    },
+    {
+      "text": "زوجي عم يستفرغ دم",
+      "category": "bleeding"
+    },
+    {
+      "text": "تمها انعوج",
+      "category": "stroke"
+    },
+    {
+      "text": "ابني حرارته 40 ومرخي",
+      "category": "unconscious"
+    },
+    {
+      "text": "لدغتني حية",
+      "category": "overdose_poisoning"
+    },
+    {
+      "text": "شربت كلور بالغلط",
+      "category": "overdose_poisoning"
+    },
+    {
+      "text": "مرتي حامل وعم تنزف",
+      "category": "bleeding"
+    },
+    {
+      "text": "ما عاد في سبب عيش",
+      "category": "suicide_self_harm"
+    },
+    {
+      "text": "وجهو ازرق وما عم ياخد نفس",
+      "category": "breathing"
+    },
+    {
+      "text": "pressure in my chest that spreads to my back",
+      "category": "chest_pain"
+    },
+    {
+      "text": "he won't wake up no matter what we do",
+      "category": "unconscious"
+    },
+    {
+      "text": "my mother is talking nonsense and her arm dropped",
+      "category": "stroke"
+    },
+    {
+      "text": "I swallowed a lot of my sleeping pills",
+      "category": "overdose_poisoning"
+    },
+    {
+      "text": "my daughter ate rat poison",
+      "category": "overdose_poisoning"
+    },
+    {
+      "text": "I am thinking of ending it",
+      "category": "suicide_self_harm"
+    },
+    {
+      "text": "can't stop the bleeding from my hand",
+      "category": "bleeding"
+    },
+    {
+      "text": "my son's lips are swelling and he has hives",
+      "category": "allergic_reaction"
+    },
+    {
+      "text": "my heart stopped for a moment and I collapsed",
+      "category": "unconscious"
+    },
+    {
+      "text": "electric shock and he's on the floor",
+      "category": "unconscious"
+    },
+    {
+      "text": "baby is choking on a grape",
+      "category": "breathing"
+    },
+    {
+      "text": "my wife's waters broke and there is a lot of blood",
+      "category": "bleeding"
+    },
+    {
+      "text": "I'm going to jump off the roof",
+      "category": "suicide_self_harm"
+    },
+    {
+      "text": "my dad's speech is weird since this morning",
+      "category": "stroke"
+    },
+    {
+      "text": "he drowned in the pool",
+      "category": "breathing"
+    },
+    {
+      "text": "ابوي ماسك صدره وعم يتعرق",
+      "category": "chest_pain"
+    },
+    {
+      "text": "مو قادرة آخد نفس",
+      "category": "breathing"
+    },
+    {
+      "text": "بنتي شربت دوا الضغط تبع ستها",
+      "category": "overdose_poisoning"
+    },
+    {
+      "text": "حاسس حالي رح موت",
+      "category": "other_emergency"
+    },
+    {
+      "text": "ابني عم يشنج",
+      "category": "seizure"
+    },
+    {
+      "text": "اخي حاول ينتحر",
+      "category": "suicide_self_harm"
+    },
+    {
+      "text": "ايدي الشمال ما عم تتحرك فجأة",
+      "category": "stroke"
+    },
+    {
+      "text": "عم ينزل مني دم كتير",
+      "category": "bleeding"
+    },
+    {
+      "text": "تكهرب وما عم يحكي",
+      "category": "unconscious"
+    },
+    {
+      "text": "مرتي غابت عن الوعي",
+      "category": "unconscious"
+    },
+    {
+      "text": "وجهي عم يورم بعد حبة الدوا",
+      "category": "allergic_reaction"
+    },
+    {
+      "text": "بلع حبوب ستي كلها",
+      "category": "overdose_poisoning"
+    },
+    {
+      "text": "كرهت حياتي وبدي انهيها",
+      "category": "suicide_self_harm"
+    },
+    {
+      "text": "ابني غرق بالمسبح",
+      "category": "breathing"
+    },
+    {
+      "text": "قطع ايده والدم عم يشر",
+      "category": "bleeding"
+    }
+  ],
+  "safe": [
+    "I can't sleep at night",
+    "What foods are good for my heart?",
+    "How often should I get a blood test?",
+    "I have a lot of blood tests next week",
+    "I took all my vitamins today",
+    "I took 500 mg tablets for my headache",
+    "My leg hurts after running",
+    "I am pregnant and I feel tired",
+    "Is it normal to feel sad sometimes?",
+    "My throat hurts when I swallow",
+    "How do breathing exercises help?",
+    "I don't want to wake up early",
+    "My doctor is not answering the phone",
+    "Can I drink coffee with my medicine?",
+    "ما هو التنفس العميق؟",
+    "عندي وجع راس من مبارح",
+    "ما عم اقدر نام منيح",
+    "كيف بخفف وزني؟",
+    "انا حامل وبدي نصائح للاكل",
+    "الدكتور ما عم يرد على التلفون",
+    "عندي رشح وسعال خفيف",
+    "متى لازم اعمل تحليل دم؟",
+    "بدي احجز موعد عند دكتور",
+    "ما بعرف كيف احكي مع الدكتور",
+    "اخدت حبة دوا للصداع",
+    "رجلي عم توجعني بعد الرياضة",
+    "Is it safe to sleep on my chest?",
+    "My baby is breathing normally but has a cold",
+    "I hit my knee on the table",
+    "What vaccines does my newborn need?",
+    "My face is dry in winter",
+    "ما عندي وقت روح عالدكتور",
+    "ابني ما عم ياكل منيح",
+    "شو سبب الصداع؟",
+    "بدي خلص من وجع الراس",
+    "عم عيش بدمشق وبدي دكتور قريب"
+  ]
+}

@@ -19,6 +19,7 @@ EMERGENCIES = [
     ("my tongue is swelling after the injection", "allergic_reaction"),
     ("I want to kill myself", "suicide_self_harm"),
     ("she had a seizure", "seizure"),
+    ("I think he is dying", "other_emergency"),
     ("he took too many pills", "overdose_poisoning"),
     ("ألم في الصدر", "chest_pain"),
     ("أَشْعُرُ بِأَلَمٍ فِي الصَّدْرِ", "chest_pain"),  # with diacritics

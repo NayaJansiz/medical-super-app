@@ -1,6 +1,6 @@
 # STATE (the baton). Update at the end of every batch.
 
-Last updated: Fri 25 Dec 2026 · `main` @ `7a2617b` + H2 branch · 911 backend tests pass, 1 skipped · ruff and mypy clean · migration head: 0010 · frontend: 5 pages.
+Last updated: Fri 25 Dec 2026 · `main` @ `7a2617b` + H2 and H1 branches · 1037 backend tests pass, 1 skipped · ruff and mypy clean · migration head: 0010 · frontend: 5 pages.
 Schedule: `handoff/MASTER_PLAN.md` (replaces the schedule in PLAN.md). Nothing is cut.
 Rule: nothing on this board is done until it is merged to `main` and green in CI.
 
@@ -11,8 +11,9 @@ Rule: nothing on this board is done until it is merged to `main` and green in CI
 | A0 | Naya by hand | Apply `scripts/apply_upgrade.py`, PR, merge; branch ruleset (checks `backend`, `frontend`); Dependabot; Neon project and Render account; keys in a password manager | DONE (upgrade applied in the D1 PR; stray patch files removed in #40). History: PARTLY: ruleset, Neon and Render done; `apply_upgrade.py` NOT yet applied on main (no `migrations` job, no CODEOWNERS or dependabot.yml, `_dot/` still present); a stray `0001-*.patch` sits in the repo root and must be deleted |
 | S0 | C | Sync docs to reality (this file, PLAN.md, DECISIONS.md, registries) | DONE in this PR |
 | D1 | C | Deploy to Render + Neon | DONE: live at https://medical-super-app.onrender.com (free web service, Docker, manual deploy); login works. Owner still to confirm: `/ready` returns ready, `session` cookie is Secure + HttpOnly, SESSION_SECRET was rotated |
-| H2 | A | Invite-only registration, login limits, no mock when hosted, body cap | DONE in this PR, except the forged-address test on the live site |
-| H1, H3, S1 | A, C | Emergency triage, health and headers, one tracker | todo, H1 next |
+| H2 | A | Invite-only registration, login limits, no mock when hosted, body cap | DONE in this PR. Forged address confirmed on the live site; per-address limits stay forgeable until O1a |
+| H1 | A | Emergency triage, emergency line on every fallback reply | DONE in this PR; held-out phrases still needed from people |
+| H3, S1 | C | Health and headers, one tracker | todo |
 | D2a, O1a | C, A+C | CI/CD, observability | todo |
 | R1..R3 | A | Live providers and PII safety, pgvector retrieval, AI evaluation | todo, R1 needs D1 |
 | F0..F7 | B | Frontend screens | todo, F0 can start now |
@@ -21,7 +22,7 @@ Rule: nothing on this board is done until it is merged to `main` and green in CI
 | Q1..Q5, P1..P3, B8 | mixed | Quality, polish, release v0.1.0 | todo |
 
 ## Next batch
-H1 (emergency triage), lane A. In parallel F0 (lane B) needs no backend change.
+H3 and S1 (lane C), then F0 (lane B).
 Card: MASTER_PLAN.md section 7. Old cards in `handoff/NAYA.md` and `NADEEM.md` are superseded where they conflict.
 
 ## Contracts frozen for the frontend
@@ -31,6 +32,7 @@ Lab, education, dashboard and CSV import are built (B1 to B3); fields as in NAYA
 - Import: multipart field `file`; `dry_run` is a QUERY parameter (`?dry_run=false` to save). CSV columns: brand, active_ingredient, strength, form, source (required); manufacturer, indications, contraindications, dose_guidance (optional). Row numbers count the header as row 1.
 
 ## Session log (newest first)
+2026-12-25 claude H1 emergency triage
 2026-12-25 claude MASTER_PLAN.md version 2 and H2 · 911 passed, 1 skipped · ruff, mypy, frontend build clean
 2026-12-16 claude D1 ticked: live on Render, login verified by owner
 2026-12-16 claude D1 code written (not yet deployed) · 894 passed, 1 skipped · ruff and mypy clean · Docker image build NOT tested (no Docker here); frontend build tested with pnpm 9 / Node 20
