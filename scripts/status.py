@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Show progress against PLAN.md plus a short git summary.
+"""Show progress against handoff/MASTER_PLAN.md (section 7) plus a short git summary.
 
 python3 scripts/status.py             full report (paste it to Claude)
 python3 scripts/status.py --summary   Markdown only (used by CI)
@@ -12,18 +12,13 @@ from datetime import date
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-PLAN = ROOT / "PLAN.md"
+PLAN = ROOT / "handoff" / "MASTER_PLAN.md"
+SECTION = "## 7. "
 
 HEADING = re.compile(r"^#{2,3} (?P<title>.+)$")
-TASK = re.compile(r"^- \[(?P<done>[ xX])\] (?:\[(?P<owner>[^\]]+)\] )?(?P<text>.+)$")
+TASK = re.compile(r"^- \[(?P<done>[ xX])\] (?P<text>.+)$")
+LANE = re.compile(r"\((?P<lane>Both|[ABC](?:\+[ABC])?)[ ,]")
 BAD_BOX = re.compile(r"^- \[(?![ xX]\])[^\]]*\]")
-DATED = re.compile(r"^\w{3} (?P<day>\d{1,2}) (?P<mon>\w{3})")
-MONTHS = {
-    m: i
-    for i, m in enumerate(
-        "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split(), start=1
-    )
-}
 
 
 class Section:
@@ -35,24 +30,29 @@ class Section:
     def done(self) -> int:
         return sum(1 for t in self.tasks if t[0])
 
-    @property
-    def when(self) -> date | None:
-        match = DATED.match(self.title)
-        if not match or match["mon"] not in MONTHS:
-            return None
-        return date(date.today().year, MONTHS[match["mon"]], int(match["day"]))
+
+def batch_lines() -> list[tuple[int, str]]:
+    """The numbered lines of the batches section only."""
+    lines = list(enumerate(PLAN.read_text(encoding="utf-8").splitlines(), start=1))
+    starts = [i for i, (_, line) in enumerate(lines) if line.startswith(SECTION)]
+    if not starts:
+        sys.exit(f"No section starting with {SECTION!r} in {PLAN.name}")
+    rest = lines[starts[0] + 1 :]
+    for i, (_, line) in enumerate(rest):
+        if line.startswith("## "):
+            return rest[:i]
+    return rest
 
 
 def bad_checkboxes() -> list[int]:
     """Line numbers whose checkbox is not exactly "[ ]" or "[x]"."""
-    lines = PLAN.read_text(encoding="utf-8").splitlines()
-    return [n for n, line in enumerate(lines, start=1) if BAD_BOX.match(line)]
+    return [n for n, line in batch_lines() if BAD_BOX.match(line)]
 
 
 def parse_plan() -> list[Section]:
     sections: list[Section] = []
     current: Section | None = None
-    for line in PLAN.read_text(encoding="utf-8").splitlines():
+    for _, line in batch_lines():
         heading = HEADING.match(line)
         if heading:
             current = Section(heading["title"].strip())
@@ -60,8 +60,13 @@ def parse_plan() -> list[Section]:
             continue
         task = TASK.match(line)
         if task and current is not None:
+            lane = LANE.search(task["text"])
             current.tasks.append(
-                (task["done"].lower() == "x", task["owner"] or "-", task["text"])
+                (
+                    task["done"].lower() == "x",
+                    lane["lane"] if lane else "-",
+                    task["text"],
+                )
             )
     return [s for s in sections if s.tasks]
 
@@ -87,7 +92,7 @@ def warning() -> str:
         return ""
     lines = ", ".join(str(n) for n in bad)
     return (
-        f"WARNING: {len(bad)} checkbox(es) in PLAN.md are not written as "
+        f"WARNING: {len(bad)} checkbox(es) in MASTER_PLAN.md are not written as "
         f"'[ ]' or '[x]' (GitHub and this script ignore them): lines {lines}"
     )
 
@@ -121,12 +126,7 @@ def report(sections: list[Section]) -> str:
     ]
     width = max(len(s.title) for s in sections) + 2
     for s in sections:
-        marker = ""
-        if s.when == today:
-            marker = "  <- today"
-        elif s.when and s.when < today and s.done < len(s.tasks):
-            marker = "  <- BEHIND"
-        out.append(f"{s.title:<{width}} {s.done}/{len(s.tasks)}{marker}")
+        out.append(f"{s.title:<{width}} {s.done}/{len(s.tasks)}")
 
     owners: dict[str, list[int]] = {}
     for s in sections:
@@ -135,7 +135,7 @@ def report(sections: list[Section]) -> str:
             counts[1] += 1
             counts[0] += int(is_done)
     people = ", ".join(f"{o} {d}/{t}" for o, (d, t) in owners.items())
-    out += ["", f"By person: {people}"]
+    out += ["", f"By lane: {people}"]
 
     pending = [s for s in sections if s.done < len(s.tasks)]
     if pending:
@@ -165,7 +165,7 @@ def report(sections: list[Section]) -> str:
 
 def main() -> None:
     if not PLAN.exists():
-        sys.exit("PLAN.md not found")
+        sys.exit("handoff/MASTER_PLAN.md not found")
     sections = parse_plan()
     print(summary(sections) if "--summary" in sys.argv else report(sections))
 

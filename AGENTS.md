@@ -3,7 +3,7 @@
 ## Project
 Medical Super App: 7 modules, synthetic data only (is_synthetic = true).
 Read PROJECT_BRIEF.md, ARCHITECTURE.md, CONVENTIONS.md, SAFETY_RULES.md,
-SCHEMA.md and CURRENT_PHASE.md when provided.
+SCHEMA.md and handoff/STATE.md when provided.
 
 Stack: Python 3.12, FastAPI, Pydantic v2, SQLAlchemy 2 + Alembic,
 PostgreSQL + pgvector, React + Vite + TypeScript + Tailwind.

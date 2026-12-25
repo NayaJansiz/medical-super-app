@@ -78,7 +78,7 @@ def test_open_is_the_local_default(client: TestClient) -> None:
 
 
 def test_startup_refuses_an_unknown_mode() -> None:
-    env = {"APP_ENV": "test", "DATABASE_URL": "x", "SESSION_SECRET": "x"}
+    env = {"APP_ENV": "test", "DATABASE_URL": "x"}
     assert startup_problems(env) == []
     assert startup_problems({**env, "REGISTRATION_MODE": "oepn"})
 
