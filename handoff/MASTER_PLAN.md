@@ -241,7 +241,7 @@ Nothing is cut. The work is sequenced into three releases, and each one is somet
 - [x] **F1 Access log and patient booking** (B, M, depends F0b). `/audit-logs/me?others_only=true`; find a doctor, pick a slot, request, my appointments, cancel.
 - [x] **F2a Doctor screens** (B, M, depends F1). Profile, slots, confirm, cancel, complete, video link.
 - [x] **F2b Invoices** (B, S, depends F2a). Create after completion, list, pay, ledger.
-- [ ] **Q1a First end-to-end test** (B, S, depends F2b). Playwright: Arabic login, book, confirm, complete, invoice. Runs in CI on seeded Postgres. Every later screen adds its own flow in its own PR.
+- [x] **Q1a First end-to-end test** (B, S, depends F2b). Playwright: Arabic login, book, confirm, complete, invoice. Runs in CI on seeded Postgres. Every later screen adds its own flow in its own PR.
 
 **Step 3: the assistant, live**
 - [ ] **R1a Provider chain** (A, M, depends H1, H2, DEC2). One primary and one fallback through the generic `openai_compat` provider, then `unavailable`. One total time budget of 20 seconds for the whole request, not per attempt. Circuit breaker. An **app-wide** daily counter stored in the database plus a per-user daily cap: the free quota is shared by everyone. Contract tests on recorded, scrubbed responses.

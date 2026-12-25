@@ -46,7 +46,10 @@ router) and its tests. Every module needs all of these.
    never `ml-`, `mr-`, `text-left`. Check the page in Arabic.
 5. Explain errors with `errorKey` (pass your own wording for codes your page knows).
    Dates and numbers go through `useFormat`.
-6. Works at 360px width. `pnpm --dir frontend build` passes.
+6. A new flow gets a browser test in `frontend/e2e/`. Run it with `make e2e`; it needs a
+   local Postgres database it may erase, for example
+   `E2E_DATABASE_URL=postgresql+psycopg://postgres:postgres@localhost:5432/e2e`.
+7. Works at 360px width. `pnpm --dir frontend build` passes.
 
 ## Done means
 Plan item ticked, tests green, authorization matrix included, migration
