@@ -38,11 +38,14 @@ router) and its tests. Every module needs all of these.
 ## Frontend
 1. API calls and types: run `make api-types` after any route or schema change, name the
    generated type in `frontend/src/api/types.ts`, add the call to `client.ts`.
-2. Page in `frontend/src/pages/`, route in `frontend/src/App.tsx`.
+2. Page in `frontend/src/pages/`, one entry in `frontend/src/layout/pages.ts` (menu, route
+   and roles). Start it with `PageHeader`; use `Skeleton`, `ErrorState`, `EmptyState`,
+   `Notice`, `Button` and `useToast` instead of new ones.
 3. Text in both `frontend/src/i18n/en.json` and `ar.json`. No hard-coded strings.
 4. RTL: use logical Tailwind classes (`ms-`, `me-`, `ps-`, `pe-`, `text-start`),
    never `ml-`, `mr-`, `text-left`. Check the page in Arabic.
-5. Show the API's error `message`; handle 401 (log in again) and 403.
+5. Explain errors with `errorKey` (pass your own wording for codes your page knows).
+   Dates and numbers go through `useFormat`.
 6. Works at 360px width. `pnpm --dir frontend build` passes.
 
 ## Done means

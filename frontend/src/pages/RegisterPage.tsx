@@ -7,8 +7,11 @@ import * as api from "../api/client";
 import { errorKey } from "../api/errors";
 import { queryKeys } from "../api/query";
 import { ApiError, type RegisterRole } from "../api/types";
-import FormField from "../components/FormField";
-import LanguageSwitcher from "../components/LanguageSwitcher";
+import Button from "../components/Button";
+import FormField, { SelectField } from "../components/FormField";
+import Notice from "../components/Notice";
+import PageHeader from "../components/PageHeader";
+import WelcomeLayout from "../layout/WelcomeLayout";
 
 interface FieldErrors {
   fullName?: string;
@@ -82,105 +85,81 @@ export default function RegisterPage() {
   };
 
   return (
-    <main className="flex min-h-screen items-center justify-center px-4 py-8">
-      <section className="w-full max-w-md rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
-        <div className="mb-6 flex items-center justify-between gap-3">
-          <h1 className="text-2xl font-semibold text-slate-950">
-            {t("register.title")}
-          </h1>
-          <LanguageSwitcher />
+    <WelcomeLayout>
+      <PageHeader title={t("register.title")} />
+
+      {serverError ? (
+        <div className="mb-6">
+          <Notice tone="error">{t(serverError)}</Notice>
         </div>
+      ) : null}
 
-        {serverError ? (
-          <p
-            role="alert"
-            className="mb-4 rounded-xl bg-rose-50 px-3 py-2 text-sm text-rose-700"
+      {mode === "closed" ? (
+        <Notice tone="info">{t("register.closed")}</Notice>
+      ) : (
+        <form
+          onSubmit={handleSubmit}
+          noValidate
+          className="flex flex-col gap-5"
+        >
+          <FormField
+            label={t("fields.fullName")}
+            type="text"
+            autoComplete="name"
+            value={fullName}
+            onChange={(e) => setFullName(e.target.value)}
+            error={fieldErrors.fullName}
+          />
+          <FormField
+            label={t("fields.email")}
+            type="email"
+            dir="ltr"
+            autoComplete="email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            error={fieldErrors.email}
+          />
+          <FormField
+            label={t("fields.password")}
+            type="password"
+            autoComplete="new-password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            error={fieldErrors.password}
+          />
+          <SelectField
+            label={t("fields.role")}
+            value={role}
+            onChange={(e) => setRole(e.target.value as RegisterRole)}
           >
-            {t(serverError)}
-          </p>
-        ) : null}
-
-        {mode === "closed" ? (
-          <p className="rounded-xl bg-slate-50 px-3 py-2 text-sm text-slate-700">
-            {t("register.closed")}
-          </p>
-        ) : (
-          <form
-            onSubmit={handleSubmit}
-            noValidate
-            className="flex flex-col gap-4"
-          >
+            <option value="patient">{t("roles.patient")}</option>
+            <option value="student">{t("roles.student")}</option>
+          </SelectField>
+          {mode === "invite" ? (
             <FormField
-              label={t("fields.fullName")}
+              label={t("fields.inviteCode")}
               type="text"
-              autoComplete="name"
-              value={fullName}
-              onChange={(e) => setFullName(e.target.value)}
-              error={fieldErrors.fullName}
+              autoComplete="off"
+              value={inviteCode}
+              onChange={(e) => setInviteCode(e.target.value)}
+              error={fieldErrors.inviteCode}
             />
-            <FormField
-              label={t("fields.email")}
-              type="email"
-              autoComplete="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              error={fieldErrors.email}
-            />
-            <FormField
-              label={t("fields.password")}
-              type="password"
-              autoComplete="new-password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              error={fieldErrors.password}
-            />
-            <div className="flex flex-col gap-1">
-              <label
-                htmlFor="role"
-                className="text-sm font-medium text-slate-700"
-              >
-                {t("fields.role")}
-              </label>
-              <select
-                id="role"
-                value={role}
-                onChange={(e) => setRole(e.target.value as RegisterRole)}
-                className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-base text-slate-950 outline-none focus:ring-2 focus:ring-emerald-500"
-              >
-                <option value="patient">{t("roles.patient")}</option>
-                <option value="student">{t("roles.student")}</option>
-              </select>
-            </div>
-            {mode === "invite" ? (
-              <FormField
-                label={t("fields.inviteCode")}
-                type="text"
-                autoComplete="off"
-                value={inviteCode}
-                onChange={(e) => setInviteCode(e.target.value)}
-                error={fieldErrors.inviteCode}
-              />
-            ) : null}
-            <button
-              type="submit"
-              disabled={submitting}
-              className="rounded-xl bg-emerald-600 px-4 py-3 text-base font-semibold text-white hover:bg-emerald-700 disabled:opacity-60"
-            >
-              {submitting ? t("register.submitting") : t("register.submit")}
-            </button>
-          </form>
-        )}
+          ) : null}
+          <Button type="submit" disabled={submitting}>
+            {submitting ? t("register.submitting") : t("register.submit")}
+          </Button>
+        </form>
+      )}
 
-        <p className="mt-6 text-sm text-slate-600">
-          {t("register.haveAccount")}{" "}
-          <Link
-            to="/login"
-            className="font-medium text-emerald-700 hover:underline"
-          >
-            {t("register.loginLink")}
-          </Link>
-        </p>
-      </section>
-    </main>
+      <p className="mt-6 text-slate-700">
+        {t("register.haveAccount")}{" "}
+        <Link
+          to="/login"
+          className="inline-flex min-h-11 items-center font-medium text-brand-700 underline underline-offset-4"
+        >
+          {t("register.loginLink")}
+        </Link>
+      </p>
+    </WelcomeLayout>
   );
 }

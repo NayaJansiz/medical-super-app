@@ -6,6 +6,7 @@ import { vi } from "vitest";
 import { createQueryClient } from "../api/query";
 import type { User } from "../api/types";
 import App from "../App";
+import { ToastProvider } from "../components/Toasts";
 import { AuthProvider } from "../auth/AuthContext";
 
 export const patient: User = {
@@ -54,7 +55,9 @@ export function renderApp(path = "/") {
     <QueryClientProvider client={queryClient}>
       <MemoryRouter initialEntries={[path]}>
         <AuthProvider>
-          <App />
+          <ToastProvider>
+            <App />
+          </ToastProvider>
         </AuthProvider>
       </MemoryRouter>
     </QueryClientProvider>,

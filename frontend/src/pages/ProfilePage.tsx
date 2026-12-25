@@ -1,13 +1,18 @@
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
-import { Link } from "react-router-dom";
 
 import * as api from "../api/client";
 import { errorKey } from "../api/errors";
 import { queryKeys } from "../api/query";
 import type { Profile, ProfileBody } from "../api/types";
-import LanguageSwitcher from "../components/LanguageSwitcher";
+import Button from "../components/Button";
+import { controlClass } from "../components/FormField";
+import Notice from "../components/Notice";
+import PageHeader from "../components/PageHeader";
+import { ErrorState, Skeleton } from "../components/states";
+import { useToast } from "../components/Toasts";
+import { useFormat } from "../i18n/format";
 
 const FIELDS = [
   "allergies",
@@ -49,11 +54,16 @@ function toBody(form: Form): ProfileBody {
 
 function ProfileForm({ initial }: { initial: Form }) {
   const { t } = useTranslation();
+  const toast = useToast();
+  const format = useFormat();
   const [form, setForm] = useState(initial);
   const save = useMutation({
     mutationFn: api.saveMyProfile,
     // On failure the boxes keep what was typed, so nothing is lost.
-    onSuccess: (profile) => setForm(toForm(profile)),
+    onSuccess: (profile) => {
+      setForm(toForm(profile));
+      toast("success", "profile.saved");
+    },
   });
 
   const handleSubmit = (event: FormEvent) => {
@@ -62,55 +72,37 @@ function ProfileForm({ initial }: { initial: Form }) {
   };
 
   return (
-    <form onSubmit={handleSubmit} className="mt-6 flex flex-col gap-4">
+    <form onSubmit={handleSubmit} className="flex flex-col gap-6">
       {FIELDS.map((name) => (
-        <div key={name} className="flex flex-col gap-1">
-          <label htmlFor={name} className="text-sm font-medium text-slate-700">
+        <div key={name} className="flex flex-col gap-1.5">
+          <label htmlFor={name} className="font-medium text-slate-800">
             {t(`profile.fields.${name}`)}
           </label>
           <textarea
             id={name}
+            aria-describedby={`${name}-count`}
             rows={4}
             dir="auto"
             maxLength={MAX_LENGTH}
             disabled={save.isPending}
             value={form[name]}
-            onChange={(e) => {
-              save.reset();
-              setForm({ ...form, [name]: e.target.value });
-            }}
-            className="w-full rounded-xl border border-slate-300 px-3 py-2 text-base text-slate-950 outline-none focus:ring-2 focus:ring-emerald-500 disabled:opacity-60"
+            onChange={(e) => setForm({ ...form, [name]: e.target.value })}
+            className={`${controlClass} border-slate-500`}
           />
-          <span dir="ltr" className="self-end text-xs text-slate-500">
-            {form[name].length} / {MAX_LENGTH}
+          <span id={`${name}-count`} className="text-sm text-slate-600">
+            {t("profile.count", {
+              used: format.number(form[name].length),
+              max: format.number(MAX_LENGTH),
+            })}
           </span>
         </div>
       ))}
-
       {save.error ? (
-        <p
-          role="alert"
-          className="rounded-xl bg-rose-50 px-3 py-2 text-sm text-rose-700"
-        >
-          {t(errorKey(save.error))}
-        </p>
+        <Notice tone="error">{t(errorKey(save.error))}</Notice>
       ) : null}
-      {save.isSuccess ? (
-        <p
-          role="status"
-          className="rounded-xl bg-emerald-50 px-3 py-2 text-sm text-emerald-700"
-        >
-          {t("profile.saved")}
-        </p>
-      ) : null}
-
-      <button
-        type="submit"
-        disabled={save.isPending}
-        className="rounded-xl bg-emerald-600 px-4 py-3 text-base font-semibold text-white hover:bg-emerald-700 disabled:opacity-60"
-      >
+      <Button type="submit" disabled={save.isPending} className="self-start">
         {save.isPending ? t("profile.saving") : t("profile.save")}
-      </button>
+      </Button>
     </form>
   );
 }
@@ -127,47 +119,18 @@ export default function ProfilePage() {
   });
 
   return (
-    <main className="flex min-h-screen items-start justify-center px-4 py-8">
-      <section className="w-full max-w-xl rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
-        <div className="mb-2 flex items-center justify-between gap-3">
-          <h1 className="text-2xl font-semibold text-slate-950">
-            {t("profile.title")}
-          </h1>
-          <LanguageSwitcher />
-        </div>
-        <Link
-          to="/"
-          className="text-sm font-medium text-emerald-700 hover:underline"
-        >
-          {t("profile.back")}
-        </Link>
-
-        {profile.isPending ? (
-          <p className="mt-6 text-sm text-slate-600">{t("common.loading")}</p>
-        ) : null}
-
-        {profile.error ? (
-          <div className="mt-6">
-            <p
-              role="alert"
-              className="rounded-xl bg-rose-50 px-3 py-2 text-sm text-rose-700"
-            >
-              {t(errorKey(profile.error))}
-            </p>
-            <button
-              type="button"
-              onClick={() => void profile.refetch()}
-              className="mt-4 w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-base font-semibold text-slate-700 hover:bg-slate-50"
-            >
-              {t("profile.retry")}
-            </button>
-          </div>
-        ) : null}
-
-        {profile.isSuccess ? (
-          <ProfileForm initial={toForm(profile.data)} />
-        ) : null}
-      </section>
-    </main>
+    <>
+      <PageHeader title={t("profile.title")} intro={t("profile.intro")} />
+      {profile.isPending ? <Skeleton lines={4} /> : null}
+      {profile.error ? (
+        <ErrorState
+          error={profile.error}
+          onRetry={() => void profile.refetch()}
+        />
+      ) : null}
+      {profile.isSuccess ? (
+        <ProfileForm initial={toForm(profile.data)} />
+      ) : null}
+    </>
   );
 }

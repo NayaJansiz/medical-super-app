@@ -1,89 +1,85 @@
-import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 
-import { errorKey } from "../api/errors";
+import * as api from "../api/client";
+import { queryKeys } from "../api/query";
 import { useAuth } from "../auth/AuthContext";
-import LanguageSwitcher from "../components/LanguageSwitcher";
+import PageHeader from "../components/PageHeader";
+import { EmptyState, ErrorState, Skeleton } from "../components/states";
+import { useFormat } from "../i18n/format";
+
+const linkClass =
+  "inline-flex min-h-11 items-center font-medium text-brand-700 underline underline-offset-4 hover:decoration-2";
+
+/** The question a patient cares about most: who can open my record today? */
+function SharingSummary() {
+  const { t } = useTranslation();
+  const format = useFormat();
+  const list = useQuery({
+    queryKey: queryKeys.consents,
+    queryFn: api.listConsents,
+  });
+
+  if (list.isPending) return <Skeleton lines={2} />;
+  if (list.error) {
+    return (
+      <ErrorState error={list.error} onRetry={() => void list.refetch()} />
+    );
+  }
+
+  // One doctor can hold both a read and an edit consent: count people.
+  const active = list.data.filter((consent) => consent.status === "active");
+  const doctors = new Set(active.map((consent) => consent.grantee_user_id));
+
+  return (
+    <section className="rounded-lg bg-brand-100 px-5 py-6 sm:px-8 sm:py-8">
+      <p className="text-2xl font-semibold leading-snug text-brand-900">
+        {t("home.sharing", {
+          count: doctors.size,
+          shown: format.number(doctors.size),
+        })}
+      </p>
+      <Link to="/consents" className={`${linkClass} mt-2`}>
+        {t("home.sharingLink")}
+      </Link>
+    </section>
+  );
+}
+
+function PatientHome() {
+  const { t } = useTranslation();
+  return (
+    <>
+      <SharingSummary />
+      <section className="mt-10">
+        <h2 className="text-xl font-semibold text-slate-950">
+          {t("profile.title")}
+        </h2>
+        <p className="mt-1 max-w-prose text-slate-700">{t("profile.intro")}</p>
+        <Link to="/profile" className={linkClass}>
+          {t("home.profileLink")}
+        </Link>
+      </section>
+    </>
+  );
+}
 
 export default function HomePage() {
   const { t } = useTranslation();
-  const { user, logout } = useAuth();
-  const [submitting, setSubmitting] = useState(false);
-  const [logoutError, setLogoutError] = useState("");
-
-  const handleLogout = async () => {
-    setSubmitting(true);
-    setLogoutError("");
-    try {
-      await logout();
-    } catch (error) {
-      // Still signed in: say so, because someone else may use this device.
-      setLogoutError(errorKey(error));
-      setSubmitting(false);
-    }
-  };
-
+  const { user } = useAuth();
   if (!user) return null;
 
   return (
-    <main className="flex min-h-screen items-center justify-center px-4 py-8">
-      <section className="w-full max-w-md rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
-        <div className="mb-6 flex items-center justify-between gap-3">
-          <h1 className="text-2xl font-semibold text-slate-950">
-            {t("home.welcome", { name: user.full_name })}
-          </h1>
-          <LanguageSwitcher />
-        </div>
-
-        <dl className="flex flex-col gap-3 rounded-2xl bg-slate-50 p-4 text-sm">
-          <div className="flex items-center justify-between gap-3">
-            <dt className="font-medium text-slate-500">
-              {t("home.emailLabel")}
-            </dt>
-            <dd className="text-slate-900" dir="ltr">
-              {user.email}
-            </dd>
-          </div>
-          <div className="flex items-center justify-between gap-3">
-            <dt className="font-medium text-slate-500">
-              {t("home.roleLabel")}
-            </dt>
-            <dd className="text-slate-900">{t(`roles.${user.role}`)}</dd>
-          </div>
-        </dl>
-
-        {user.role === "patient" ? (
-          <Link
-            to="/profile"
-            className="mt-6 block w-full rounded-xl bg-emerald-600 px-4 py-3 text-center text-base font-semibold text-white hover:bg-emerald-700"
-          >
-            {t("home.profile")}
-          </Link>
-        ) : null}
-        {user.role === "patient" ? (
-          <Link
-            to="/consents"
-            className="mt-3 block w-full rounded-xl border border-emerald-600 px-4 py-3 text-center text-base font-semibold text-emerald-700 hover:bg-emerald-50"
-          >
-            {t("home.consents")}
-          </Link>
-        ) : null}
-
-        {logoutError ? (
-          <p role="alert" className="mt-6 text-sm text-rose-700">
-            {t(logoutError)}
-          </p>
-        ) : null}
-        <button
-          type="button"
-          onClick={handleLogout}
-          disabled={submitting}
-          className="mt-6 w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-base font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-60"
-        >
-          {t("home.logout")}
-        </button>
-      </section>
-    </main>
+    <>
+      <PageHeader title={t("home.welcome", { name: user.full_name })} />
+      {user.role === "patient" ? (
+        <PatientHome />
+      ) : (
+        <EmptyState title={t("home.nothingYet")}>
+          {t("home.nothingYetHint", { role: t(`roles.${user.role}`) })}
+        </EmptyState>
+      )}
+    </>
   );
 }

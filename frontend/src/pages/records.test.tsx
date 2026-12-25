@@ -24,7 +24,7 @@ test("a patient with no profile yet gets empty boxes, and all four are sent", as
   renderApp("/profile");
   await userEvent.type(await screen.findByLabelText("Allergies"), "Penicillin");
   await userEvent.click(screen.getByRole("button", { name: "Save" }));
-  expect(await screen.findByText("Saved.")).toBeVisible();
+  expect(await screen.findByText("Health profile saved.")).toBeVisible();
   expect(server.calls[server.calls.length - 1]).toEqual({
     key: `PUT ${PROFILE}`,
     body: {
@@ -66,7 +66,7 @@ test("the profile is loaded again on every visit, never from an old copy", async
   });
   renderApp("/profile");
   await screen.findByLabelText("Allergies");
-  await userEvent.click(screen.getByRole("link", { name: "Back to home" }));
+  await userEvent.click(screen.getByRole("link", { name: "Home" }));
   server.replies[`GET ${PROFILE}`] = {
     status: 200,
     body: { ...profile, allergies: "Edited by the doctor" },
@@ -93,7 +93,9 @@ test("taking back access needs a second press and refreshes the list", async () 
     "POST /consents/c1/revoke": { status: 200, body: consent },
   });
   renderApp("/consents");
-  await userEvent.click(await screen.findByRole("button", { name: "Revoke" }));
+  await userEvent.click(
+    await screen.findByRole("button", { name: "Remove access" }),
+  );
   expect(server.calls.some((call) => call.key.startsWith("POST"))).toBe(false);
 
   server.replies["GET /consents"] = {
@@ -101,7 +103,7 @@ test("taking back access needs a second press and refreshes the list", async () 
     body: [{ ...consent, status: "revoked" }],
   };
   await userEvent.click(
-    screen.getByRole("button", { name: "Yes, revoke access" }),
+    screen.getByRole("button", { name: "Yes, remove access" }),
   );
-  expect(await screen.findByText("Revoked")).toBeVisible();
+  expect(await screen.findByText("Removed")).toBeVisible();
 });

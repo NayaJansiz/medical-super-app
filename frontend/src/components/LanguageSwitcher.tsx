@@ -2,18 +2,19 @@ import { useTranslation } from "react-i18next";
 
 import { setLanguage } from "../i18n";
 
+/** Offers the other language, written in that language. */
 export default function LanguageSwitcher() {
   const { i18n, t } = useTranslation();
-  const isArabic = i18n.language === "ar";
+  const other = i18n.language === "ar" ? "en" : "ar";
 
   return (
     <button
       type="button"
-      onClick={() => setLanguage(isArabic ? "en" : "ar")}
-      className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
-      aria-label={t("common.language")}
+      lang={other}
+      onClick={() => setLanguage(other)}
+      className="min-h-11 rounded-lg px-3 text-start text-base font-medium underline decoration-1 underline-offset-4 hover:decoration-2"
     >
-      {isArabic ? t("common.english") : t("common.arabic")}
+      {other === "en" ? t("common.english") : t("common.arabic")}
     </button>
   );
 }

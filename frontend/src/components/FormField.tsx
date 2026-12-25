@@ -1,38 +1,70 @@
-import { useId, type InputHTMLAttributes } from "react";
+import {
+  useId,
+  type InputHTMLAttributes,
+  type ReactNode,
+  type SelectHTMLAttributes,
+} from "react";
 
-interface FormFieldProps extends InputHTMLAttributes<HTMLInputElement> {
+export const controlClass =
+  "min-h-11 w-full rounded-lg border bg-white px-3 py-2 text-base text-slate-950 disabled:opacity-60";
+
+interface FieldProps {
   label: string;
   error?: string;
+}
+
+function Field({
+  id,
+  label,
+  error,
+  children,
+}: FieldProps & { id: string; children: ReactNode }) {
+  return (
+    <div className="flex flex-col gap-1.5">
+      <label htmlFor={id} className="font-medium text-slate-800">
+        {label}
+      </label>
+      {children}
+      {error ? (
+        <p id={`${id}-error`} role="alert" className="text-sm text-rose-700">
+          {error}
+        </p>
+      ) : null}
+    </div>
+  );
 }
 
 export default function FormField({
   label,
   error,
-  className = "",
-  ...inputProps
-}: FormFieldProps) {
+  ...input
+}: FieldProps & InputHTMLAttributes<HTMLInputElement>) {
   const id = useId();
-  const errorId = `${id}-error`;
-
   return (
-    <div className="flex flex-col gap-1">
-      <label htmlFor={id} className="text-sm font-medium text-slate-700">
-        {label}
-      </label>
+    <Field id={id} label={label} error={error}>
       <input
         id={id}
         aria-invalid={error ? true : undefined}
-        aria-describedby={error ? errorId : undefined}
-        className={`w-full rounded-xl border px-3 py-2 text-base text-slate-950 outline-none focus:ring-2 focus:ring-emerald-500 ${
-          error ? "border-rose-500" : "border-slate-300"
-        } ${className}`}
-        {...inputProps}
+        aria-describedby={error ? `${id}-error` : undefined}
+        className={`${controlClass} ${error ? "border-rose-700" : "border-slate-500"}`}
+        {...input}
       />
-      {error ? (
-        <p id={errorId} role="alert" className="text-sm text-rose-600">
-          {error}
-        </p>
-      ) : null}
-    </div>
+    </Field>
+  );
+}
+
+export function SelectField({
+  label,
+  ...select
+}: { label: string } & SelectHTMLAttributes<HTMLSelectElement>) {
+  const id = useId();
+  return (
+    <Field id={id} label={label}>
+      <select
+        id={id}
+        className={`${controlClass} border-slate-500`}
+        {...select}
+      />
+    </Field>
   );
 }
