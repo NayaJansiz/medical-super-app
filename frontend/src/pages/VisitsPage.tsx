@@ -38,9 +38,14 @@ export default function VisitsPage() {
   return (
     <>
       <PageHeader title={t("visits.title")} intro={t("visits.intro")} />
-      <Link to="/visits/new" className={buttonClass("primary")}>
-        {t("visits.book")}
-      </Link>
+      <div className="flex flex-wrap gap-2">
+        <Link to="/visits/new" className={buttonClass("primary")}>
+          {t("visits.book")}
+        </Link>
+        <Link to="/visits/invoices" className={buttonClass("plain")}>
+          {t("invoices.title")}
+        </Link>
+      </div>
 
       <h2 className="mt-10 text-xl font-medium">{t("visits.upcoming")}</h2>
       {cancel.error ? (

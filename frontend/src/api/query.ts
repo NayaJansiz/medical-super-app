@@ -12,6 +12,8 @@ export const queryKeys = {
   doctorProfile: ["doctorProfile"] as const,
   mySlots: ["mySlots"] as const,
   appointments: ["appointments"] as const,
+  invoices: ["invoices"] as const,
+  payments: ["payments"] as const,
   accessLog: ["accessLog"] as const,
 };
 

@@ -47,6 +47,25 @@ export const pages: Page[] = [
     component: lazy(() => import("../pages/DoctorVisitsPage")),
   },
   {
+    path: "/invoices",
+    label: "invoices.title",
+    shortLabel: "invoices.title",
+    icon: "file",
+    roles: ["doctor"],
+    component: lazy(() => import("../pages/DoctorInvoicesPage")),
+  },
+  {
+    // Under /visits so that the Visits entry stays lit; a sixth tab is too
+    // many for a phone.
+    path: "/visits/invoices",
+    label: "invoices.title",
+    shortLabel: "invoices.title",
+    icon: "file",
+    hidden: true,
+    roles: ["patient"],
+    component: lazy(() => import("../pages/InvoicesPage")),
+  },
+  {
     path: "/times",
     label: "times.title",
     shortLabel: "nav.times",

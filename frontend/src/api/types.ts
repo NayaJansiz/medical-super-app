@@ -19,6 +19,9 @@ export type DoctorProfile = Schemas["DoctorProfileOut"];
 export type SlotBody = Schemas["SlotCreate"];
 export type Slot = Schemas["SlotOut"];
 export type Appointment = Schemas["AppointmentOut"];
+export type Invoice = Schemas["InvoiceOut"];
+export type InvoiceBody = Schemas["InvoiceCreate"];
+export type Payment = Schemas["PaymentOut"];
 export type AccessEntry = Schemas["AuditEntryOut"];
 export type GrantConsentBody = Schemas["ConsentCreate"];
 

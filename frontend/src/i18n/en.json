@@ -268,5 +268,44 @@
     "added_other": "{{shown}} times added.",
     "overlapping_one": "1 was skipped because it overlaps a time you already have.",
     "overlapping_other": "{{shown}} were skipped because they overlap times you already have."
+  },
+  "invoices": {
+    "title": "Invoices",
+    "intro": "What your doctors charged for visits. You pay the doctor in cash, and the doctor records it here.",
+    "introDoctor": "Send an invoice after a visit, then record the cash when you receive it.",
+    "back": "Back to visits",
+    "none": "You have no invoices.",
+    "unpaid": "Not paid yet",
+    "paid": "Paid",
+    "paidOn": "Paid on {{date}}",
+    "sentOn": "Sent on {{date}}",
+    "toInvoice": "Visits without an invoice",
+    "nothingToInvoice": "No completed visits are missing an invoice.",
+    "nothingToInvoiceHint": "A visit shows up here once you mark it as completed.",
+    "write": "Write invoice",
+    "amount": "Amount",
+    "currency": "Currency",
+    "description": "Note for the patient (optional)",
+    "final": "An invoice cannot be changed after it is sent.",
+    "send": "Send invoice",
+    "sendAmount": "Send invoice for {{amount}}",
+    "close": "Close",
+    "sent": "Invoice sent to the patient.",
+    "pay": "Cash received",
+    "payConfirm": "Yes, paid in full",
+    "recorded": "Payment recorded.",
+    "payments": "Payments received",
+    "noPayments": "No payments recorded yet.",
+    "cashOn": "Cash, {{date}}",
+    "currencies": {
+      "SYP": "Syrian pound (SYP)",
+      "USD": "US dollar (USD)"
+    },
+    "errors": {
+      "exists": "This visit already has an invoice.",
+      "notCompleted": "Mark the visit as completed first.",
+      "paid": "This invoice was already marked as paid.",
+      "amount": "Write a whole amount, without decimals, up to 1,000,000,000."
+    }
   }
 }

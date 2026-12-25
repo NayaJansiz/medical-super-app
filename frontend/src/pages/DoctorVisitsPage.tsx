@@ -21,10 +21,9 @@ const ERRORS = {
   SLOT_STARTED: "visits.errors.startedDoctor",
 };
 
-const DONE: Record<VisitStep, string> = {
+const DONE = {
   confirm: "visits.confirmed",
   cancel: "visits.cancelled",
-  complete: "visits.completed",
 };
 
 export default function DoctorVisitsPage() {
@@ -36,7 +35,10 @@ export default function DoctorVisitsPage() {
   const move = useMutation({
     mutationFn: ({ id, step }: { id: string; step: VisitStep }) =>
       api.moveAppointment(id, step),
-    onSuccess: (_, { step }) => toast("success", DONE[step]),
+    // A completed visit is announced in the page, with the next step.
+    onSuccess: (_, { step }) => {
+      if (step !== "complete") toast("success", DONE[step]);
+    },
     // Reload either way: the patient may have cancelled meanwhile.
     onSettled: () =>
       Promise.all([
@@ -67,6 +69,16 @@ export default function DoctorVisitsPage() {
       {move.error ? (
         <div className="mb-6">
           <Notice tone="error">{t(errorKey(move.error, ERRORS))}</Notice>
+        </div>
+      ) : null}
+      {move.data?.status === "completed" ? (
+        <div className="mb-6">
+          <Notice tone="success">
+            {t("visits.completed")}{" "}
+            <Link to="/invoices" className="font-semibold underline">
+              {t("invoices.write")}
+            </Link>
+          </Notice>
         </div>
       ) : null}
       {visits.isPending ? <Skeleton /> : null}
