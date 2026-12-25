@@ -7,7 +7,8 @@ Configuration is read from environment variables at call time:
 
 A real provider is retried once after a temporary failure (timeout, network,
 HTTP 429 or 5xx). If it still fails, or its key is missing, the mock answers
-and AIResponse.provider says "mock".
+and AIResponse.provider says "mock". Hosted environments (staging, production)
+never use the mock: they raise AIUnavailableError instead.
 
 Message content is never logged.
 """
@@ -25,6 +26,7 @@ from app.ai.errors import (
     AIGatewayError,
     AIProviderError,
     AITimeoutError,
+    AIUnavailableError,
     UnknownProviderError,
 )
 from app.ai.providers.base import Provider
@@ -32,6 +34,7 @@ from app.ai.providers.gemini import GeminiProvider
 from app.ai.providers.groq import GroqProvider
 from app.ai.providers.mock import MockProvider
 from app.ai.schemas import AIRequest, AIResponse
+from app.core.config import is_hosted
 
 logger = logging.getLogger("app.ai.gateway")
 
@@ -122,6 +125,13 @@ def _check_kill_switch(task: str) -> None:
         raise AIDisabledError("AI is disabled (AI_KILL_SWITCH is on)")
 
 
+def _call_mock(request: AIRequest, timeout: float) -> AIResponse:
+    if is_hosted():
+        logger.error("ai unavailable task=%s: no mock when hosted", request.task)
+        raise AIUnavailableError("No AI provider is available")
+    return _call(DEFAULT_PROVIDER, request, timeout)
+
+
 def probe(name: str, request: AIRequest) -> AIResponse:
     """Call one named provider once: no retry, no fallback (feasibility test)."""
     _check_kill_switch(request.task)
@@ -133,6 +143,8 @@ def complete(request: AIRequest) -> AIResponse:
     _check_kill_switch(request.task)
     name = _get_provider_name()
     timeout = _timeout_seconds()
+    if name == DEFAULT_PROVIDER:
+        return _call_mock(request, timeout)
     if name not in REMOTE_PROVIDERS:
         return _call(name, request, timeout)
 
@@ -157,5 +169,6 @@ def complete(request: AIRequest) -> AIResponse:
         # The switch may have been turned on while the first attempt ran.
         _check_kill_switch(request.task)
 
-    logger.warning("ai falling back to mock task=%s", request.task)
-    return _call(DEFAULT_PROVIDER, request, timeout)
+    if not is_hosted():
+        logger.warning("ai falling back to mock task=%s", request.task)
+    return _call_mock(request, timeout)

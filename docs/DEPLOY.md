@@ -56,7 +56,7 @@ adds a CI-driven deploy.
 - `https://<your-service>/ready` returns `{"status":"ready"}`.
 - The home page loads and a reload on a deep link such as `/login` still shows
   the app (not a 404).
-- Register a user and log in. In the browser's developer tools, Application >
+- Register a user with the invite code and log in. In the browser's developer tools, Application >
   Cookies, the `session` cookie shows **Secure** and **HttpOnly**.
 - `https://<your-service>/docs` loads the API documentation.
 
@@ -67,7 +67,9 @@ adds a CI-driven deploy.
 | `SESSION_SECRET` | Render (generated) | 32+ characters; startup refuses shorter in staging and production |
 | `DATABASE_URL` | Render secret | Neon pooled string |
 | `DATABASE_URL_DIRECT` | Render secret | Neon direct string, used only for migrations |
-| `AI_PROVIDER` | render.yaml | `mock` for the first deploy; R1 switches it |
+| `REGISTRATION_MODE` | render.yaml | `invite`, `closed` or `open`. Unset means `invite` when hosted. Keep it off `open` until Gate G3 |
+| `REGISTRATION_INVITE_CODE` | Render secret | 12+ random characters, shared with testers. Missing or shorter means nobody can register; logins still work |
+| `AI_PROVIDER` | render.yaml | `mock` never answers when hosted: the assistant says it is unavailable until R1a sets a real provider |
 | `GROQ_MODEL` | render.yaml | `openai/gpt-oss-120b` |
 | `GROQ_API_KEY`, `GEMINI_API_KEY` | Render secret | Free tiers: synthetic data only |
 | `PORT` | set by Render | Defaults to 10000 |

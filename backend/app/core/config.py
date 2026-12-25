@@ -21,6 +21,37 @@ def cookie_secure() -> bool:
     return os.getenv("APP_ENV", "development").strip().lower() != "development"
 
 
+HOSTED_ENVS = ("staging", "production")
+
+
+def is_hosted() -> bool:
+    """True where real people can reach the app."""
+    return os.getenv("APP_ENV", "").strip().lower() in HOSTED_ENVS
+
+
+REGISTRATION_MODES = ("open", "invite", "closed")
+MIN_INVITE_CODE_LENGTH = 12
+
+
+def registration_invite_code() -> str:
+    return os.getenv("REGISTRATION_INVITE_CODE", "").strip()
+
+
+def registration_mode() -> str:
+    """Who may create an account: "open", "invite" or "closed".
+
+    Unset means invite when hosted and open elsewhere. An unknown value, or
+    invite without a long enough code, means closed: the safe failure.
+    """
+    default = "invite" if is_hosted() else "open"
+    mode = os.getenv("REGISTRATION_MODE", "").strip().lower() or default
+    if mode not in REGISTRATION_MODES:
+        return "closed"
+    if mode == "invite" and len(registration_invite_code()) < MIN_INVITE_CODE_LENGTH:
+        return "closed"
+    return mode
+
+
 DEFAULT_JITSI_BASE_URL = "https://meet.jit.si"
 
 

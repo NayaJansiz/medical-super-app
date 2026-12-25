@@ -21,7 +21,10 @@ export interface RegisterBody {
   password: string;
   full_name: string;
   role: RegisterRole;
+  invite_code?: string;
 }
+
+export type RegistrationMode = "open" | "invite" | "closed";
 
 export interface LoginBody {
   email: string;

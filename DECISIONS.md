@@ -48,6 +48,10 @@
 | 2026-12-16 | A generic `openai_compat` provider (AI_BASE_URL, AI_MODEL, optional key) is added in R1; it goes through the same PII filter, output filter and kill switch as the others | Lets NVIDIA NIM, a hosted MedGemma or any OpenAI-compatible endpoint be added by configuration | Naya |
 | 2026-12-16 | Free AI tiers receive synthetic data only; Gemini's free tier may use prompts to improve Google products | Privacy terms differ by provider and are unverified for Groq; real data is also blocked by Gate G3 | Naya |
 | 2026-12-16 | MedGemma 2 is not used in the live app: no Hugging Face Inference Provider serves it and the official hosted route (Vertex AI) is paid. It may be run locally or on a temporary notebook for the R3 comparison only | A free live path does not exist; the model card says outputs need validation and are not for direct clinical use | Naya |
+| 2026-12-25 | Schedule is MASTER_PLAN.md version 2: three releases, live fixes first | Review of 25 Dec; nothing is cut | Naya |
+| 2026-12-25 | Hosted registration is by one shared invite code; accounts made while it is not open are is_synthetic | Anyone could register on the live site, which broke the synthetic-only rule | Naya |
+| 2026-12-25 | Hosted environments never answer from the mock provider (replaces the last step of the 2026-12-03 and 2026-12-16 fallback rules) | A canned text shown as a health answer is worse than "not available" | Naya |
+| 2026-12-25 | Failed logins are also counted per email (20 in 15 minutes), whatever the address | The address may be forged. Cost: someone can deliberately block one account for up to 15 minutes; E2 revisits this | Claude, for Naya to confirm |
 
 ## Feasibility table (fill on Day 1)
 | Service | Works for us? | Works from Syria? | Free limits | Fallback | Date checked |

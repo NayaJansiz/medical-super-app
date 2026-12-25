@@ -12,7 +12,8 @@
     "email": "Email",
     "password": "Password",
     "fullName": "Full name",
-    "role": "I am a"
+    "role": "I am a",
+    "inviteCode": "Invite code"
   },
   "roles": {
     "patient": "Patient",
@@ -36,7 +37,8 @@
     "submit": "Create account",
     "submitting": "Creating account...",
     "haveAccount": "Already have an account?",
-    "loginLink": "Log in"
+    "loginLink": "Log in",
+    "closed": "Registration is closed right now."
   },
   "home": {
     "welcome": "Welcome, {{name}}",
@@ -58,7 +60,8 @@
     "NETWORK": "Cannot reach the server. Check your connection.",
     "GENERIC": "Something went wrong. Please try again.",
     "NOT_AUTHENTICATED": "Your session ended. Please log in again.",
-    "FORBIDDEN": "You are not allowed to do this."
+    "FORBIDDEN": "You are not allowed to do this.",
+    "INVITE_REQUIRED": "This invite code is not valid."
   },
   "profile": {
     "title": "My health profile",
