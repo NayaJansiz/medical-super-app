@@ -4,12 +4,12 @@ export default {
   theme: {
     extend: {
       colors: {
-        // Black, beige and one blue. Blue means "you can act on this" or "on".
+        // White pages, a beige frame, black, and one blue. Blue means "you can act on this" or "on".
         night: { DEFAULT: "#12100d", muted: "#cfc5b4" },
         ink: { DEFAULT: "#16130f", muted: "#5f574b" },
         sand: "#f3ecdf",
         beige: { DEFAULT: "#e9dcc5", light: "#f6eddd" },
-        paper: "#fffdf8",
+        paper: "#ffffff",
         line: "#dccfba",
         // Edges of boxes to type in: 3:1 against sand and paper.
         edge: "#857a67",

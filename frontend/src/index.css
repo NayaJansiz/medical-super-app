@@ -4,7 +4,7 @@
 
 @layer base {
   html {
-    @apply bg-sand font-sans text-ink antialiased;
+    @apply bg-paper font-sans text-ink antialiased;
   }
 
   /* Arabic letters have more above and below the line. */
