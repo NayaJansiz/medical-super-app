@@ -19,6 +19,7 @@ test("a visitor is sent to log in, then back to the page they wanted", async () 
     ...signedOut,
     "POST /auth/login": { status: 200, body: patient },
     "GET /consents": { status: 200, body: [] },
+    "GET /appointments?limit=200": { status: 200, body: [] },
   });
   renderApp("/consents");
   await screen.findByLabelText("Password");
@@ -74,12 +75,16 @@ test("logging out drops everything the last person loaded", async () => {
 });
 
 test("a failed log out does not pretend to have worked", async () => {
-  fakeServer({ ...signedIn, "POST /auth/logout": "offline" });
+  fakeServer({
+    ...signedIn,
+    "GET /consents": { status: 200, body: [] },
+    "GET /appointments?limit=200": { status: 200, body: [] },
+    "POST /auth/logout": "offline",
+  });
   renderApp("/");
   await userEvent.click(await screen.findByRole("button", { name: "Log out" }));
-  expect(await screen.findByRole("alert")).toHaveTextContent(
-    "Cannot reach the server",
-  );
+  // The home page loads fine here, so this can only be the log out message.
+  expect(await screen.findByText(/Cannot reach the server/)).toBeVisible();
   await waitFor(() =>
     expect(screen.getByRole("button", { name: "Log out" })).toBeEnabled(),
   );

@@ -7,6 +7,10 @@ export const queryKeys = {
   registration: ["registration"] as const,
   profile: ["profile"] as const,
   consents: ["consents"] as const,
+  doctors: ["doctors"] as const,
+  slots: (doctorId: string) => ["slots", doctorId] as const,
+  appointments: ["appointments"] as const,
+  accessLog: ["accessLog"] as const,
 };
 
 // Try again only when a second attempt could help: no network, or a server

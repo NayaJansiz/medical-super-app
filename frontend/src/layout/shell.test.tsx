@@ -11,6 +11,7 @@ function signedInAs(role: Role, consents: unknown[] = []) {
   return fakeServer({
     "GET /me": { status: 200, body: { ...patient, role } },
     "GET /consents": { status: 200, body: consents },
+    "GET /appointments?limit=200": { status: 200, body: [] },
   });
 }
 
@@ -30,7 +31,13 @@ const consent = (doctor: string, status = "active") => ({
 test("a patient's menu has their record pages", async () => {
   signedInAs("patient");
   renderApp();
-  expect(await menu()).toEqual(["/", "/profile", "/consents"]);
+  expect(await menu()).toEqual([
+    "/",
+    "/visits",
+    "/profile",
+    "/consents",
+    "/access",
+  ]);
 });
 
 test.each<Role>([

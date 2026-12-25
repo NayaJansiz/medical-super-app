@@ -10,6 +10,8 @@ export interface Page {
   /** One or two words, for the tabs on a phone. */
   shortLabel: string;
   icon: IconName;
+  /** Reached from another page, so it has no place in the menu. */
+  hidden?: boolean;
   /** Who sees it. Missing means everyone who is signed in. */
   roles?: Role[];
   component: ComponentType;
@@ -29,6 +31,23 @@ export const pages: Page[] = [
     component: lazy(() => import("../pages/HomePage")),
   },
   {
+    path: "/visits",
+    label: "visits.title",
+    shortLabel: "visits.title",
+    icon: "calendar",
+    roles: ["patient"],
+    component: lazy(() => import("../pages/VisitsPage")),
+  },
+  {
+    path: "/visits/new",
+    label: "visits.book",
+    shortLabel: "visits.book",
+    icon: "calendar",
+    hidden: true,
+    roles: ["patient"],
+    component: lazy(() => import("../pages/BookVisitPage")),
+  },
+  {
     path: "/profile",
     label: "profile.title",
     shortLabel: "nav.profile",
@@ -43,6 +62,14 @@ export const pages: Page[] = [
     icon: "eye",
     roles: ["patient"],
     component: lazy(() => import("../pages/ConsentsPage")),
+  },
+  {
+    path: "/access",
+    label: "access.title",
+    shortLabel: "nav.access",
+    icon: "clock",
+    roles: ["patient"],
+    component: lazy(() => import("../pages/AccessLogPage")),
   },
 ];
 

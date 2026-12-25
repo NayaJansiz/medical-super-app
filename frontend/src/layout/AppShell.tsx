@@ -17,17 +17,18 @@ import { pagesFor } from "./pages";
 /** A side menu on a wide screen, tabs along the bottom on a phone. */
 function Menu({ user }: { user: User }) {
   const { t } = useTranslation();
+  const menu = pagesFor(user.role).filter((page) => !page.hidden);
   return (
     <nav
       aria-label={t("nav.label")}
       className="fixed inset-x-0 bottom-0 z-10 border-t border-line bg-sand px-1 pb-[env(safe-area-inset-bottom)] lg:static lg:border-0 lg:p-0"
     >
       <ul className="flex lg:flex-col lg:gap-1">
-        {pagesFor(user.role).map((page) => (
+        {menu.map((page) => (
           <li key={page.path} className="flex-1">
             <NavLink
               to={page.path}
-              end
+              end={page.path === "/"}
               className={({ isActive }) =>
                 `group flex min-h-14 flex-col items-center justify-center gap-1 rounded-xl px-1 text-center text-sm font-medium leading-tight lg:min-h-11 lg:flex-row lg:justify-start lg:gap-3 lg:px-3 lg:text-start lg:text-base ${
                   isActive
