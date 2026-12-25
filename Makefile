@@ -1,4 +1,4 @@
-.PHONY: help setup dev api test lint fmt typecheck web-build check migrate migration-new seed audit hooks status
+.PHONY: help setup dev api api-types test web-test lint fmt typecheck web-build check migrate migration-new seed audit hooks status
 
 SHELL := /bin/bash
 
@@ -17,8 +17,16 @@ dev: ## Run API (8000) and frontend (5000) together
 api: ## Run only the API with auto-reload
 	uv run uvicorn app.main:app --app-dir backend --reload --host 0.0.0.0 --port 8000
 
+api-types: ## Regenerate the frontend API types after changing a route or schema
+	PYTHONPATH=backend uv run python -m app.scripts.export_openapi
+	pnpm --dir frontend api:types
+
 test: ## Run backend tests
 	uv run pytest -q
+
+web-test: ## Lint and test the frontend
+	pnpm --dir frontend lint
+	pnpm --dir frontend test
 
 lint: ## Ruff lint and format check
 	uv run ruff check .
@@ -38,6 +46,7 @@ check: ## Everything CI runs (do this before every push)
 	$(MAKE) lint
 	$(MAKE) typecheck
 	$(MAKE) test
+	$(MAKE) web-test
 	$(MAKE) web-build
 
 migrate: ## Apply database migrations

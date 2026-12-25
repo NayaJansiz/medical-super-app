@@ -4,6 +4,7 @@ import {
   type Consent,
   type GrantConsentBody,
   type LoginBody,
+  type Profile,
   type ProfileBody,
   type RegisterBody,
   type RegistrationMode,
@@ -14,6 +15,16 @@ const USE_MOCK = import.meta.env.VITE_USE_MOCK === "true";
 const BASE = "/api/v1";
 
 // ---------- Real API ----------
+
+let onSessionEnded: () => void = () => undefined;
+
+/** Called when the server says 401 to someone we believed was signed in. */
+export function setSessionEndedHandler(handler: () => void): void {
+  onSessionEnded = handler;
+}
+
+// For these, 401 means "wrong password" or "not signed in yet".
+const EXPECTED_401 = ["/auth/login", "/me"];
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   let response: Response;
@@ -42,6 +53,9 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
     } catch {
       // Response was not in the agreed error shape; keep the defaults.
     }
+    if (response.status === 401 && !EXPECTED_401.includes(path)) {
+      onSessionEnded();
+    }
     throw new ApiError(response.status, code, message, details);
   }
 
@@ -69,7 +83,7 @@ async function mockRegister(body: RegisterBody): Promise<User> {
   await delay();
   const key = body.email.trim().toLowerCase();
   if (mockAccounts.has(key)) {
-    throw new ApiError(409, "EMAIL_IN_USE", "Email already used");
+    throw new ApiError(409, "EMAIL_TAKEN", "Email already used");
   }
   const user: User = {
     id: String(mockAccounts.size + 1),
@@ -139,12 +153,18 @@ export function me(): Promise<User> {
 }
 
 // The patient's own profile. No mock: these need the real API.
-export function getMyProfile(): Promise<ProfileBody> {
-  return request<ProfileBody>("/patients/me/profile");
+export async function getMyProfile(): Promise<Profile | null> {
+  try {
+    return await request<Profile>("/patients/me/profile");
+  } catch (error) {
+    // 404 means "nothing saved yet".
+    if (error instanceof ApiError && error.status === 404) return null;
+    throw error;
+  }
 }
 
-export function saveMyProfile(body: ProfileBody): Promise<ProfileBody> {
-  return request<ProfileBody>("/patients/me/profile", {
+export function saveMyProfile(body: ProfileBody): Promise<Profile> {
+  return request<Profile>("/patients/me/profile", {
     method: "PUT",
     body: JSON.stringify(body),
   });

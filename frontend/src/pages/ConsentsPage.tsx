@@ -1,9 +1,12 @@
-import { useCallback, useEffect, useState, type FormEvent } from "react";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 
 import * as api from "../api/client";
-import { ApiError, type Consent, type ConsentScope } from "../api/types";
+import { errorKey } from "../api/errors";
+import { queryKeys } from "../api/query";
+import type { ConsentScope } from "../api/types";
 import FormField from "../components/FormField";
 import LanguageSwitcher from "../components/LanguageSwitcher";
 
@@ -20,21 +23,13 @@ function dateValue(daysFromToday: number): string {
   return `${d.getFullYear()}-${month}-${day}`;
 }
 
-function errorKey(error: unknown): string {
-  if (error instanceof ApiError) {
-    if (error.code === "NETWORK") return "errors.NETWORK";
-    if (error.code === "PROFILE_REQUIRED") return "consents.errors.profile";
-    if (error.code === "CONSENT_EXISTS") return "consents.errors.exists";
-    if (error.code === "CONSENT_ALREADY_REVOKED")
-      return "consents.errors.revoked";
-    if (error.code === "VALIDATION_ERROR") return "consents.errors.invalid";
-    if (error.status === 404) return "consents.errors.noDoctor";
-    if (error.status === 401) return "errors.NOT_AUTHENTICATED";
-    if (error.status === 403) return "errors.FORBIDDEN";
-    if (error.status === 429) return "errors.RATE_LIMITED";
-  }
-  return "errors.GENERIC";
-}
+const ERRORS = {
+  PROFILE_REQUIRED: "consents.errors.profile",
+  CONSENT_EXISTS: "consents.errors.exists",
+  CONSENT_ALREADY_REVOKED: "consents.errors.revoked",
+  VALIDATION_ERROR: "consents.errors.invalid",
+  404: "consents.errors.noDoctor",
+};
 
 const inputClass =
   "w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-base text-slate-950 outline-none focus:ring-2 focus:ring-emerald-500";
@@ -44,73 +39,58 @@ const plainButton =
 
 export default function ConsentsPage() {
   const { t, i18n } = useTranslation();
-  const [consents, setConsents] = useState<Consent[] | null>(null);
-  const [loadError, setLoadError] = useState("");
+  const queryClient = useQueryClient();
   const [email, setEmail] = useState("");
   const [scope, setScope] = useState<ConsentScope>("records:read");
   const [expires, setExpires] = useState(() => dateValue(30));
-  const [formError, setFormError] = useState("");
-  const [listError, setListError] = useState("");
-  const [granted, setGranted] = useState(false);
-  const [busy, setBusy] = useState(false);
+  const [incomplete, setIncomplete] = useState(false);
   const [confirmId, setConfirmId] = useState("");
 
-  const load = useCallback(async () => {
-    setLoadError("");
-    try {
-      setConsents(await api.listConsents());
-    } catch (error) {
-      setLoadError(errorKey(error));
-    }
-  }, []);
+  const list = useQuery({
+    queryKey: queryKeys.consents,
+    queryFn: api.listConsents,
+  });
+  // Reload either way, so the list shows what the server really has.
+  const reload = () =>
+    queryClient.invalidateQueries({ queryKey: queryKeys.consents });
+  const grant = useMutation({
+    mutationFn: api.grantConsent,
+    onSuccess: () => setEmail(""),
+    onSettled: reload,
+  });
+  const revoke = useMutation({
+    mutationFn: api.revokeConsent,
+    onSettled: async () => {
+      await reload();
+      setConfirmId("");
+    },
+  });
+  const consents = list.data;
+  const busy = grant.isPending || revoke.isPending;
+  const grantError = grant.error ? errorKey(grant.error, ERRORS) : "";
+  const formError = incomplete ? "validation.required" : grantError;
 
-  useEffect(() => {
-    void load();
-  }, [load]);
-
-  const handleGrant = async (event: FormEvent) => {
+  const handleGrant = (event: FormEvent) => {
     event.preventDefault();
-    setFormError("");
-    setGranted(false);
-    if (!email.trim() || !expires) {
-      setFormError("validation.required");
-      return;
-    }
-    setBusy(true);
-    try {
-      await api.grantConsent({
-        grantee_email: email.trim(),
-        scope,
-        expires_at: new Date(`${expires}T23:59:59`).toISOString(),
-      });
-      setEmail("");
-      setGranted(true);
-      await load();
-    } catch (error) {
-      setFormError(errorKey(error));
-    } finally {
-      setBusy(false);
-    }
+    const missing = !email.trim() || !expires;
+    setIncomplete(missing);
+    if (missing) return;
+    grant.mutate({
+      grantee_email: email.trim(),
+      scope,
+      expires_at: new Date(`${expires}T23:59:59`).toISOString(),
+    });
   };
 
-  const handleRevoke = async (id: string) => {
-    setListError("");
-    setGranted(false);
-    setBusy(true);
-    try {
-      await api.revokeConsent(id);
-    } catch (error) {
-      setListError(errorKey(error));
-    } finally {
-      // Reload either way, so the list shows what the server really has.
-      await load();
-      setConfirmId("");
-      setBusy(false);
-    }
+  const handleRevoke = (id: string) => {
+    grant.reset();
+    revoke.mutate(id);
   };
 
   const formatDate = (iso: string) =>
-    new Date(iso).toLocaleDateString(i18n.language === "ar" ? "ar-SY" : "en-GB");
+    new Date(iso).toLocaleDateString(
+      i18n.language === "ar" ? "ar-SY" : "en-GB",
+    );
 
   return (
     <main className="flex min-h-screen items-start justify-center px-4 py-8">
@@ -169,7 +149,7 @@ export default function ConsentsPage() {
               ) : null}
             </p>
           ) : null}
-          {granted ? (
+          {grant.isSuccess ? (
             <p role="status" className="text-sm text-emerald-700">
               {t("consents.granted")}
             </p>
@@ -186,26 +166,26 @@ export default function ConsentsPage() {
         <h2 className="mb-3 mt-8 text-lg font-semibold text-slate-950">
           {t("consents.listTitle")}
         </h2>
-        {listError ? (
+        {revoke.error ? (
           <p role="alert" className={`mb-3 ${errorClass}`}>
-            {t(listError)}
+            {t(errorKey(revoke.error))}
           </p>
         ) : null}
-        {loadError ? (
+        {list.error ? (
           <div className="mb-3 flex flex-col gap-3">
             <p role="alert" className={errorClass}>
-              {t(loadError)}
+              {t(errorKey(list.error))}
             </p>
             <button
               type="button"
-              onClick={() => void load()}
+              onClick={() => void list.refetch()}
               className={plainButton}
             >
               {t("profile.retry")}
             </button>
           </div>
         ) : null}
-        {consents === null && !loadError ? (
+        {list.isPending ? (
           <p className="text-sm text-slate-600">{t("common.loading")}</p>
         ) : null}
         {consents?.length === 0 ? (
@@ -214,7 +194,10 @@ export default function ConsentsPage() {
 
         <ul className="flex flex-col gap-3">
           {consents?.map((consent) => (
-            <li key={consent.id} className="rounded-2xl bg-slate-50 p-4 text-sm">
+            <li
+              key={consent.id}
+              className="rounded-2xl bg-slate-50 p-4 text-sm"
+            >
               <div className="flex items-center justify-between gap-3">
                 <span className="font-semibold text-slate-950">
                   {consent.grantee_name ?? "—"}
@@ -245,7 +228,7 @@ export default function ConsentsPage() {
                       <button
                         type="button"
                         disabled={busy}
-                        onClick={() => void handleRevoke(consent.id)}
+                        onClick={() => handleRevoke(consent.id)}
                         className="rounded-xl bg-rose-600 px-3 py-2 text-sm font-semibold text-white disabled:opacity-60"
                       >
                         {t("consents.confirm")}

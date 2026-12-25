@@ -1,23 +1,26 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Link, useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 
+import { errorKey } from "../api/errors";
 import { useAuth } from "../auth/AuthContext";
 import LanguageSwitcher from "../components/LanguageSwitcher";
 
 export default function HomePage() {
   const { t } = useTranslation();
   const { user, logout } = useAuth();
-  const navigate = useNavigate();
   const [submitting, setSubmitting] = useState(false);
+  const [logoutError, setLogoutError] = useState("");
 
   const handleLogout = async () => {
     setSubmitting(true);
+    setLogoutError("");
     try {
       await logout();
-    } finally {
+    } catch (error) {
+      // Still signed in: say so, because someone else may use this device.
+      setLogoutError(errorKey(error));
       setSubmitting(false);
-      navigate("/login", { replace: true });
     }
   };
 
@@ -67,6 +70,11 @@ export default function HomePage() {
           </Link>
         ) : null}
 
+        {logoutError ? (
+          <p role="alert" className="mt-6 text-sm text-rose-700">
+            {t(logoutError)}
+          </p>
+        ) : null}
         <button
           type="button"
           onClick={handleLogout}

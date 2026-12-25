@@ -1,59 +1,22 @@
-export type Role =
-  | "patient"
-  | "doctor"
-  | "clinic_admin"
-  | "pharmacist"
-  | "student"
-  | "lab_staff"
-  | "super_admin";
+import type { components } from "./schema";
 
-export type RegisterRole = "patient" | "student";
+// Names for the generated types. Never describe an API shape by hand here:
+// change the backend, then run `make api-types`.
+type Schemas = components["schemas"];
 
-export interface User {
-  id: string;
-  email: string;
-  full_name: string;
-  role: Role;
-}
+export type User = Schemas["UserOut"];
+export type Role = User["role"];
+export type RegisterBody = Schemas["RegisterRequest"];
+export type RegisterRole = RegisterBody["role"];
+export type RegistrationMode = Schemas["RegistrationInfo"]["mode"];
+export type LoginBody = Schemas["LoginRequest"];
+export type Profile = Schemas["ProfileOut"];
+export type ProfileBody = Schemas["ProfileUpdate"];
+export type Consent = Schemas["ConsentOut"];
+export type ConsentScope = Consent["scope"];
+export type GrantConsentBody = Schemas["ConsentCreate"];
 
-export interface RegisterBody {
-  email: string;
-  password: string;
-  full_name: string;
-  role: RegisterRole;
-  invite_code?: string;
-}
-
-export type RegistrationMode = "open" | "invite" | "closed";
-
-export interface LoginBody {
-  email: string;
-  password: string;
-}
-
-export interface ProfileBody {
-  allergies: string | null;
-  surgeries: string | null;
-  medical_history: string | null;
-  medication_history: string | null;
-}
-
-export type ConsentScope = "records:read" | "records:write";
-
-export interface GrantConsentBody {
-  grantee_email: string;
-  scope: ConsentScope;
-  expires_at: string;
-}
-
-export interface Consent {
-  id: string;
-  grantee_name: string | null;
-  scope: ConsentScope;
-  expires_at: string;
-  status: "active" | "expired" | "revoked";
-}
-
+// The error shape comes from app/core/errors.py; it is not in the schema.
 export interface ApiErrorBody {
   error: {
     code: string;
