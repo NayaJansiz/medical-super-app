@@ -60,10 +60,10 @@ function ConsentRow({
   return (
     <li className="flex flex-wrap items-center justify-between gap-3 py-4">
       <div>
-        <p className="font-medium text-slate-950">
+        <p className="font-medium text-ink">
           <bdi>{consent.grantee_name ?? t("consents.unknownDoctor")}</bdi>
         </p>
-        <p className="text-sm text-slate-700">
+        <p className="text-sm text-ink-muted">
           {t(
             consent.scope === "records:write"
               ? "consents.write"
@@ -73,7 +73,7 @@ function ConsentRow({
           {t("consents.until", { date: format.date(consent.expires_at) })}
         </p>
         <p
-          className={`text-sm font-medium ${active ? "text-brand-700" : "text-slate-600"}`}
+          className={`text-sm font-medium ${active ? "text-accent" : "text-ink-muted"}`}
         >
           {t(`consents.status.${consent.status}`)}
         </p>
@@ -150,7 +150,7 @@ export default function ConsentsPage() {
     <>
       <PageHeader title={t("consents.title")} intro={t("consents.intro")} />
 
-      <h2 className="mb-4 text-xl font-semibold text-slate-950">
+      <h2 className="mb-4 text-xl font-semibold text-ink">
         {t("consents.grantTitle")}
       </h2>
       <form
@@ -196,7 +196,7 @@ export default function ConsentsPage() {
         </Button>
       </form>
 
-      <h2 className="mb-4 mt-12 text-xl font-semibold text-slate-950">
+      <h2 className="mb-4 mt-12 text-xl font-semibold text-ink">
         {t("consents.listTitle")}
       </h2>
       {revoke.error ? (
@@ -211,7 +211,7 @@ export default function ConsentsPage() {
           {t("consents.emptyHint")}
         </EmptyState>
       ) : null}
-      <ul className="divide-y divide-slate-300">
+      <ul className="divide-y divide-line">
         {list.data?.map((consent) => (
           <ConsentRow
             key={consent.id}

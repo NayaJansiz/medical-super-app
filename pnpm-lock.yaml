@@ -8,7 +8,10 @@ importers:
 
   frontend:
     dependencies:
-      '@fontsource-variable/readex-pro':
+      '@fontsource-variable/geist':
+        specifier: ^6.0.0
+        version: 6.0.0
+      '@fontsource/ibm-plex-sans-arabic':
         specifier: ^6.0.0
         version: 6.0.0
       '@tanstack/react-query':
@@ -441,8 +444,11 @@ packages:
       '@noble/hashes':
         optional: true
 
-  '@fontsource-variable/readex-pro@6.0.0':
-    resolution: {integrity: sha512-I5UdnyeQ6+GDs3AU6NIW/OCP0+pOtj2ne7hChysWPSCMchNttOm5aJifpK9gB9Uc9aGp4e4CSq7DWyyJfVVdPw==}
+  '@fontsource-variable/geist@6.0.0':
+    resolution: {integrity: sha512-c4kbxQHB3wrKnYqGk1TiaSLDe6UifVRBAEGjAYRHBBqNdTQDjC2CMbC7YWqkvpXh04NjxXfNAV1/8SoQZ0gQQg==}
+
+  '@fontsource/ibm-plex-sans-arabic@6.0.0':
+    resolution: {integrity: sha512-Zo9h8g2axdcdQevHzuIL+cjzl7sZAjUyY/SoYJ/5RhZkvqhA5E1GLGIQyxm+fz3cKG1XizamTOJNUI+rR4GE/w==}
 
   '@humanfs/core@0.19.2':
     resolution: {integrity: sha512-UhXNm+CFMWcbChXywFwkmhqjs3PRCmcSa/hfBgLIb7oQ5HNb1wS0icWsGtSAUNgefHeI+eBrA8I1fxmbHsGdvA==}
@@ -2706,7 +2712,9 @@ snapshots:
 
   '@exodus/bytes@1.16.0': {}
 
-  '@fontsource-variable/readex-pro@6.0.0': {}
+  '@fontsource-variable/geist@6.0.0': {}
+
+  '@fontsource/ibm-plex-sans-arabic@6.0.0': {}
 
   '@humanfs/core@0.19.2':
     dependencies:

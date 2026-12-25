@@ -6,7 +6,7 @@ import {
 } from "react";
 
 export const controlClass =
-  "min-h-11 w-full rounded-lg border bg-white px-3 py-2 text-base text-slate-950 disabled:opacity-60";
+  "min-h-11 w-full rounded-xl border bg-paper px-3 py-2 text-base text-ink disabled:opacity-60";
 
 interface FieldProps {
   label: string;
@@ -21,7 +21,7 @@ function Field({
 }: FieldProps & { id: string; children: ReactNode }) {
   return (
     <div className="flex flex-col gap-1.5">
-      <label htmlFor={id} className="font-medium text-slate-800">
+      <label htmlFor={id} className="font-medium text-ink">
         {label}
       </label>
       {children}
@@ -46,7 +46,7 @@ export default function FormField({
         id={id}
         aria-invalid={error ? true : undefined}
         aria-describedby={error ? `${id}-error` : undefined}
-        className={`${controlClass} ${error ? "border-rose-700" : "border-slate-500"}`}
+        className={`${controlClass} ${error ? "border-rose-700" : "border-edge"}`}
         {...input}
       />
     </Field>
@@ -60,11 +60,7 @@ export function SelectField({
   const id = useId();
   return (
     <Field id={id} label={label}>
-      <select
-        id={id}
-        className={`${controlClass} border-slate-500`}
-        {...select}
-      />
+      <select id={id} className={`${controlClass} border-edge`} {...select} />
     </Field>
   );
 }

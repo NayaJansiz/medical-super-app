@@ -4,16 +4,29 @@ import { Link } from "react-router-dom";
 
 import * as api from "../api/client";
 import { queryKeys } from "../api/query";
+import type { Consent } from "../api/types";
 import { useAuth } from "../auth/AuthContext";
+import { buttonClass } from "../components/Button";
+import Heartbeats from "../components/Heartbeats";
 import PageHeader from "../components/PageHeader";
 import { EmptyState, ErrorState, Skeleton } from "../components/states";
 import { useFormat } from "../i18n/format";
 
-const linkClass =
-  "inline-flex min-h-11 items-center font-medium text-brand-700 underline underline-offset-4 hover:decoration-2";
+// One doctor can hold both a read and an edit consent: list people, each with
+// the later end date.
+function doctorsWithAccess(consents: Consent[]): Consent[] {
+  const byDoctor = new Map<string, Consent>();
+  for (const consent of consents) {
+    if (consent.status !== "active") continue;
+    const known = byDoctor.get(consent.grantee_user_id);
+    if (!known || new Date(consent.expires_at) > new Date(known.expires_at)) {
+      byDoctor.set(consent.grantee_user_id, consent);
+    }
+  }
+  return [...byDoctor.values()];
+}
 
-/** The question a patient cares about most: who can open my record today? */
-function SharingSummary() {
+function PatientHome() {
   const { t } = useTranslation();
   const format = useFormat();
   const list = useQuery({
@@ -21,46 +34,60 @@ function SharingSummary() {
     queryFn: api.listConsents,
   });
 
-  if (list.isPending) return <Skeleton lines={2} />;
+  if (list.isPending) return <Skeleton lines={5} />;
   if (list.error) {
     return (
       <ErrorState error={list.error} onRetry={() => void list.refetch()} />
     );
   }
 
-  // One doctor can hold both a read and an edit consent: count people.
-  const active = list.data.filter((consent) => consent.status === "active");
-  const doctors = new Set(active.map((consent) => consent.grantee_user_id));
-
-  return (
-    <section className="rounded-lg bg-brand-100 px-5 py-6 sm:px-8 sm:py-8">
-      <p className="text-2xl font-semibold leading-snug text-brand-900">
-        {t("home.sharing", {
-          count: doctors.size,
-          shown: format.number(doctors.size),
-        })}
-      </p>
-      <Link to="/consents" className={`${linkClass} mt-2`}>
-        {t("home.sharingLink")}
-      </Link>
-    </section>
-  );
-}
-
-function PatientHome() {
-  const { t } = useTranslation();
+  const doctors = doctorsWithAccess(list.data);
   return (
     <>
-      <SharingSummary />
-      <section className="mt-10">
-        <h2 className="text-xl font-semibold text-slate-950">
-          {t("profile.title")}
+      <section className="on-night relative flex min-h-96 flex-col justify-between gap-10 overflow-hidden rounded-3xl bg-night p-6 text-white sm:p-10">
+        <Heartbeats />
+        <h2 className="relative max-w-xl text-4xl [text-wrap:balance] font-medium leading-tight tracking-tight sm:text-5xl sm:leading-[1.1] rtl:leading-relaxed rtl:tracking-normal">
+          {t("home.sharing", {
+            count: doctors.length,
+            shown: format.number(doctors.length),
+          })}
         </h2>
-        <p className="mt-1 max-w-prose text-slate-700">{t("profile.intro")}</p>
-        <Link to="/profile" className={linkClass}>
-          {t("home.profileLink")}
+        <Link
+          to="/consents"
+          className={`${buttonClass("light")} relative self-start`}
+        >
+          {t("home.sharingLink")}
         </Link>
       </section>
+
+      <div className="mt-10 grid gap-10 md:grid-cols-2 md:gap-0">
+        <section className="md:pe-10">
+          <h2 className="text-lg font-medium">{t("profile.title")}</h2>
+          <p className="mb-5 mt-1 text-ink-muted">{t("profile.intro")}</p>
+          <Link to="/profile" className={buttonClass("plain")}>
+            {t("home.profileLink")}
+          </Link>
+        </section>
+        {doctors.length > 0 ? (
+          <section className="border-line md:border-s md:ps-10">
+            <h2 className="text-lg font-medium">{t("home.withAccess")}</h2>
+            <ul className="divide-y divide-line">
+              {doctors.map((consent) => (
+                <li key={consent.id} className="py-3">
+                  <p className="font-medium">
+                    <bdi>
+                      {consent.grantee_name ?? t("consents.unknownDoctor")}
+                    </bdi>
+                  </p>
+                  <p className="text-sm text-ink-muted">
+                    {t("home.until", { date: format.date(consent.expires_at) })}
+                  </p>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ) : null}
+      </div>
     </>
   );
 }

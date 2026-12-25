@@ -53,7 +53,9 @@
     "nothingYetHint": "Pages for this account type ({{role}}) are still being built.",
     "sharing_zero": "You are not sharing your record with any doctor.",
     "sharing_one": "You are sharing your record with 1 doctor.",
-    "sharing_other": "You are sharing your record with {{shown}} doctors."
+    "sharing_other": "You are sharing your record with {{shown}} doctors.",
+    "until": "Until {{date}}",
+    "withAccess": "Doctors with access"
   },
   "validation": {
     "required": "This field is required.",
@@ -122,12 +124,14 @@
   },
   "nav": {
     "label": "Main menu",
-    "menu": "Menu",
     "skip": "Skip to the page",
     "home": "Home",
-    "logout": "Log out"
+    "logout": "Log out",
+    "profile": "Profile",
+    "sharing": "Sharing"
   },
   "welcome": {
-    "promise": "You decide who can open your health record."
+    "promise": "Your health record. Under your control.",
+    "detail": "Doctors can open it only when you say so, and only for as long as you choose."
   }
 }

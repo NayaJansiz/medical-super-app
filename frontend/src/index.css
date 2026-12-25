@@ -4,7 +4,7 @@
 
 @layer base {
   html {
-    @apply bg-page font-sans text-slate-900;
+    @apply bg-sand font-sans text-ink antialiased;
   }
 
   /* Arabic letters have more above and below the line. */
@@ -19,10 +19,10 @@
 
   /* One visible keyboard focus style for everything. */
   :focus-visible {
-    @apply outline outline-2 outline-offset-2 outline-brand-600;
+    @apply outline outline-2 outline-offset-2 outline-accent;
   }
 
-  .on-dark :focus-visible {
+  .on-night :focus-visible {
     @apply outline-white;
   }
 

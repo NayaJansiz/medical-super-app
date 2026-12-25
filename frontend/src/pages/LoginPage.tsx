@@ -101,11 +101,11 @@ export default function LoginPage() {
         </Button>
       </form>
 
-      <p className="mt-6 text-slate-700">
+      <p className="mt-6 text-ink-muted">
         {t("login.noAccount")}{" "}
         <Link
           to="/register"
-          className="inline-flex min-h-11 items-center font-medium text-brand-700 underline underline-offset-4"
+          className="inline-flex min-h-11 items-center font-medium text-accent underline underline-offset-4"
         >
           {t("login.registerLink")}
         </Link>

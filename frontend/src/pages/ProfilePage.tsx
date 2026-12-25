@@ -75,7 +75,7 @@ function ProfileForm({ initial }: { initial: Form }) {
     <form onSubmit={handleSubmit} className="flex flex-col gap-6">
       {FIELDS.map((name) => (
         <div key={name} className="flex flex-col gap-1.5">
-          <label htmlFor={name} className="font-medium text-slate-800">
+          <label htmlFor={name} className="font-medium text-ink">
             {t(`profile.fields.${name}`)}
           </label>
           <textarea
@@ -87,9 +87,9 @@ function ProfileForm({ initial }: { initial: Form }) {
             disabled={save.isPending}
             value={form[name]}
             onChange={(e) => setForm({ ...form, [name]: e.target.value })}
-            className={`${controlClass} border-slate-500`}
+            className={`${controlClass} border-edge`}
           />
-          <span id={`${name}-count`} className="text-sm text-slate-600">
+          <span id={`${name}-count`} className="text-sm text-ink-muted">
             {t("profile.count", {
               used: format.number(form[name].length),
               max: format.number(MAX_LENGTH),

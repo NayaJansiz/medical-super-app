@@ -1,11 +1,15 @@
 import { lazy, type ComponentType } from "react";
 
 import type { Role } from "../api/types";
+import type { IconName } from "../components/Icon";
 
 export interface Page {
   path: string;
   /** Translation key, used for the menu and as the page's name. */
   label: string;
+  /** One or two words, for the tabs on a phone. */
+  shortLabel: string;
+  icon: IconName;
   /** Who sees it. Missing means everyone who is signed in. */
   roles?: Role[];
   component: ComponentType;
@@ -20,17 +24,23 @@ export const pages: Page[] = [
   {
     path: "/",
     label: "nav.home",
+    shortLabel: "nav.home",
+    icon: "home",
     component: lazy(() => import("../pages/HomePage")),
   },
   {
     path: "/profile",
     label: "profile.title",
+    shortLabel: "nav.profile",
+    icon: "file",
     roles: ["patient"],
     component: lazy(() => import("../pages/ProfilePage")),
   },
   {
     path: "/consents",
     label: "consents.title",
+    shortLabel: "nav.sharing",
+    icon: "eye",
     roles: ["patient"],
     component: lazy(() => import("../pages/ConsentsPage")),
   },

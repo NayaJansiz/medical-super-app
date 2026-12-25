@@ -4,20 +4,25 @@ export default {
   theme: {
     extend: {
       colors: {
-        // White text on 600 and darker, and 700 on 50 or 100, pass WCAG AA.
-        brand: {
-          50: "#edf6f2",
-          100: "#d3e9e0",
-          200: "#a9d3c4",
-          600: "#0b6b55",
-          700: "#095545",
-          900: "#0c3a31",
-        },
-        page: "#f3f7f5",
+        // Black, beige and one blue. Blue means "you can act on this" or "on".
+        night: { DEFAULT: "#12100d", muted: "#cfc5b4" },
+        ink: { DEFAULT: "#16130f", muted: "#5f574b" },
+        sand: "#f3ecdf",
+        beige: { DEFAULT: "#e9dcc5", light: "#f6eddd" },
+        paper: "#fffdf8",
+        line: "#dccfba",
+        // Edges of boxes to type in: 3:1 against sand and paper.
+        edge: "#857a67",
+        accent: { DEFAULT: "#1f4fe0", dark: "#183fb5" },
       },
       fontFamily: {
-        // One family that covers both Latin and Arabic.
-        sans: ['"Readex Pro Variable"', "system-ui", "sans-serif"],
+        // Geist has no Arabic letters, so those come from IBM Plex.
+        sans: [
+          '"Geist Variable"',
+          '"IBM Plex Sans Arabic"',
+          "system-ui",
+          "sans-serif",
+        ],
       },
     },
   },

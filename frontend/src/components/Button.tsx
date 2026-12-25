@@ -1,13 +1,19 @@
 import type { ButtonHTMLAttributes } from "react";
 
 const BASE =
-  "inline-flex min-h-11 items-center justify-center rounded-lg px-4 py-2 text-base font-medium disabled:opacity-60";
+  "inline-flex min-h-12 items-center justify-center rounded-xl px-5 py-2 text-base font-medium disabled:opacity-60";
 
 const VARIANTS = {
-  primary: "bg-brand-600 text-white hover:bg-brand-700",
-  plain: "border border-slate-400 bg-white text-slate-800 hover:bg-slate-50",
+  primary: "bg-ink text-white hover:bg-black",
+  plain: "border border-edge text-ink hover:bg-beige",
+  light: "bg-beige text-ink hover:bg-beige-light",
   danger: "bg-rose-700 text-white hover:bg-rose-800",
 };
+
+/** For a link that should look like a button. */
+export function buttonClass(variant: keyof typeof VARIANTS): string {
+  return `${BASE} ${VARIANTS[variant]}`;
+}
 
 interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: keyof typeof VARIANTS;
@@ -22,7 +28,7 @@ export default function Button({
   return (
     <button
       type={type}
-      className={`${BASE} ${VARIANTS[variant]} ${className}`}
+      className={`${buttonClass(variant)} ${className}`}
       {...rest}
     />
   );

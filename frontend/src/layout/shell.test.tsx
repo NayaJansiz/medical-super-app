@@ -17,22 +17,20 @@ function signedInAs(role: Role, consents: unknown[] = []) {
 const menu = async () =>
   within(await screen.findByRole("navigation"))
     .getAllByRole("link")
-    .map((link) => link.textContent);
+    .map((link) => link.getAttribute("href"));
 
 const consent = (doctor: string, status = "active") => ({
   id: `${doctor}-${status}`,
   grantee_user_id: doctor,
+  grantee_name: `Dr ${doctor}`,
+  expires_at: "2030-01-01T00:00:00Z",
   status,
 });
 
 test("a patient's menu has their record pages", async () => {
   signedInAs("patient");
   renderApp();
-  expect(await menu()).toEqual([
-    "Home",
-    "My health profile",
-    "Who can see my record",
-  ]);
+  expect(await menu()).toEqual(["/", "/profile", "/consents"]);
 });
 
 test.each<Role>([
@@ -47,7 +45,7 @@ test.each<Role>([
   async (role) => {
     const server = signedInAs(role);
     renderApp("/profile");
-    expect(await menu()).toEqual(["Home"]);
+    expect(await menu()).toEqual(["/"]);
     expect(await screen.findByText(/nothing here for you yet/)).toBeVisible();
     expect(server.calls.map((call) => call.key)).toEqual(["GET /me"]);
   },
@@ -56,13 +54,17 @@ test.each<Role>([
 test("home counts doctors, not consents, and ignores ended ones", async () => {
   signedInAs("patient", [
     consent("a"),
-    { ...consent("a"), id: "second" },
+    { ...consent("a"), id: "second", expires_at: "2031-05-01T00:00:00Z" },
     consent("b"),
     consent("c", "revoked"),
     consent("d", "expired"),
   ]);
   renderApp();
   expect(await screen.findByText(/with 2 doctors/)).toBeVisible();
+  // The same doctor twice: shown once, with the later date.
+  expect(screen.getAllByText("Dr a")).toHaveLength(1);
+  expect(screen.getByText("Until 1 May 2031")).toBeVisible();
+  expect(screen.queryByText("Dr c")).toBeNull();
 });
 
 test.each([
@@ -97,7 +99,7 @@ test("opening a page moves focus to it and names the tab", async () => {
   signedInAs("patient");
   renderApp();
   await userEvent.click(
-    await screen.findByRole("link", { name: "Who can see my record" }),
+    await screen.findByRole("link", { name: /Who can see my record/ }),
   );
   await screen.findByRole("heading", { level: 1, name: /Who can see/ });
   expect(screen.getByRole("main")).toHaveFocus();
@@ -113,7 +115,7 @@ test("a page that crashes leaves the menu working", async () => {
   renderApp("/consents");
   expect(await screen.findByText(/This page could not open/)).toBeVisible();
   await userEvent.click(
-    screen.getByRole("link", { name: "My health profile" }),
+    screen.getByRole("link", { name: /My health profile$/ }),
   );
   expect(await screen.findByLabelText("Allergies")).toBeVisible();
 });

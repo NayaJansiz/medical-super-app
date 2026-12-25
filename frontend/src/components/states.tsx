@@ -15,7 +15,7 @@ export function Skeleton({ lines = 3 }: { lines?: number }) {
         <span
           key={index}
           aria-hidden="true"
-          className="h-12 animate-pulse rounded-lg bg-slate-200"
+          className="h-12 animate-pulse rounded-xl bg-beige"
         />
       ))}
     </div>
@@ -49,10 +49,10 @@ export function EmptyState({
   children?: ReactNode;
 }) {
   return (
-    <div className="rounded-lg border border-dashed border-slate-400 px-5 py-6">
-      <p className="font-medium text-slate-900">{title}</p>
+    <div className="rounded-xl border border-dashed border-edge px-5 py-6">
+      <p className="font-medium text-ink">{title}</p>
       {children ? (
-        <div className="mt-1 text-sm text-slate-700">{children}</div>
+        <div className="mt-1 text-sm text-ink-muted">{children}</div>
       ) : null}
     </div>
   );

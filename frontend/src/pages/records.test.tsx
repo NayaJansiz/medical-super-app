@@ -66,13 +66,13 @@ test("the profile is loaded again on every visit, never from an old copy", async
   });
   renderApp("/profile");
   await screen.findByLabelText("Allergies");
-  await userEvent.click(screen.getByRole("link", { name: "Home" }));
+  await userEvent.click(screen.getByRole("link", { name: /Home/ }));
   server.replies[`GET ${PROFILE}`] = {
     status: 200,
     body: { ...profile, allergies: "Edited by the doctor" },
   };
   await userEvent.click(
-    await screen.findByRole("link", { name: "My health profile" }),
+    await screen.findByRole("link", { name: /My health profile$/ }),
   );
   expect(await screen.findByLabelText("Allergies")).toHaveValue(
     "Edited by the doctor",
