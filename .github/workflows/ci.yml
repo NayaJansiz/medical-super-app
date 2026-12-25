@@ -16,7 +16,6 @@ jobs:
   backend:
     runs-on: ubuntu-latest
     env:
-      SESSION_SECRET: ci-only-secret
       AI_PROVIDER: mock
     steps:
       - uses: actions/checkout@v7
@@ -45,8 +44,9 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm --dir frontend build
 
-  # Not required yet. Unit tests run on SQLite, so this proves the migrations
-  # work on real Postgres: up, matches the models, down, up again.
+  # Unit tests run on SQLite, so this proves the migrations work on real
+  # Postgres (up, matches the models, down, up again) and runs the race and
+  # append-only tests there.
   migrations:
     runs-on: ubuntu-latest
     services:
@@ -76,6 +76,13 @@ jobs:
         run: uv run alembic -c backend/alembic.ini downgrade base
       - name: Upgrade again
         run: uv run alembic -c backend/alembic.ini upgrade head
+      # The race test drops its tables at the end, so it runs last.
+      - name: Tests that need Postgres
+        env:
+          TEST_POSTGRES_URL: postgresql+psycopg://postgres:postgres@localhost:5432/test
+        run: |
+          uv run pytest -q backend/tests/test_audit_append_only.py
+          uv run pytest -q backend/tests/test_appointment_race.py
 
   # Informational: known vulnerabilities in production dependencies.
   audit:

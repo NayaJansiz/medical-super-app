@@ -9,11 +9,9 @@ import os
 import sys
 from collections.abc import Mapping
 
-from app.core.config import HOSTED_ENVS, REGISTRATION_MODES
+from app.core.config import REGISTRATION_MODES
 
 ALLOWED_ENVS = ("development", "test", "staging", "production")
-MIN_SECRET_LENGTH = 32
-WEAK_MARKERS = ("change-me", "changeme", "replace-me", "ci-only-secret")
 
 
 def startup_problems(env: Mapping[str, str] | None = None) -> list[str]:
@@ -31,17 +29,6 @@ def startup_problems(env: Mapping[str, str] | None = None) -> list[str]:
 
     if not values.get("DATABASE_URL", "").strip():
         problems.append("DATABASE_URL is not set")
-
-    secret = values.get("SESSION_SECRET", "").strip()
-    if not secret:
-        problems.append("SESSION_SECRET is not set")
-    elif app_env in HOSTED_ENVS:
-        if len(secret) < MIN_SECRET_LENGTH:
-            problems.append(
-                f"SESSION_SECRET is shorter than {MIN_SECRET_LENGTH} characters"
-            )
-        elif any(marker in secret.lower() for marker in WEAK_MARKERS):
-            problems.append("SESSION_SECRET is a known placeholder")
 
     mode = values.get("REGISTRATION_MODE", "").strip().lower()
     if mode and mode not in REGISTRATION_MODES:

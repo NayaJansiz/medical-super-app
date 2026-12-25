@@ -1,7 +1,6 @@
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
 
-from app.core.database import check_database_connection
 from app.core.errors import install_error_handlers
 from app.core.hardening import install_hardening
 from app.core.readiness import readiness_problem
@@ -40,11 +39,8 @@ class HealthResponse(BaseModel):
 
 @app.get("/health", response_model=HealthResponse)
 def health() -> HealthResponse:
-    if not check_database_connection():
-        raise HTTPException(
-            status_code=503,
-            detail="Database connection unavailable",
-        )
+    """The process is alive. Must never touch the database: the host calls this
+    every few seconds, and that would stop the free database from sleeping."""
     return HealthResponse(status="ok")
 
 

@@ -12,11 +12,9 @@ from app.core.startup import main as startup_main
 from app.core.startup import startup_problems
 from app.core.static import IMMUTABLE, NO_CACHE, install_static
 
-GOOD_SECRET = "x" * 40
 GOOD = {
     "APP_ENV": "production",
     "DATABASE_URL": "postgresql://user:pass@host/db",
-    "SESSION_SECRET": GOOD_SECRET,
 }
 
 
@@ -40,34 +38,17 @@ def test_unknown_app_env_is_refused() -> None:
     assert any("APP_ENV" in p for p in startup_problems({**GOOD, "APP_ENV": "prod"}))
 
 
-@pytest.mark.parametrize("name", ["DATABASE_URL", "SESSION_SECRET"])
-def test_missing_required_setting_is_refused(name: str) -> None:
-    env = {k: v for k, v in GOOD.items() if k != name}
-    assert any(name in p for p in startup_problems(env))
-
-
-def test_short_secret_is_refused_when_hosted() -> None:
-    problems = startup_problems({**GOOD, "SESSION_SECRET": "short"})
-    assert any("SESSION_SECRET" in p for p in problems)
-
-
-def test_placeholder_secret_is_refused_when_hosted() -> None:
-    env = {**GOOD, "SESSION_SECRET": "please-CHANGE-ME-" + "x" * 30}
-    problems = startup_problems(env)
-    assert any("placeholder" in p for p in problems)
-
-
-def test_short_secret_is_allowed_in_development() -> None:
-    env = {**GOOD, "APP_ENV": "development", "SESSION_SECRET": "short"}
-    assert startup_problems(env) == []
+def test_missing_database_url_is_refused() -> None:
+    env = {k: v for k, v in GOOD.items() if k != "DATABASE_URL"}
+    assert any("DATABASE_URL" in p for p in startup_problems(env))
 
 
 def test_main_prints_names_and_never_values(
     monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    for name in ("APP_ENV", "DATABASE_URL", "SESSION_SECRET"):
+    for name in ("APP_ENV", "DATABASE_URL"):
         monkeypatch.delenv(name, raising=False)
-    monkeypatch.setenv("SESSION_SECRET", "super-secret-value")
+    monkeypatch.setenv("APP_ENV", "super-secret-value")
     assert startup_main() == 1
     error = capsys.readouterr().err
     assert "APP_ENV" in error and "DATABASE_URL" in error

@@ -1,8 +1,8 @@
 """Readiness: the database answers and its migrations are at the code's head.
 
-/health only says the process is alive. /ready is what the host waits for
-before sending traffic, so a deploy whose migrations did not run never
-receives requests.
+/health only says the process is alive; the host polls that one. /ready is for
+the check after a deploy. The container also refuses to start when a migration
+fails, so a half-migrated deploy never serves requests.
 """
 
 from pathlib import Path

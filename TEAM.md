@@ -1,6 +1,6 @@
 # How Naya and Nadeem work
 
-Two senior engineers, six days, one repo. Short rules, applied every day.
+Two senior engineers, one repo. Short rules, applied every day.
 
 | | GitHub | Focus |
 |---|---|---|
@@ -10,14 +10,14 @@ Two senior engineers, six days, one repo. Short rules, applied every day.
 Focus is not ownership. Either of us can change anything, through a PR.
 
 ## The loop (every task)
-1. Pick the next unchecked item in PLAN.md. Write a task card in the PR
+1. Pick the next unchecked item in handoff/MASTER_PLAN.md. Write a task card in the PR
    description: goal, acceptance criteria, out of scope, how to test.
 2. Branch `feat/<name>`, small commits (`feat:`, `fix:`, `test:`, `docs:`,
    `chore:`, `ci:`). Keep PRs under about 400 changed lines.
 3. Tests first for bugs. A feature ships with happy path, validation failure
    and an authorization matrix (every role against every endpoint).
 4. `make check` must pass locally. Push. CI must be green.
-5. Merge (squash), tick the box in PLAN.md in the same PR, delete the branch.
+5. Merge (squash), tick the box in handoff/MASTER_PLAN.md in the same PR, delete the branch.
 
 ## Review: by risk, not by ritual
 - **The other person must approve before merge:** anything in auth, consent
@@ -33,7 +33,7 @@ Focus is not ownership. Either of us can change anything, through a PR.
 
 ## Communication
 - Morning (10 min): who does what today, what could block it.
-- Evening (10 min): run `make status`, update PLAN.md, say done, blocked,
+- Evening (10 min): run `make status`, update handoff/MASTER_PLAN.md, say done, blocked,
   learned, risks. Write it in DAILY_LOG.md if you want a record.
 - Stuck for 15 minutes: ask. After 3 failed AI fixes: stop, summarize, start a
   fresh chat with the Debugger prompt.
@@ -48,10 +48,6 @@ Focus is not ownership. Either of us can change anything, through a PR.
 - Migrations only through Alembic. Never edit the database by hand.
 - A bug gets a failing test first, then the fix.
 - Main is always green. If main breaks, fixing it is the only priority.
-
-## Working hours
-Fixed hours, real breaks, no all-nighters before the AI days (Sun 29 and
-Mon 30). Tired people write the bugs the tests do not catch.
 
 ## AI tools
 Claude Project: design, review, security review. ChatGPT or Gemini: bulk code

@@ -4,8 +4,8 @@ GitHub is the shared memory. Claude accounts do not share chats or memory, so
 every chunk ends by writing `handoff/STATE.md` and every new chat starts by
 reading it.
 
-Files: `MASTER_PLAN.md` (schedule, rules, gates) · `STATE.md` (baton) · `NAYA.md` (backend chunks B1..B8) · `NADEEM.md`
-(frontend chunks N1..N12) · `REPLIT.md` (get it all running on Replit).
+Files: `MASTER_PLAN.md` (schedule, rules, gates) · `STATE.md` (baton) · old plans
+are in `docs/archive/`.
 
 ## Rules for every chunk
 1. One chunk = one chat = one PR (about 400 changed lines max).
@@ -32,7 +32,7 @@ If the chat cannot clone, paste the files listed in the chunk card's
 
 ## END CHECKLIST (the last thing in every chunk)
 - [ ] `make check` green (state the test count)
-- [ ] PLAN.md box ticked as exactly `[x]`
+- [ ] MASTER_PLAN.md box ticked as exactly `[x]`
 - [ ] `handoff/STATE.md` updated: chunk status, test count, next chunk, blockers
 - [ ] DECISIONS.md and SCHEMA.md updated if the chunk changed them
 - [ ] Output: changed files in full, same paths as the repo, plus one commit

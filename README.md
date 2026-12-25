@@ -30,4 +30,4 @@ pnpm --dir frontend build
 
 ## Docs
 AGENTS.md (AI rules), ARCHITECTURE.md, CONVENTIONS.md, SCHEMA.md,
-SAFETY_RULES.md, DECISIONS.md, PROMPTS.md, CURRENT_PHASE.md
+SAFETY_RULES.md, DECISIONS.md, PROMPTS.md, handoff/MASTER_PLAN.md, handoff/STATE.md

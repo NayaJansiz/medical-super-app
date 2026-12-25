@@ -6,13 +6,11 @@ services:
     name: medical-super-app
     runtime: docker
     plan: free
-    healthCheckPath: /ready
+    healthCheckPath: /health
     autoDeploy: false
     envVars:
       - key: APP_ENV
         value: production
-      - key: SESSION_SECRET
-        generateValue: true
       - key: DATABASE_URL
         sync: false
       - key: DATABASE_URL_DIRECT

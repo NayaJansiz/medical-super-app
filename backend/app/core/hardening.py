@@ -2,7 +2,8 @@
 
 Security headers go on every response. API responses (/api/...) also get
 Cache-Control: no-store and a CSP that allows nothing, because the API only
-returns JSON. The interactive docs (/docs) keep working: no CSP there.
+returns JSON. Pages get a CSP that allows only our own files. The interactive
+docs (/docs, /redoc) load scripts from a CDN, so they get no CSP.
 HSTS is sent everywhere except local development (APP_ENV=development).
 
 CORS is OFF by default: the frontend talks to the API through the same origin
@@ -32,6 +33,11 @@ API_HEADERS: dict[str, str] = {
     "Cache-Control": "no-store",
     "Content-Security-Policy": "default-src 'none'; frame-ancestors 'none'",
 }
+PAGE_CSP = (
+    "default-src 'self'; img-src 'self' data:; object-src 'none'; "
+    "base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
+)
+DOCS_PATHS = ("/docs", "/redoc")
 HSTS = "max-age=31536000; includeSubDomains"
 
 
@@ -50,7 +56,9 @@ class SecurityHeadersMiddleware:
         if scope["type"] != "http":
             await self.app(scope, receive, send)
             return
-        is_api = str(scope.get("path", "")).startswith("/api/")
+        path = str(scope.get("path", ""))
+        is_api = path.startswith("/api/")
+        is_docs = path.startswith(DOCS_PATHS)
 
         async def send_with_headers(message: Message) -> None:
             if message["type"] == "http.response.start":
@@ -60,6 +68,8 @@ class SecurityHeadersMiddleware:
                 if is_api:
                     for name, value in API_HEADERS.items():
                         headers[name] = value
+                elif not is_docs:
+                    headers["Content-Security-Policy"] = PAGE_CSP
                 if self.hsts:
                     headers["Strict-Transport-Security"] = HSTS
             await send(message)

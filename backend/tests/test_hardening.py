@@ -5,6 +5,7 @@ from fastapi.testclient import TestClient
 from app.core.hardening import (
     BASE_HEADERS,
     HSTS,
+    PAGE_CSP,
     cors_allowed_origins,
     install_hardening,
 )
@@ -47,7 +48,7 @@ def test_api_responses_are_not_cached_and_have_strict_csp() -> None:
     assert api.headers["cache-control"] == "no-store"
     assert "default-src 'none'" in api.headers["content-security-policy"]
     plain = client.get("/plain")
-    assert "content-security-policy" not in plain.headers
+    assert plain.headers["content-security-policy"] == PAGE_CSP
 
 
 def test_real_app_has_headers_on_errors_and_docs(client: TestClient) -> None:
@@ -58,6 +59,7 @@ def test_real_app_has_headers_on_errors_and_docs(client: TestClient) -> None:
     docs = client.get("/docs")
     assert docs.status_code == 200
     assert docs.headers["x-content-type-options"] == "nosniff"
+    assert "content-security-policy" not in docs.headers
     assert "content-security-policy" not in docs.headers
 
 

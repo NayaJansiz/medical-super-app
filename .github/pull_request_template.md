@@ -1,5 +1,5 @@
 ## Plan item
-<!-- The PLAN.md line this closes, e.g. "Sat 28 Nov: invoices". Tick the box in this PR. -->
+<!-- The batch in handoff/MASTER_PLAN.md this closes, e.g. "F1". Tick the box in this PR. -->
 
 ## What and why
 
@@ -17,7 +17,7 @@
 - [ ] Migration reviewed by hand; `make migrate` works
 - [ ] No secrets, no patient data in logs, fake data has `is_synthetic = true`
 - [ ] Medical content without a verified source is labelled "unverified"
-- [ ] PLAN.md ticked; DECISIONS.md / SCHEMA.md updated if relevant
+- [ ] handoff/MASTER_PLAN.md ticked; DECISIONS.md / SCHEMA.md updated if relevant
 
 ## AI use
 <!-- Which tool wrote it, which different tool reviewed it. -->
