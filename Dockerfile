@@ -30,5 +30,6 @@ RUN useradd --system --uid 10001 app && chown -R app /app
 USER app
 EXPOSE 10000
 # 1. refuse to boot on unsafe settings  2. migrate (direct URL if given)
-# 3. serve behind the host's proxy so HTTPS and client addresses are correct.
-CMD ["sh", "-c", "python -m app.core.startup && DATABASE_URL=\"${DATABASE_URL_DIRECT:-$DATABASE_URL}\" alembic -c backend/alembic.ini upgrade head && exec uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-10000} --proxy-headers --forwarded-allow-ips='*'"]
+# 3. add the invented medicines, only if DEMO_MEDICINES is on
+# 4. serve behind the host's proxy so HTTPS and client addresses are correct.
+CMD ["sh", "-c", "python -m app.core.startup && DATABASE_URL=\"${DATABASE_URL_DIRECT:-$DATABASE_URL}\" alembic -c backend/alembic.ini upgrade head && python -m app.scripts.demo_medicines && exec uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-10000} --proxy-headers --forwarded-allow-ips='*'"]

@@ -95,6 +95,7 @@ which version is live. The free database can only go back 6 hours.
 | `GROQ_API_KEY`, `GEMINI_API_KEY` | Render secret | Free tiers: synthetic data only |
 | `PORT` | set by Render | Defaults to 10000 |
 | `FRONTEND_DIST` | Dockerfile | Where the built frontend sits in the image |
+| `DEMO_MEDICINES` | Render, optional | `on` adds the invented, unverified medicines at the next start. Safe to leave on. Turning it off does not remove them. Never added beside real medicines |
 
 ## Free plan behaviour
 As far as I know, Render free web services stop after a period without
