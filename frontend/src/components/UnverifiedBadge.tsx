@@ -7,7 +7,7 @@ import { useTranslation } from "react-i18next";
 export default function UnverifiedBadge() {
   const { t } = useTranslation();
   return (
-    <span className="inline-block rounded border border-amber-800 bg-amber-50 px-2 py-0.5 text-sm font-medium text-amber-950">
+    <span className="inline-block rounded-md bg-beige px-2.5 py-1 text-sm font-medium text-ink">
       {t("common.unverified")}
     </span>
   );

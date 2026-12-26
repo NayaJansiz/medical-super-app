@@ -28,16 +28,24 @@ export function DrugDetails({ parts }: { parts: string[] }) {
   );
 }
 
-/** A search box and its results. The page decides what a result looks like. */
-export default function DrugSearch({
-  initial = "",
-  onSearch,
-  children,
-}: {
-  initial?: string;
-  onSearch?: (text: string) => void;
-  children: (drug: Drug) => ReactNode;
-}) {
+/** One medicine in a list: its name in large type, then what it is. */
+export function DrugName({ drug }: { drug: Drug }) {
+  return (
+    <>
+      <span className="block text-2xl font-medium tracking-tight rtl:tracking-normal">
+        <bdi>{drug.brand}</bdi>
+      </span>
+      <span className="block text-ink-muted">
+        <DrugDetails
+          parts={[drug.active_ingredient, drug.strength, drug.form]}
+        />
+      </span>
+    </>
+  );
+}
+
+/** A box to type in, and what it finds. The page places the two. */
+export function useDrugSearch(initial = "", onSearch?: (text: string) => void) {
   const { t } = useTranslation();
   const [typed, setTyped] = useState(initial);
   const [text, setText] = useState(initial.trim());
@@ -48,62 +56,70 @@ export default function DrugSearch({
     return () => clearTimeout(timer);
   }, [typed]);
 
-  const enough = text.length >= MIN_LETTERS;
+  const field = (
+    <FormField
+      label={t("drugs.search")}
+      type="search"
+      dir="auto"
+      autoComplete="off"
+      maxLength={MAX_LETTERS}
+      value={typed}
+      onChange={(event) => {
+        setTyped(event.target.value);
+        onSearch?.(event.target.value);
+      }}
+    />
+  );
+  return { field, text, searching: text.length >= MIN_LETTERS };
+}
+
+export function DrugResults({
+  text,
+  children,
+}: {
+  text: string;
+  children: (drug: Drug) => ReactNode;
+}) {
+  const { t } = useTranslation();
   const search = useInfiniteQuery({
     queryKey: queryKeys.drugs(text),
     queryFn: ({ pageParam }) => api.searchDrugs(text, pageParam),
     initialPageParam: 0,
     getNextPageParam: (last, pages) =>
       last.length < api.DRUGS_PAGE ? undefined : pages.length * api.DRUGS_PAGE,
-    enabled: enough,
   });
   const drugs = search.data?.pages.flat() ?? [];
 
+  if (search.isPending) return <Skeleton lines={3} />;
+  if (search.error) {
+    return (
+      <ErrorState error={search.error} onRetry={() => void search.refetch()} />
+    );
+  }
+  if (drugs.length === 0) {
+    return (
+      <EmptyState title={t("drugs.none", { text })}>
+        {t("drugs.noneHint")}
+      </EmptyState>
+    );
+  }
   return (
     <>
-      <div className="max-w-xl">
-        <FormField
-          label={t("drugs.search")}
-          type="search"
-          dir="auto"
-          autoComplete="off"
-          maxLength={MAX_LETTERS}
-          value={typed}
-          onChange={(event) => {
-            setTyped(event.target.value);
-            onSearch?.(event.target.value);
-          }}
-        />
-      </div>
-      <div className="mt-6 max-w-2xl">
-        {enough && search.isPending ? <Skeleton lines={3} /> : null}
-        {search.error ? (
-          <ErrorState
-            error={search.error}
-            onRetry={() => void search.refetch()}
-          />
-        ) : null}
-        {search.data && drugs.length === 0 ? (
-          <EmptyState title={t("drugs.none", { text })}>
-            {t("drugs.noneHint")}
-          </EmptyState>
-        ) : null}
-        <ul className="divide-y divide-line">
-          {drugs.map((drug) => (
-            <li key={drug.id}>{children(drug)}</li>
-          ))}
-        </ul>
-        {search.hasNextPage ? (
-          <Button
-            variant="plain"
-            className="mt-4"
-            disabled={search.isFetchingNextPage}
-            onClick={() => void search.fetchNextPage()}
-          >
-            {t("drugs.more")}
-          </Button>
-        ) : null}
-      </div>
+      <ul className="divide-y divide-line">
+        {drugs.map((drug) => (
+          <li key={drug.id}>{children(drug)}</li>
+        ))}
+      </ul>
+      {search.hasNextPage ? (
+        <Button
+          variant="plain"
+          className="mt-4"
+          disabled={search.isFetchingNextPage}
+          onClick={() => void search.fetchNextPage()}
+        >
+          {t("drugs.more")}
+        </Button>
+      ) : null}
     </>
   );
 }

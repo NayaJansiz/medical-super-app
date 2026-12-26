@@ -127,10 +127,10 @@ async function choose(result: InteractionResult) {
     await screen.findByLabelText("Brand or active ingredient"),
     "test",
   );
-  const button = screen.getByRole("button", { name: "Check" });
   await userEvent.click(
     await screen.findByRole("button", { name: `Add ${a.brand}` }),
   );
+  const button = screen.getByRole("button", { name: "Check" });
   expect(button).toBeDisabled();
   await userEvent.click(screen.getByRole("button", { name: `Add ${b.brand}` }));
   await userEvent.click(button);

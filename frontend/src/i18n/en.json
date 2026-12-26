@@ -310,9 +310,7 @@
   },
   "assistant": {
     "title": "Health assistant",
-    "intro": "General health information, in Arabic or English. It is not a doctor and does not know your record.",
     "question": "Your question",
-    "noNames": "Do not type names, phone numbers or anything else that says who you are.",
     "ask": "Ask",
     "looking": "Looking for an answer...",
     "examples": "You could ask",
@@ -327,7 +325,9 @@
     "emergency": "This may be an emergency",
     "seeAbove": "This may be an emergency. Follow the red message at the top.",
     "limit": "You have asked as many questions as allowed for now. Wait a little and try again.",
-    "ifEmergency": "If this may be an emergency, do not wait for an answer here. Call your local emergency number or go to the nearest emergency department now."
+    "ifEmergency": "If this may be an emergency, do not wait for an answer here. Call your local emergency number or go to the nearest emergency department now.",
+    "heading": "What do you want to ask?",
+    "hint": "It gives general information and is not a doctor. Leave out names and phone numbers."
   },
   "drugs": {
     "title": "Medicines",
@@ -350,13 +350,14 @@
     "alternativesHint": "Same active ingredient and strength. Ask a pharmacist before you switch.",
     "noAlternatives": "We know no other brand with the same active ingredient and strength.",
     "source": "Source",
-    "notice": "For information only, not medical advice."
+    "notice": "For information only, not medical advice.",
+    "heading": "Which medicine are you looking for?",
+    "together": "Taking more than one?",
+    "togetherHint": "See whether we know of a problem between them."
   },
   "check": {
     "title": "Check medicines together",
-    "intro": "Choose 2 to 10 medicines to see whether we know of a problem between them.",
     "chosen": "Your list",
-    "noneChosen": "No medicines yet. Search below to add them.",
     "add": "Add a medicine",
     "addOne": "Add",
     "addName": "Add {{name}}",
@@ -379,6 +380,9 @@
     "sameIngredientHint": "Both contain the same active ingredient, so taking both can mean a double dose.",
     "unknown": "Nothing known about these",
     "unknownHint": "We have no information about these pairs. That is not proof that they are safe together.",
-    "ask": "Ask a pharmacist or doctor before you start, stop or combine medicines."
+    "ask": "Ask a pharmacist or doctor before you start, stop or combine medicines.",
+    "heading": "What are you taking together?",
+    "start": "Search below and add 2 to 10 medicines.",
+    "oneMore": "Add one more to check them."
   }
 }

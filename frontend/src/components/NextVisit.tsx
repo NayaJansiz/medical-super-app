@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 import type { Appointment } from "../api/types";
 import { useFormat } from "../i18n/format";
 import { useVisits } from "../visits";
-import Heartbeats from "./Heartbeats";
+import NightPanel, { bigType } from "./NightPanel";
 import { ErrorState } from "./states";
 import { useNow } from "./useNow";
 import { VisitWith } from "./VisitRow";
@@ -30,11 +30,7 @@ export default function NextVisit({
   const next = pick(visits.data ?? [], now);
 
   return (
-    <section
-      aria-busy={visits.isPending}
-      className="on-night relative flex min-h-[29rem] flex-col justify-between gap-10 overflow-hidden rounded-3xl bg-night p-6 text-white sm:min-h-96 sm:p-10"
-    >
-      <Heartbeats horizon={0.44} />
+    <NightPanel busy={visits.isPending}>
       {visits.isPending ? (
         <p role="status" className="relative text-night-muted">
           {t("common.loading")}
@@ -43,7 +39,7 @@ export default function NextVisit({
         <>
           <div className="relative">
             <h2 className="text-night-muted">{t("home.nextVisit")}</h2>
-            <p className="mt-1 max-w-xl text-4xl font-medium leading-tight tracking-tight [text-wrap:balance] sm:text-6xl sm:leading-[1.1] rtl:leading-relaxed rtl:tracking-normal">
+            <p className={`mt-1 ${bigType}`}>
               {next ? (
                 <>
                   {format.day(next.starts_at, now)}
@@ -68,6 +64,6 @@ export default function NextVisit({
           <div className="relative">{action(next)}</div>
         </>
       )}
-    </section>
+    </NightPanel>
   );
 }

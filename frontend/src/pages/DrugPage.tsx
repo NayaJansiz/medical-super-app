@@ -9,13 +9,15 @@ import { queryKeys } from "../api/query";
 import { ApiError, type Drug } from "../api/types";
 import { buttonClass } from "../components/Button";
 import { DrugDetails } from "../components/DrugSearch";
+import NightPanel, { bigType } from "../components/NightPanel";
 import PageHeader from "../components/PageHeader";
 import { EmptyState, ErrorState, Skeleton } from "../components/states";
 import UnverifiedBadge from "../components/UnverifiedBadge";
+import { usePageTitle } from "../components/usePageTitle";
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <section className="py-5">
+    <section>
       <h2 className="text-lg font-medium">{title}</h2>
       <div className="mt-1 max-w-prose">{children}</div>
     </section>
@@ -76,25 +78,36 @@ function Alternatives({ drug }: { drug: Drug }) {
 
 function Details({ drug }: { drug: Drug }) {
   const { t } = useTranslation();
+  usePageTitle(drug.brand);
   return (
     <>
-      <PageHeader title={drug.brand} />
-      <p className="-mt-5 mb-3 text-lg">
-        <DrugDetails
-          parts={[drug.active_ingredient, drug.strength, drug.form]}
-        />
-      </p>
-      {drug.verification_status !== "verified" ? <UnverifiedBadge /> : null}
-      <p className="mt-6">
-        <Link
-          to="/drugs/check"
-          state={{ drug }}
-          className={buttonClass("primary")}
-        >
-          {t("drugs.checkThis")}
-        </Link>
-      </p>
-      <div className="mt-4 divide-y divide-line">
+      <NightPanel>
+        <div className="relative">
+          <h1 className={bigType}>
+            <bdi>{drug.brand}</bdi>
+          </h1>
+          <p className="mt-3 text-xl">
+            <DrugDetails
+              parts={[drug.active_ingredient, drug.strength, drug.form]}
+            />
+          </p>
+          {drug.verification_status !== "verified" ? (
+            <p className="mt-4">
+              <UnverifiedBadge />
+            </p>
+          ) : null}
+        </div>
+        <div className="relative">
+          <Link
+            to="/drugs/check"
+            state={{ drug }}
+            className={buttonClass("light")}
+          >
+            {t("drugs.checkThis")}
+          </Link>
+        </div>
+      </NightPanel>
+      <div className="mt-10 grid gap-x-10 gap-y-8 md:grid-cols-2">
         <Section title={t("drugs.indications")}>
           <DataText text={drug.indications} />
         </Section>
@@ -107,11 +120,12 @@ function Details({ drug }: { drug: Drug }) {
         <Section title={t("drugs.alternatives")}>
           <Alternatives drug={drug} />
         </Section>
-        <Section title={t("drugs.source")}>
-          <DataText text={drug.source} />
-          <p className="mt-2 text-sm text-ink-muted">{t("drugs.notice")}</p>
-        </Section>
       </div>
+      <p className="mt-10 border-t border-line pt-5 text-sm text-ink-muted">
+        {t("drugs.source")}: <bdi>{drug.source}</bdi>
+        <br />
+        {t("drugs.notice")}
+      </p>
     </>
   );
 }
@@ -129,7 +143,7 @@ export default function DrugPage() {
 
   return (
     <>
-      <p className="mb-6">
+      <p className="mb-3">
         <Link
           to="/drugs"
           className="inline-flex min-h-11 items-center underline underline-offset-4"
