@@ -17,6 +17,22 @@ are in `docs/archive/`.
 5. Safety list never moves: authorization matrix tests, audit log, consent,
    emergency escalation tests, the "unverified" label, `is_synthetic`.
 
+## Changing the plan
+Naya and Nadeem can both change `MASTER_PLAN.md`, through a small PR of its own.
+1. Start from the latest `main`. Edit only the lines that change; do not rewrite
+   the file.
+2. Keep the batch ids (`F5`, `R1b`) and the `- [ ] **ID Title** (lane, size)`
+   format in section 7: CI reads it. Never tick a box in a planning PR.
+3. Add a row to `DECISIONS.md` with the reason and who decided.
+
+Prompt for a fresh Claude chat:
+```
+Repo: github.com/NayaJansiz/medical-super-app. Read handoff/README.md,
+handoff/STATE.md and handoff/MASTER_PLAN.md. I want to change the plan:
+<what you want>. Show me the changed lines first. Then open one PR with only
+that change and a row in DECISIONS.md. Do not build anything.
+```
+
 ## START PROMPT (paste into a fresh Claude chat)
 ```
 Repo: github.com/NayaJansiz/medical-super-app (clone it if you can run code).
