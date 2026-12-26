@@ -3,6 +3,7 @@ from pydantic import BaseModel
 
 from app.core.errors import install_error_handlers
 from app.core.hardening import install_hardening
+from app.core.observability import install_observability
 from app.core.readiness import readiness_problem
 from app.core.static import install_static
 from app.modules.assistant.router import router as assistant_router
@@ -20,6 +21,7 @@ from app.modules.records.router import router as records_router
 app = FastAPI(title="Medical Records API", version="0.1.0")
 install_error_handlers(app)
 install_hardening(app)
+install_observability(app)
 app.include_router(auth_router)
 app.include_router(records_router)
 app.include_router(billing_router)
