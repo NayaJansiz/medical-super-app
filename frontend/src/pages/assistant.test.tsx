@@ -1,0 +1,162 @@
+import { screen, waitFor } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { expect, test } from "vitest";
+
+import type { AssistantReply } from "../api/types";
+import { failed, fakeServer, patient, renderApp } from "../test/render";
+
+const signedIn = { "GET /me": { status: 200, body: patient } };
+const CHAT = "POST /assistant/chat";
+
+const answered: AssistantReply = {
+  outcome: "answered",
+  text: "Rest and drink water. [1]",
+  language: "en",
+  citations: [
+    {
+      number: 1,
+      id: "fever",
+      title: "Fever",
+      source: "Test source",
+      verified: false,
+    },
+  ],
+  unverified: true,
+  emergency_categories: [],
+};
+const escalated: AssistantReply = {
+  outcome: "escalated",
+  text: "Go to the emergency department now.",
+  language: "en",
+  citations: [],
+  unverified: true,
+  emergency_categories: ["chest_pain"],
+};
+
+async function ask(text: string) {
+  await userEvent.type(await screen.findByLabelText("Your question"), text);
+  await userEvent.click(screen.getByRole("button", { name: "Ask" }));
+}
+
+test("an answer shows its sources and that no clinician reviewed it", async () => {
+  const server = fakeServer({
+    ...signedIn,
+    [CHAT]: { status: 200, body: answered },
+  });
+  renderApp("/assistant");
+  await ask("  What helps with a fever? ");
+  expect(await screen.findByText(answered.text)).toBeVisible();
+  expect(screen.getByText("Not reviewed by a clinician")).toBeVisible();
+  expect(screen.getByText("Test source")).toBeVisible();
+  expect(screen.getByLabelText("Your question")).toHaveValue("");
+  expect(server.calls[server.calls.length - 1].body).toEqual({
+    question: "What helps with a fever?",
+  });
+});
+
+test("a verified answer has no warning label", async () => {
+  fakeServer({
+    ...signedIn,
+    [CHAT]: { status: 200, body: { ...answered, unverified: false } },
+  });
+  renderApp("/assistant");
+  await ask("Fever?");
+  await screen.findByText(answered.text);
+  expect(screen.queryByText("Not reviewed by a clinician")).toBeNull();
+});
+
+test("an emergency comes before everything and stays after the next question", async () => {
+  const server = fakeServer({
+    ...signedIn,
+    [CHAT]: { status: 200, body: escalated },
+  });
+  renderApp("/assistant");
+  await ask("Chest pain");
+  const banner = await screen.findByRole("alert");
+  expect(banner).toHaveTextContent("This may be an emergency");
+  expect(banner).toHaveTextContent(escalated.text);
+  expect(banner).toHaveFocus();
+  expect(screen.getByRole("main").firstElementChild).toContainElement(banner);
+  const title = screen.getByRole("heading", { level: 1 });
+  expect(
+    banner.compareDocumentPosition(title) & Node.DOCUMENT_POSITION_FOLLOWING,
+  ).toBeTruthy();
+
+  server.replies[CHAT] = { status: 200, body: answered };
+  await ask("Fever?");
+  await screen.findByText(answered.text);
+  expect(screen.getByRole("alert")).toBe(banner);
+  // Typing the next question must not be interrupted by the old banner.
+  expect(banner).not.toHaveFocus();
+
+  await userEvent.click(screen.getByRole("button", { name: "Start over" }));
+  expect(screen.queryByRole("alert")).toBeNull();
+  expect(screen.queryByText(answered.text)).toBeNull();
+});
+
+test.each([
+  ["offline" as const, "Cannot reach the server"],
+  [failed(429, "RATE_LIMITED"), "as many questions as allowed"],
+  [failed(500, "INTERNAL_ERROR"), "Something went wrong"],
+])(
+  "a failure (%#) keeps the question and still says what to do in an emergency",
+  async (reply, message) => {
+    fakeServer({ ...signedIn, [CHAT]: reply });
+    renderApp("/assistant");
+    await ask("Is this serious?");
+    const alert = await screen.findByRole("alert");
+    expect(alert).toHaveTextContent(message);
+    expect(alert).toHaveTextContent("Call your local emergency number");
+    expect(screen.getByLabelText("Your question")).toHaveValue(
+      "Is this serious?",
+    );
+  },
+);
+
+test("an unavailable assistant shows the server's words without a label", async () => {
+  const text = "Not available right now.\n\nIf this is an emergency, call.";
+  fakeServer({
+    ...signedIn,
+    [CHAT]: {
+      status: 200,
+      body: { ...answered, outcome: "unavailable", text, citations: [] },
+    },
+  });
+  renderApp("/assistant");
+  await ask("Fever?");
+  expect(await screen.findByText(/If this is an emergency/)).toBeVisible();
+  expect(screen.queryByText("Not reviewed by a clinician")).toBeNull();
+});
+
+test("an Arabic answer reads right to left on an English screen", async () => {
+  const text = "اشرب ماء وارتاح.";
+  fakeServer({
+    ...signedIn,
+    [CHAT]: { status: 200, body: { ...answered, language: "ar", text } },
+  });
+  renderApp("/assistant");
+  await ask("شو بعمل؟{Enter}");
+  const reply = await screen.findByText(text);
+  expect(reply).toHaveAttribute("dir", "rtl");
+  expect(reply).toHaveAttribute("lang", "ar");
+});
+
+test("an example question can be asked with one press", async () => {
+  const server = fakeServer({
+    ...signedIn,
+    [CHAT]: { status: 200, body: answered },
+  });
+  renderApp("/assistant");
+  await userEvent.click(
+    await screen.findByRole("button", { name: "What helps with a fever?" }),
+  );
+  await screen.findByText(answered.text);
+  expect(server.calls.filter((call) => call.key === CHAT)).toHaveLength(1);
+});
+
+test("the assistant is not in the menu until it is switched on", async () => {
+  fakeServer(signedIn);
+  renderApp("/assistant");
+  await waitFor(() => expect(screen.getByRole("navigation")).toBeVisible());
+  expect(screen.queryByRole("link", { name: /assistant/i })).toBeNull();
+});
