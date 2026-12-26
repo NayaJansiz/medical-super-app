@@ -29,6 +29,11 @@ def is_hosted() -> bool:
     return os.getenv("APP_ENV", "").strip().lower() in HOSTED_ENVS
 
 
+def running_commit() -> str | None:
+    """The commit this server was built from. Render sets it; None elsewhere."""
+    return os.getenv("RENDER_GIT_COMMIT", "").strip() or None
+
+
 REGISTRATION_MODES = ("open", "invite", "closed")
 MIN_INVITE_CODE_LENGTH = 12
 
