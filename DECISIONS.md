@@ -54,6 +54,7 @@
 | 2026-12-25 | Failed logins are also counted per email (20 in 15 minutes), whatever the address | The address may be forged. Cost: someone can deliberately block one account for up to 15 minutes; E2 revisits this | Claude, for Naya to confirm |
 | 2026-12-25 | The assistant is not switched on for users until a second, model-based emergency check runs behind the keywords (R1b) | Keywords missed 20 and 21 of 30 newly written phrases in two rounds | Claude, for Naya to confirm |
 | 2026-12-25 | Emergency detection must understand any dialect, so the model-based check (R1b) judges meaning; keywords are only the first net | Real wording cannot be listed in advance | Naya |
+| 2026-12-26 | Sign-up on the live demo is open to anyone for now, without a code; accounts stay marked synthetic. Replaces the invite code of 2026-12-25 | Easier testing while there is no real patient data | Naya |
 
 ## Feasibility table (fill on Day 1)
 | Service | Works for us? | Works from Syria? | Free limits | Fallback | Date checked |
