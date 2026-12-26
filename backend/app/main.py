@@ -1,6 +1,7 @@
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
 
+from app.core.config import running_commit
 from app.core.errors import install_error_handlers
 from app.core.hardening import install_hardening
 from app.core.observability import install_observability
@@ -35,23 +36,28 @@ app.include_router(assistant_router)
 app.include_router(dashboard_router)
 
 
-class HealthResponse(BaseModel):
+class StatusResponse(BaseModel):
     status: str
+
+
+class HealthResponse(StatusResponse):
+    # Which version is live, so a deploy can be checked. The repo is public.
+    commit: str | None
 
 
 @app.get("/health", response_model=HealthResponse)
 def health() -> HealthResponse:
     """The process is alive. Must never touch the database: the host calls this
     every few seconds, and that would stop the free database from sleeping."""
-    return HealthResponse(status="ok")
+    return HealthResponse(status="ok", commit=running_commit())
 
 
-@app.get("/ready", response_model=HealthResponse)
-def ready() -> HealthResponse:
+@app.get("/ready", response_model=StatusResponse)
+def ready() -> StatusResponse:
     problem = readiness_problem()
     if problem is not None:
         raise HTTPException(status_code=503, detail=problem)
-    return HealthResponse(status="ready")
+    return StatusResponse(status="ready")
 
 
 # Last, so the catch-all page route never hides a real route.
