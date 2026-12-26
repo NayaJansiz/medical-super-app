@@ -1,5 +1,4 @@
-import { useEffect } from "react";
-import { useTranslation } from "react-i18next";
+import { usePageTitle } from "./usePageTitle";
 
 /** The page's only h1. Also names the browser tab. */
 export default function PageHeader({
@@ -9,12 +8,7 @@ export default function PageHeader({
   title: string;
   intro?: string;
 }) {
-  const { t } = useTranslation();
-  const appName = t("app.name");
-
-  useEffect(() => {
-    document.title = `${title} | ${appName}`;
-  }, [title, appName]);
+  usePageTitle(title);
 
   return (
     <header className="mb-8">

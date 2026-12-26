@@ -23,6 +23,9 @@ export type Invoice = Schemas["InvoiceOut"];
 export type InvoiceBody = Schemas["InvoiceCreate"];
 export type Payment = Schemas["PaymentOut"];
 export type AccessEntry = Schemas["AuditEntryOut"];
+export type Drug = Schemas["DrugOut"];
+export type Finding = Schemas["Finding"];
+export type InteractionResult = Schemas["InteractionResult"];
 export type AssistantReply = Schemas["ChatResponse"];
 export type GrantConsentBody = Schemas["ConsentCreate"];
 

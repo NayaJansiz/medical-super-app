@@ -5,6 +5,8 @@ import {
   type AssistantReply,
   type Doctor,
   type DoctorProfile,
+  type Drug,
+  type InteractionResult,
   type SlotBody,
   type Invoice,
   type InvoiceBody,
@@ -318,5 +320,30 @@ export function askAssistant(question: string): Promise<AssistantReply> {
   return request<AssistantReply>("/assistant/chat", {
     method: "POST",
     body: JSON.stringify({ question }),
+  });
+}
+
+export const DRUGS_PAGE = 25;
+
+/** By brand or active ingredient. The server wants at least two letters. */
+export function searchDrugs(text: string, offset: number): Promise<Drug[]> {
+  return request<Drug[]>(
+    `/drugs?q=${encodeURIComponent(text)}&limit=${DRUGS_PAGE}&offset=${offset}`,
+  );
+}
+
+export function getDrug(id: string): Promise<Drug> {
+  return request<Drug>(`/drugs/${encodeURIComponent(id)}`);
+}
+
+/** Same active ingredient, same strength. */
+export function listAlternatives(id: string): Promise<Drug[]> {
+  return request<Drug[]>(`/drugs/${encodeURIComponent(id)}/alternatives`);
+}
+
+export function checkDrugs(ids: string[]): Promise<InteractionResult> {
+  return request<InteractionResult>("/interactions/check", {
+    method: "POST",
+    body: JSON.stringify({ drug_ids: ids }),
   });
 }

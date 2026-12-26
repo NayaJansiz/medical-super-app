@@ -14,7 +14,9 @@ test("the assistant in Arabic: every example is answered, an emergency comes fir
     await page.getByRole("button", { name: question }).click();
     await expect(page.getByRole("heading", { name: question })).toBeVisible();
     await expect(page.getByText(ar.common.unverified)).toBeVisible();
-    await expect(page.getByText(ar.assistant.sources)).toBeVisible();
+    await expect(
+      page.getByRole("list", { name: ar.assistant.sources }),
+    ).toBeVisible();
     await page.getByRole("button", { name: ar.assistant.startOver }).click();
   }
 

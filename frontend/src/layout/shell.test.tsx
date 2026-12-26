@@ -44,26 +44,34 @@ test("a doctor's menu has visits and times, not the patient's pages", async () =
   const server = signedInAs("doctor");
   server.replies["GET /doctors/me/slots"] = { status: 200, body: [] };
   renderApp("/profile");
-  expect(await menu()).toEqual(["/", "/visits", "/invoices", "/times"]);
+  expect(await menu()).toEqual([
+    "/",
+    "/visits",
+    "/invoices",
+    "/times",
+    "/drugs",
+  ]);
   expect(await screen.findByText(/no free times to book/)).toBeVisible();
   expect(server.calls.map((call) => call.key)).not.toContain(
     "GET /patients/me/profile",
   );
 });
 
-test.each<Role>([
-  "clinic_admin",
-  "pharmacist",
-  "student",
-  "lab_staff",
-  "super_admin",
+test.each<[Role, string[]]>([
+  ["clinic_admin", ["/"]],
+  ["pharmacist", ["/", "/drugs"]],
+  ["student", ["/"]],
+  ["lab_staff", ["/"]],
+  ["super_admin", ["/", "/drugs"]],
 ])(
   "a %s gets neither the menu entry nor the page of a patient",
-  async (role) => {
+  async (role, entries) => {
     const server = signedInAs(role);
     renderApp("/profile");
-    expect(await menu()).toEqual(["/"]);
-    expect(await screen.findByText(/nothing here for you yet/)).toBeVisible();
+    expect(await menu()).toEqual(entries);
+    if (role !== "pharmacist" && role !== "super_admin") {
+      expect(await screen.findByText(/nothing here for you yet/)).toBeVisible();
+    }
     expect(server.calls.map((call) => call.key)).toEqual(["GET /me"]);
   },
 );

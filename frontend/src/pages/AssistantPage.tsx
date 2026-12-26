@@ -13,10 +13,10 @@ import * as api from "../api/client";
 import { errorKey } from "../api/errors";
 import type { AssistantReply } from "../api/types";
 import Button from "../components/Button";
-import { controlClass } from "../components/FormField";
+import NightPanel, { bigType } from "../components/NightPanel";
 import Notice from "../components/Notice";
-import PageHeader from "../components/PageHeader";
 import UnverifiedBadge from "../components/UnverifiedBadge";
+import { usePageTitle } from "../components/usePageTitle";
 
 // The server accepts at most this many characters.
 const MAX_QUESTION = 1000;
@@ -33,7 +33,7 @@ function ReplyText({ reply }: { reply: AssistantReply }) {
     <p
       lang={reply.language}
       dir={reply.language === "ar" ? "rtl" : "ltr"}
-      className="max-w-prose whitespace-pre-line text-start"
+      className="max-w-prose whitespace-pre-line text-start text-lg leading-relaxed"
     >
       {reply.text}
     </p>
@@ -50,9 +50,9 @@ function EmergencyBanner({ reply }: { reply: AssistantReply }) {
       ref={banner}
       role="alert"
       tabIndex={-1}
-      className="mb-8 rounded-xl bg-rose-800 p-5 text-lg text-white"
+      className="mb-6 rounded-3xl bg-rose-800 p-6 text-xl text-white sm:p-10"
     >
-      <h2 className="mb-2 text-2xl font-medium">{t("assistant.emergency")}</h2>
+      <h2 className={`mb-5 ${bigType}`}>{t("assistant.emergency")}</h2>
       <ReplyText reply={reply} />
     </div>
   );
@@ -65,16 +65,14 @@ function Answer({ reply }: { reply: AssistantReply }) {
   if (reply.outcome !== "answered") return <ReplyText reply={reply} />;
   return (
     <>
-      {reply.unverified ? (
-        <p className="mb-2">
-          <UnverifiedBadge />
-        </p>
-      ) : null}
       <ReplyText reply={reply} />
-      {reply.citations.length > 0 ? (
-        <>
-          <h3 className="mt-4 text-sm font-medium">{t("assistant.sources")}</h3>
-          <ul className="mt-1 text-sm text-ink-muted">
+      <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-ink-muted">
+        {reply.unverified ? <UnverifiedBadge /> : null}
+        {reply.citations.length > 0 ? (
+          <ul
+            aria-label={t("assistant.sources")}
+            className="flex flex-wrap gap-x-4"
+          >
             {reply.citations.map((source) => (
               <li key={source.number}>
                 <bdi>[{source.number}]</bdi> <bdi>{source.title}</bdi>
@@ -83,8 +81,8 @@ function Answer({ reply }: { reply: AssistantReply }) {
               </li>
             ))}
           </ul>
-        </>
-      ) : null}
+        ) : null}
+      </div>
     </>
   );
 }
@@ -95,6 +93,7 @@ function Answer({ reply }: { reply: AssistantReply }) {
  */
 export default function AssistantPage() {
   const { t } = useTranslation();
+  usePageTitle(t("assistant.title"));
   const boxId = useId();
   const [question, setQuestion] = useState("");
   const [turns, setTurns] = useState<Turn[]>([]);
@@ -116,7 +115,11 @@ export default function AssistantPage() {
 
   const send = (text: string) => {
     const trimmed = text.trim();
-    if (!trimmed || ask.isPending) return;
+    if (ask.isPending) return;
+    if (!trimmed) {
+      box.current?.focus();
+      return;
+    }
     setQuestion(trimmed);
     ask.mutate(trimmed);
   };
@@ -141,81 +144,100 @@ export default function AssistantPage() {
     box.current?.focus();
   };
 
+  const started = turns.length > 0 || ask.isPending;
+
   return (
     <>
       {emergency ? <EmergencyBanner reply={emergency.reply} /> : null}
-      <PageHeader title={t("assistant.title")} intro={t("assistant.intro")} />
-
-      <form onSubmit={handleSubmit} className="max-w-2xl">
-        <label htmlFor={boxId} className="font-medium">
-          {t("assistant.question")}
-        </label>
-        <p id={`${boxId}-hint`} className="mb-2 text-sm text-ink-muted">
-          {t("assistant.noNames")}
-        </p>
-        <textarea
-          ref={box}
-          id={boxId}
-          dir="auto"
-          rows={3}
-          maxLength={MAX_QUESTION}
-          enterKeyHint="send"
-          aria-describedby={`${boxId}-hint`}
-          className={`${controlClass} border-edge`}
-          value={question}
-          readOnly={ask.isPending}
-          onChange={(event) => setQuestion(event.target.value)}
-          onKeyDown={handleKey}
-        />
-        <Button
-          type="submit"
-          className="mt-3"
-          disabled={ask.isPending || !question.trim()}
+      <NightPanel compact={started} busy={ask.isPending}>
+        <div className="relative">
+          <h1
+            className={
+              started
+                ? "text-2xl font-medium tracking-tight rtl:tracking-normal"
+                : bigType
+            }
+          >
+            {t("assistant.heading")}
+          </h1>
+          <p id={`${boxId}-hint`} className="mt-3 max-w-md text-night-muted">
+            {t("assistant.hint")}
+          </p>
+        </div>
+        <form
+          onSubmit={handleSubmit}
+          className="relative flex max-w-2xl flex-col gap-3 sm:flex-row sm:items-end"
         >
-          {t("assistant.ask")}
-        </Button>
-      </form>
+          <label htmlFor={boxId} className="sr-only">
+            {t("assistant.question")}
+          </label>
+          <textarea
+            ref={box}
+            id={boxId}
+            dir="auto"
+            rows={2}
+            maxLength={MAX_QUESTION}
+            enterKeyHint="send"
+            aria-describedby={`${boxId}-hint`}
+            className="min-h-12 w-full resize-none rounded-xl bg-paper px-4 py-3 text-lg text-ink"
+            value={question}
+            readOnly={ask.isPending}
+            onChange={(event) => setQuestion(event.target.value)}
+            onKeyDown={handleKey}
+          />
+          <Button
+            type="submit"
+            variant="light"
+            className="shrink-0"
+            disabled={ask.isPending}
+          >
+            {t("assistant.ask")}
+          </Button>
+        </form>
+      </NightPanel>
 
-      <div className="mt-6 max-w-2xl">
-        <p role="status">{ask.isPending ? t("assistant.looking") : null}</p>
-        {ask.error ? (
+      <p role="status" className={ask.isPending ? "mt-8 text-lg" : ""}>
+        {ask.isPending ? t("assistant.looking") : null}
+      </p>
+      {ask.error ? (
+        <div className="mt-6">
           <Notice tone="error">
             <p>{t(errorKey(ask.error, { RATE_LIMITED: "assistant.limit" }))}</p>
             {/* The emergency check runs on the server, so it did not run. */}
             <p className="mt-1 font-medium">{t("assistant.ifEmergency")}</p>
           </Notice>
-        ) : null}
-      </div>
+        </div>
+      ) : null}
 
-      {turns.length === 0 && !ask.isPending ? (
-        <section className="mt-4 max-w-2xl">
-          <h2 className="font-medium">{t("assistant.examples")}</h2>
-          <ul className="mt-3 flex flex-col items-start gap-2">
-            {["fever", "sleep", "throat"].map((topic) => (
-              <li key={topic}>
-                <Button
-                  variant="plain"
-                  className="text-start"
-                  onClick={() => send(t(`assistant.example.${topic}`))}
-                >
-                  {t(`assistant.example.${topic}`)}
-                </Button>
-              </li>
-            ))}
-          </ul>
-        </section>
+      {!started ? (
+        <ul
+          aria-label={t("assistant.examples")}
+          className="mt-6 divide-y divide-line"
+        >
+          {["fever", "sleep", "throat"].map((topic) => (
+            <li key={topic}>
+              <button
+                type="button"
+                onClick={() => send(t(`assistant.example.${topic}`))}
+                className="w-full py-5 text-start text-xl font-medium tracking-tight hover:text-accent sm:text-2xl rtl:tracking-normal"
+              >
+                {t(`assistant.example.${topic}`)}
+              </button>
+            </li>
+          ))}
+        </ul>
       ) : null}
 
       <ul
         aria-live="polite"
         aria-label={t("assistant.answers")}
-        className="mt-4 max-w-2xl divide-y divide-line"
+        className="mt-2 divide-y divide-line"
       >
         {turns.map((turn) => (
-          <li key={turn.id} className="py-6">
+          <li key={turn.id} className="py-8">
             <h2
               dir="auto"
-              className="mb-3 whitespace-pre-line break-words rounded-xl bg-beige px-4 py-3 font-medium"
+              className="mb-4 max-w-2xl whitespace-pre-line break-words text-start text-2xl font-medium tracking-tight sm:text-3xl rtl:tracking-normal"
             >
               {turn.question}
             </h2>
@@ -224,7 +246,7 @@ export default function AssistantPage() {
         ))}
       </ul>
       {turns.length > 0 ? (
-        <Button variant="plain" className="mt-2" onClick={startOver}>
+        <Button variant="plain" onClick={startOver}>
           {t("assistant.startOver")}
         </Button>
       ) : null}
