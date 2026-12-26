@@ -50,8 +50,29 @@ below, one by one > **Create Web Service**.
    several minutes.
 4. When the service is live, open its `https://....onrender.com` address.
 
-`autoDeploy` is off on purpose: deploy by clicking **Manual Deploy** until D2
-adds a CI-driven deploy.
+`autoDeploy` is off on purpose: the workflow below deploys instead, and only
+after CI passed. Until it is set up, click **Manual Deploy**.
+
+### 3. Deploy after every merge (GitHub, once)
+1. Render > service > **Settings** > **Deploy Hook**: copy the address. It is a
+   secret: anyone who has it can deploy.
+2. GitHub > repo > **Settings** > **Secrets and variables** > **Actions** >
+   **New repository secret**: name `RENDER_DEPLOY_HOOK_URL`, paste, save.
+3. Optional, so that signing in is checked too: make an account on the live
+   site only for this, with invented details, and add `SMOKE_EMAIL` and
+   `SMOKE_PASSWORD` the same way.
+4. The first time, run it by hand (next section).
+
+From then on `.github/workflows/deploy.yml` deploys each merge to `main` and
+runs `scripts/smoke.py` against the live site. GitHub sends an email when it
+fails. If the site itself is broken, see **Roll back**.
+
+### When a deploy stops and asks for a copy of the database
+It does that when the new version changes the database, or when it cannot tell
+which version is live. The free database can only go back 6 hours.
+1. Neon > project > **Branches** > **New branch**, from the main branch, named
+   after today's date. Delete the one from last time.
+2. GitHub > **Actions** > **Deploy** > **Run workflow**, tick the box, run.
 
 ## Check it worked
 - `https://<your-service>/ready` returns `{"status":"ready"}`.
@@ -80,6 +101,13 @@ As far as I know, Render free web services stop after a period without
 traffic and take a short while to start again on the next request. An uptime
 ping or the paid plan avoids that (decision D1 in `handoff/STATE.md`). Check
 Render's current pricing page before relying on any limit.
+
+## Find out why something failed
+Every response has an `X-Request-ID` header (browser developer tools > Network).
+Search for that number in Render > service > **Logs**: each line is JSON, and
+`"level": "error"` marks a failure. The line shows the kind of error and where
+it happened. It never shows the error's message, addresses with ids, emails or
+anything a person typed, so a log line is safe to share.
 
 ## When a deploy fails
 - Logs show `Refusing to start:` with a list: set the named variables.

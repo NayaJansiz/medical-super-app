@@ -1,0 +1,79 @@
+name: Deploy
+# Puts main on the live site once CI has passed, then checks the site.
+# It does nothing until the secret RENDER_DEPLOY_HOOK_URL is set.
+# See docs/DEPLOY.md.
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      database_copy_taken:
+        description: "I made a Neon branch as a copy of the database"
+        type: boolean
+        default: false
+
+# One at a time, and never stop one halfway.
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  LIVE_URL: https://medical-super-app.onrender.com
+  COMMIT: ${{ github.event.workflow_run.head_sha || github.sha }}
+
+jobs:
+  deploy:
+    # "push" matters: a pull request from a fork can also use the name "main".
+    if: >-
+      (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') ||
+      (github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.event == 'push')
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Is a deploy hook set?
+        id: hook
+        env:
+          HOOK: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
+        run: |
+          if [[ -n "$HOOK" ]]; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::Not deployed: the secret RENDER_DEPLOY_HOOK_URL is not set. See docs/DEPLOY.md."
+          fi
+      - uses: actions/checkout@v7
+        if: steps.hook.outputs.ready
+        with:
+          ref: ${{ env.COMMIT }}
+          fetch-depth: 0
+          persist-credentials: false
+      # The free database can only go back 6 hours.
+      - name: Stop if the database changes and there is no copy
+        if: steps.hook.outputs.ready && !inputs.database_copy_taken
+        run: |
+          live="$(python3 scripts/smoke.py "$LIVE_URL" --print-commit)"
+          if [[ ! "$live" =~ ^[0-9a-f]{40}$ ]] || ! git cat-file -e "$live^{commit}"; then
+            why="It is not known which version is live."
+          elif ! git diff --quiet "$live" "$COMMIT" -- backend/alembic/versions; then
+            why="This version changes the database."
+          else
+            exit 0
+          fi
+          echo "::error::Not deployed. $why Make a Neon branch, then run this workflow by hand and tick the box. See docs/DEPLOY.md."
+          exit 1
+      - name: Deploy
+        if: steps.hook.outputs.ready
+        env:
+          HOOK: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
+        run: curl -sS --fail --retry 3 -X POST -o /dev/null "$HOOK&ref=$COMMIT"
+      - name: Check the live site
+        if: steps.hook.outputs.ready
+        env:
+          SMOKE_EMAIL: ${{ secrets.SMOKE_EMAIL }}
+          SMOKE_PASSWORD: ${{ secrets.SMOKE_PASSWORD }}
+        run: python3 scripts/smoke.py "$LIVE_URL" --commit "$COMMIT"

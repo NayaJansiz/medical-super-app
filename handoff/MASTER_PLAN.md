@@ -250,7 +250,7 @@ Nothing is cut. The work is sequenced into three releases, and each one is somet
 
 **Step 4: ship it**
 - [ ] **D2a Deploy pipeline** (C, S). After CI passes on `main`: deploy through Render's deploy hook, then smoke test `/ready`, login and one API call. Secrets scan in CI. The free database has a 6-hour restore window, so take a Neon branch before any deploy that has a migration.
-- [ ] **O1a See failures** (A+C, S). Request id, structured logs without PII, Sentry with a tested scrubber.
+- [ ] **O1a See failures** (A+C, S). Request id, structured logs without PII, Sentry with a tested scrubber. Request id and logs are done; Sentry waits for Naya to decide on an account.
 - [ ] **V1 Release v0.1.0** (Both, S). Seeded demo storyline, clean-clone run, demo script in Arabic and English, known-limitations list, 30-minute break-it session, tag.
 
 ### Release v0.2: Full demo

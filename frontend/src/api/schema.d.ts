@@ -1375,6 +1375,8 @@ export interface components {
         };
         /** HealthResponse */
         HealthResponse: {
+            /** Commit */
+            commit: string | null;
             /** Status */
             status: string;
         };
@@ -1949,6 +1951,11 @@ export interface components {
         };
         /** StatusOut */
         StatusOut: {
+            /** Status */
+            status: string;
+        };
+        /** StatusResponse */
+        StatusResponse: {
             /** Status */
             status: string;
         };
@@ -3609,7 +3616,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["HealthResponse"];
+                    "application/json": components["schemas"]["StatusResponse"];
                 };
             };
         };
