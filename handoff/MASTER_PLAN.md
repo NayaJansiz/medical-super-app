@@ -2,7 +2,8 @@
 
 Repo: github.com/NayaJansiz/medical-super-app · Hosting: Render (app) + Neon (Postgres)
 Version 2, Fri 25 Dec 2026, reviewed against `main` @ `7a2617b` (894 backend tests pass, 1 skipped; ruff, mypy and frontend build clean; migration head 0010; frontend has 5 pages; live on Render).
-This file is the only schedule. STATE.md is the baton. Put this file at `handoff/MASTER_PLAN.md`.
+Progress updated Sat 26 Dec 2026: release v0.1 is built except R1a (PR 58, waiting for review), R1b, part of D2a and O1a, and V1. F4 from v0.2 is also done.
+This file is the only schedule, and it lives at `handoff/MASTER_PLAN.md`. STATE.md is the baton. To change the plan, see "Changing the plan" in `handoff/README.md`.
 
 **What changed from version 1:** live fixes come first (H1 to H3); work is grouped into three releases instead of eight phases; screens come before more backend; vector search waits for a real corpus; the AI provider choice is reopened; no keep-alive ping on free tiers; decisions are renamed DEC1 to DEC8.
 
@@ -11,7 +12,7 @@ This file is the only schedule. STATE.md is the baton. Put this file at `handoff
 ## 0. Ground rules (read once, apply always)
 
 1. **Real services, real code paths.** Every external dependency (AI, embeddings, email, push, OCR, storage, video, monitoring) is wired to a real provider and verified against the live API at least once. Mocks remain only as test doubles and for local development. A hosted environment never answers a user from a mock; it says the service is unavailable. Nothing ships "working" because a mock passed.
-2. **Real services is not real patient data.** Until the Gate G3 checklist (section 9) is signed off, the database holds `is_synthetic=True` data only, and the code enforces it (H2): registration is by invite, not open. Real AI, email and push are tested with synthetic people.
+2. **Real services is not real patient data.** Until the Gate G3 checklist (section 9) is signed off, the database holds `is_synthetic=True` data only, and the code enforces it (H2): every account made on a hosted site is stored as synthetic. Sign-up on the live demo is open to anyone since 26 Dec (Naya, for testing), also as a doctor. Naya decides again before Gate G3. Real AI, email and push are tested with synthetic people.
 3. **Safety list never moves:** authorization matrix tests, audit log, consent, emergency escalation tests, the "unverified" label, `is_synthetic`. A batch that weakens any of these is rejected.
 4. **A box is ticked only in the PR that merges the work,** as exactly `[x]`. Nothing is "done" until merged to `main` and green in CI.
 5. **One batch = one chat = one PR,** about 400 changed lines. If a batch grows past that, stop and split it in STATE.md.
@@ -218,7 +219,7 @@ Nothing is cut. The work is sequenced into three releases, and each one is somet
 
 | Release | What a user can do | Data |
 |---|---|---|
-| **v0.1 Care loop** | Register with an invite, book, confirm, complete, get an invoice, see who read their record, ask the assistant, all in Arabic or English | Synthetic |
+| **v0.1 Care loop** | Register, book, confirm, complete, get an invoice, see who read their record, ask the assistant, all in Arabic or English | Synthetic |
 | **v0.2 Full demo** | Pharmacy, lab, education, dashboards, clinics, email, files, chat and reminders | Synthetic |
 | **v1.0 Real patients** | The same product, after Gate G3 | Real |
 
@@ -249,7 +250,7 @@ Nothing is cut. The work is sequenced into three releases, and each one is somet
 - [x] **F3 Assistant chat** (B, M, depends F0b; can be built on the mock before R1a, but is not switched on for users until R1b's second emergency check is live). Built at `/assistant` with no link to it: R1b adds the link from Home. Emergency banner red and first, answer, citations, unverified badge, notice, loading, failure and quota-reached states.
 
 **Step 4: ship it**
-- [ ] **D2a Deploy pipeline** (C, S). After CI passes on `main`: deploy through Render's deploy hook, then smoke test `/ready`, login and one API call. Secrets scan in CI. The free database has a 6-hour restore window, so take a Neon branch before any deploy that has a migration.
+- [ ] **D2a Deploy pipeline** (C, S). After CI passes on `main`: deploy through Render's deploy hook, then smoke test `/ready`, login and one API call. Secrets scan in CI. Built on 26 Dec; the box stays open until the secret `RENDER_DEPLOY_HOOK_URL` is set in GitHub and one real deploy has passed. Until then Naya deploys by hand in Render. The free database has a 6-hour restore window, so take a Neon branch before any deploy that has a migration.
 - [ ] **O1a See failures** (A+C, S). Request id, structured logs without PII, Sentry with a tested scrubber. Request id and logs are done; Sentry waits for Naya to decide on an account.
 - [ ] **V1 Release v0.1.0** (Both, S). Seeded demo storyline, clean-clone run, demo script in Arabic and English, known-limitations list, 30-minute break-it session, tag.
 
@@ -332,7 +333,7 @@ Until H2 is merged and deployed, do not share the live URL. The assistant has no
 | Lost work between accounts | STATE.md baton, one PR per batch, session log, "Resume at" |
 | Migration collisions | Reservations in STATE.md; CI migrations job |
 | Screens lag behind the backend again | Screens lead in v0.1; in v0.2 each backend batch is followed by its screen |
-| Real data enters before review | Gate G3; invite-only registration and `is_synthetic` enforced in code (H2); production seeds blocked without explicit flag |
+| Real data enters before review | Gate G3; `is_synthetic` enforced in code for every hosted account (H2), and doctor sign-up is refused once accounts are real; production seeds blocked without explicit flag |
 | An emergency is not recognised | H1, held-out phrases, emergency line on every fallback reply, clinician review (DEC7) |
 
 ---
