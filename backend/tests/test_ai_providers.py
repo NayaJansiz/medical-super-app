@@ -11,28 +11,44 @@ import pytest
 
 from app.ai import gateway
 from app.ai.assistant import answer
-from app.ai.errors import AIDisabledError, AIProviderError, AIUnavailableError
+from app.ai.breaker import FAILURES_TO_OPEN
+from app.ai.errors import (
+    AIConfigError,
+    AIDisabledError,
+    AIProviderError,
+    AIUnavailableError,
+)
 from app.ai.providers import http
 from app.ai.retrieval import Reference
 from app.ai.schemas import AIRequest, AIResponse, Message
 
 KEY = "test-key-not-real-123"
 SECRET_TEXT = "question-text-98765"
-BODIES: dict[str, Any] = {
-    "gemini": {
-        "candidates": [
-            {
-                "content": {
-                    "parts": [
-                        {"text": "thinking", "thought": True},
-                        {"text": "Hello [1]."},
-                    ]
-                }
-            }
-        ]
-    },
-    "groq": {"choices": [{"message": {"content": "Hello [1]."}}]},
+PRIMARY_URL = "https://primary.example/v1"
+FALLBACK_URL = "https://fallback.example/openai/v1/"
+# The shape of the public OpenAI-style API, not a recording: no provider has
+# been chosen yet (DEC2). Replace it with a scrubbed recording once one is.
+GOOD: dict[str, Any] = {
+    "id": "chatcmpl-1",
+    "object": "chat.completion",
+    "model": "example-model",
+    "choices": [
+        {
+            "index": 0,
+            "message": {
+                "role": "assistant",
+                "content": "Hello [1].",
+                "reasoning": "private thoughts",
+            },
+            "finish_reason": "stop",
+        }
+    ],
+    "usage": {"prompt_tokens": 1, "completion_tokens": 1, "total_tokens": 2},
 }
+
+
+def reply(text: Any, finish: str | None = "stop") -> dict[str, Any]:
+    return {"choices": [{"message": {"content": text}, "finish_reason": finish}]}
 
 
 class FakeOpener:
@@ -66,125 +82,211 @@ def make_request() -> AIRequest:
 
 
 def use(
-    monkeypatch: pytest.MonkeyPatch, name: str, *outcomes: Any, key: bool = True
+    monkeypatch: pytest.MonkeyPatch, *outcomes: Any, fallback: bool = True
 ) -> FakeOpener:
     opener = FakeOpener(*outcomes)
     monkeypatch.setattr(http, "_opener", opener)
-    monkeypatch.setenv("AI_PROVIDER", name)
-    if key:
-        monkeypatch.setenv(f"{name.upper()}_API_KEY", KEY)
+    monkeypatch.setenv("AI_PROVIDER", "live")
+    monkeypatch.setenv("AI_BASE_URL", PRIMARY_URL)
+    monkeypatch.setenv("AI_MODEL", "big-model")
+    monkeypatch.setenv("AI_API_KEY", KEY)
+    if fallback:
+        monkeypatch.setenv("AI_FALLBACK_BASE_URL", FALLBACK_URL)
+        monkeypatch.setenv("AI_FALLBACK_MODEL", "small-model")
+        monkeypatch.setenv("AI_FALLBACK_API_KEY", KEY)
     return opener
 
 
-@pytest.mark.parametrize("name", ["gemini", "groq"])
-def test_success_sends_key_in_header_only(
-    monkeypatch: pytest.MonkeyPatch, name: str
+def hosts(opener: FakeOpener) -> list[str]:
+    return [request.host.split(".")[0] for request in opener.requests]
+
+
+def test_the_request_has_the_agreed_shape_and_hides_the_key(
+    monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    opener = use(monkeypatch, name, BODIES[name])
+    opener = use(monkeypatch, GOOD)
     response = gateway.complete(make_request())
-    assert (response.provider, response.text) == (name, "Hello [1].")
+    assert (response.provider, response.text) == ("primary", "Hello [1].")
     sent = opener.requests[0]
-    assert sent.full_url.startswith("https://")
-    assert KEY not in sent.full_url
+    assert sent.full_url == "https://primary.example/v1/chat/completions"
+    assert sent.get_header("Authorization") == f"Bearer {KEY}"
     assert KEY.encode() not in sent.data
-    assert any(KEY in value for value in sent.headers.values())
-    assert SECRET_TEXT.encode() in sent.data
+    assert json.loads(sent.data) == {
+        "model": "big-model",
+        "messages": [
+            {"role": "system", "content": "rules"},
+            {"role": "user", "content": SECRET_TEXT},
+        ],
+    }
 
 
-@pytest.mark.parametrize("name", ["gemini", "groq"])
 @pytest.mark.parametrize(
-    ("failure", "attempts"),
+    "failure",
     [
-        (http_error(429), 2),
-        (http_error(503), 2),
-        (urllib.error.URLError(OSError("down")), 2),
-        (TimeoutError(), 2),
-        (http_error(302), 1),
-        (http_error(400), 1),
-        (http_error(403), 1),
-        (b"not json", 1),
-        ({"unexpected": True}, 1),
-        (RuntimeError("boom"), 1),
+        http_error(302),
+        http_error(400),
+        http_error(403),
+        http_error(429),
+        http_error(503),
+        urllib.error.URLError(OSError("down")),
+        TimeoutError(),
+        RuntimeError("boom"),
+        b"not json",
+        {"unexpected": True},
+        {"choices": []},
+        reply(None),
+        reply("  "),
+        reply("Rest helps. If it gets worse", finish="length"),
+        reply("", finish="content_filter"),
+        reply("<think>never closed"),
     ],
 )
-def test_failures_retry_then_fall_back_to_mock(
-    monkeypatch: pytest.MonkeyPatch, name: str, failure: Any, attempts: int
+def test_any_failure_goes_to_the_fallback_once(
+    monkeypatch: pytest.MonkeyPatch, failure: Any
 ) -> None:
-    opener = use(monkeypatch, name, failure)
-    response = gateway.complete(make_request())
-    assert response.provider == "mock"
-    assert len(opener.requests) == attempts
+    opener = use(monkeypatch, failure, GOOD)
+    assert gateway.complete(make_request()).provider == "fallback"
+    assert hosts(opener) == ["primary", "fallback"]
+    last = opener.requests[1]
+    assert last.full_url == "https://fallback.example/openai/v1/chat/completions"
+    assert json.loads(last.data)["model"] == "small-model"
 
 
-@pytest.mark.parametrize("name", ["mock", "groq"])
+def test_reasoning_written_into_the_answer_is_removed(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    use(monkeypatch, reply("<think>private\nthoughts</think>\n\nHello [1]."))
+    assert gateway.complete(make_request()).text == "Hello [1]."
+
+
+def test_when_both_fail_development_uses_the_mock(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    opener = use(monkeypatch, http_error(500))
+    assert gateway.complete(make_request()).provider == "mock"
+    assert hosts(opener) == ["primary", "fallback"]
+
+
+@pytest.mark.parametrize("mode", ["mock", "live"])
 @pytest.mark.parametrize("env", ["production", "staging"])
 def test_hosted_never_answers_from_the_mock(
-    monkeypatch: pytest.MonkeyPatch, env: str, name: str
+    monkeypatch: pytest.MonkeyPatch, env: str, mode: str
 ) -> None:
-    use(monkeypatch, "groq", http_error(400))
-    monkeypatch.setenv("AI_PROVIDER", name)
+    use(monkeypatch, http_error(400))
+    monkeypatch.setenv("AI_PROVIDER", mode)
     monkeypatch.setenv("APP_ENV", env)
     with pytest.raises(AIUnavailableError):
         gateway.complete(make_request())
     assert answer("I have a mild headache").outcome == "unavailable"
 
 
-def test_retry_can_succeed(monkeypatch: pytest.MonkeyPatch) -> None:
-    opener = use(monkeypatch, "groq", http_error(500), BODIES["groq"])
-    assert gateway.complete(make_request()).provider == "groq"
-    assert len(opener.requests) == 2
-
-
-@pytest.mark.parametrize("name", ["gemini", "groq"])
-def test_missing_key_falls_back_without_a_call(
-    monkeypatch: pytest.MonkeyPatch, name: str
+@pytest.mark.parametrize("missing", ["AI_API_KEY", "AI_MODEL"])
+def test_a_half_configured_primary_is_skipped_without_a_call(
+    monkeypatch: pytest.MonkeyPatch, missing: str
 ) -> None:
-    opener = use(monkeypatch, name, BODIES[name], key=False)
-    assert gateway.complete(make_request()).provider == "mock"
+    opener = use(monkeypatch, GOOD)
+    monkeypatch.delenv(missing)
+    assert gateway.complete(make_request()).provider == "fallback"
+    assert hosts(opener) == ["fallback"]
+
+
+def test_an_address_without_https_is_never_called(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    opener = use(monkeypatch, GOOD, fallback=False)
+    monkeypatch.setenv("AI_BASE_URL", "http://primary.example/v1")
+    with pytest.raises(AIConfigError, match="https"):
+        gateway.probe("primary", make_request())
     assert opener.requests == []
 
 
-def test_slow_provider_is_retried_then_falls_back(
-    monkeypatch: pytest.MonkeyPatch,
+@pytest.mark.parametrize("fallback", [True, False])
+def test_all_attempts_share_one_time_budget(
+    monkeypatch: pytest.MonkeyPatch, fallback: bool
 ) -> None:
-    calls: list[int] = []
+    given: list[float] = []
 
     class Slow:
+        def __init__(self, slot: str) -> None:
+            self.name = slot
+
+        def is_configured(self) -> bool:
+            return self.name == "primary" or fallback
+
         def complete(self, request: AIRequest) -> AIResponse:
-            calls.append(1)
-            time.sleep(0.5)
-            return AIResponse(text="late", provider="groq")
+            time.sleep(1.0)
+            return AIResponse(text="late", provider=self.name)
 
-    monkeypatch.setitem(gateway.PROVIDERS, "groq", Slow)
-    monkeypatch.setenv("AI_PROVIDER", "groq")
-    monkeypatch.setenv("AI_TIMEOUT_SECONDS", "0.05")
+    real_call = gateway._call
+
+    def call(provider: Any, request: AIRequest, timeout: float) -> AIResponse:
+        if provider.name != "mock":
+            given.append(timeout)
+        return real_call(provider, request, timeout)
+
+    monkeypatch.setattr(gateway, "OpenAICompatProvider", Slow)
+    monkeypatch.setattr(gateway, "_call", call)
+    monkeypatch.setenv("AI_PROVIDER", "live")
+    monkeypatch.setenv("AI_TIMEOUT_SECONDS", "0.3")
+    start = time.monotonic()
     assert gateway.complete(make_request()).provider == "mock"
-    assert len(calls) == 2
+    assert time.monotonic() - start < 0.6
+    assert len(given) == (2 if fallback else 1)
+    assert sum(given) <= 0.31
 
 
-def test_kill_switch_blocks_real_provider_and_probe(
+def test_a_provider_that_keeps_failing_is_left_alone_for_a_while(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    opener = use(monkeypatch, "groq", BODIES["groq"])
+    clock = [1000.0]
+    monkeypatch.setattr("app.ai.breaker.time.monotonic", lambda: clock[0])
+    opener = use(monkeypatch, http_error(500), fallback=False)
+    for _ in range(FAILURES_TO_OPEN + 2):
+        gateway.complete(make_request())
+    assert len(opener.requests) == FAILURES_TO_OPEN
+
+    # After the pause one question tries again, and success closes it.
+    clock[0] += 61
+    opener.outcomes = [GOOD]
+    assert gateway.complete(make_request()).provider == "primary"
+    assert gateway.complete(make_request()).provider == "primary"
+
+
+def test_a_failed_second_chance_starts_a_new_pause(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    clock = [1000.0]
+    monkeypatch.setattr("app.ai.breaker.time.monotonic", lambda: clock[0])
+    opener = use(monkeypatch, http_error(500), fallback=False)
+    for _ in range(FAILURES_TO_OPEN):
+        gateway.complete(make_request())
+    clock[0] += 61
+    gateway.complete(make_request())
+    gateway.complete(make_request())
+    assert len(opener.requests) == FAILURES_TO_OPEN + 1
+
+
+def test_kill_switch_blocks_live_and_probe(monkeypatch: pytest.MonkeyPatch) -> None:
+    opener = use(monkeypatch, GOOD)
     monkeypatch.setenv("AI_KILL_SWITCH", "true")
     with pytest.raises(AIDisabledError):
         gateway.complete(make_request())
     with pytest.raises(AIDisabledError):
-        gateway.probe("groq", make_request())
+        gateway.probe("primary", make_request())
     assert opener.requests == []
 
 
-def test_probe_never_retries_or_falls_back(monkeypatch: pytest.MonkeyPatch) -> None:
-    opener = use(monkeypatch, "groq", http_error(500))
+def test_probe_never_falls_back(monkeypatch: pytest.MonkeyPatch) -> None:
+    opener = use(monkeypatch, http_error(500))
     with pytest.raises(AIProviderError, match="HTTP 500"):
-        gateway.probe("groq", make_request())
+        gateway.probe("primary", make_request())
     assert len(opener.requests) == 1
 
 
 def test_logs_hold_no_key_or_question(
     monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
 ) -> None:
-    use(monkeypatch, "gemini", http_error(500))
+    use(monkeypatch, http_error(500))
     with caplog.at_level(logging.DEBUG):
         gateway.complete(make_request())
     assert "falling back to mock" in caplog.text
@@ -193,7 +295,7 @@ def test_logs_hold_no_key_or_question(
 
 
 @pytest.mark.parametrize(
-    ("reply", "verified", "unverified"),
+    ("text", "verified", "unverified"),
     [
         ("Rest helps [1]. Fluids help [1].", True, False),
         ("Rest helps [1]. Fluids help.", True, True),
@@ -202,7 +304,7 @@ def test_logs_hold_no_key_or_question(
     ],
 )
 def test_real_model_answer_unverified_unless_every_claim_cited(
-    monkeypatch: pytest.MonkeyPatch, reply: str, verified: bool, unverified: bool
+    monkeypatch: pytest.MonkeyPatch, text: str, verified: bool, unverified: bool
 ) -> None:
     reference = Reference(
         id="r",
@@ -216,19 +318,18 @@ def test_real_model_answer_unverified_unless_every_claim_cited(
         is_synthetic=True,
     )
     monkeypatch.setattr("app.ai.assistant.retrieve", lambda _: [reference])
-    use(monkeypatch, "groq", {"choices": [{"message": {"content": reply}}]})
+    use(monkeypatch, reply(text))
     result = answer("I have a fever")
     assert result.outcome == "answered"
     assert result.unverified is unverified
 
 
 def test_unsafe_real_model_output_is_blocked(monkeypatch: pytest.MonkeyPatch) -> None:
-    body = {"choices": [{"message": {"content": "Take 500 mg [1]."}}]}
-    use(monkeypatch, "groq", body)
+    use(monkeypatch, reply("Take 500 mg [1]."))
     assert answer("I have a fever").outcome == "blocked"
 
 
 def test_emergency_never_reaches_the_network(monkeypatch: pytest.MonkeyPatch) -> None:
-    opener = use(monkeypatch, "groq", BODIES["groq"])
+    opener = use(monkeypatch, GOOD)
     assert answer("I have chest pain").outcome == "escalated"
     assert opener.requests == []

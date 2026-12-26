@@ -12,8 +12,8 @@ from typing import Any
 
 from app.ai.errors import AIConfigError, AIProviderError
 
-# Socket timeout. The gateway also enforces AI_TIMEOUT_SECONDS on the whole call.
-SOCKET_TIMEOUT_SECONDS = 30.0
+# Socket timeout. The gateway also limits the whole request (AI_TIMEOUT_SECONDS).
+SOCKET_TIMEOUT_SECONDS = 20.0
 MAX_RESPONSE_BYTES = 1_000_000
 
 
@@ -49,13 +49,9 @@ def post_json(url: str, headers: dict[str, str], payload: dict[str, Any]) -> Any
         with _opener.open(request, timeout=SOCKET_TIMEOUT_SECONDS) as response:
             return json.loads(response.read(MAX_RESPONSE_BYTES))
     except urllib.error.HTTPError as error:
-        raise AIProviderError(
-            f"HTTP {error.code}", retryable=error.code == 429 or error.code >= 500
-        ) from None
+        raise AIProviderError(f"HTTP {error.code}") from None
     except (urllib.error.URLError, TimeoutError, ConnectionError) as error:
         reason = getattr(error, "reason", error)
-        raise AIProviderError(
-            f"network error: {type(reason).__name__}", retryable=True
-        ) from None
+        raise AIProviderError(f"network error: {type(reason).__name__}") from None
     except ValueError:
         raise AIProviderError("response is not valid JSON") from None

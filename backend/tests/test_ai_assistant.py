@@ -13,6 +13,7 @@ from app.ai.schemas import AIRequest, AIResponse
 
 
 class SpyProvider:
+    name = "mock"
     """Records calls and replies with whatever `reply` says."""
 
     reply = "Rest and fluids help [1]."
@@ -20,7 +21,7 @@ class SpyProvider:
 
     def complete(self, request: AIRequest) -> AIResponse:
         type(self).calls.append(request)
-        return AIResponse(text=type(self).reply, provider="spy")
+        return AIResponse(text=type(self).reply, provider="mock")
 
 
 @pytest.fixture(autouse=True)
@@ -29,8 +30,7 @@ def env(monkeypatch: pytest.MonkeyPatch) -> type[SpyProvider]:
         monkeypatch.delenv(var, raising=False)
     SpyProvider.calls = []
     SpyProvider.reply = "Rest and fluids help [1]."
-    monkeypatch.setitem(gateway.PROVIDERS, "spy", SpyProvider)
-    monkeypatch.setenv("AI_PROVIDER", "spy")
+    monkeypatch.setattr(gateway, "MockProvider", SpyProvider)
     return SpyProvider
 
 

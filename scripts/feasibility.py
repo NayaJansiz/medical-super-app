@@ -18,7 +18,7 @@ from app.ai import gateway  # noqa: E402
 from app.ai.errors import AIGatewayError  # noqa: E402
 from app.ai.schemas import AIRequest, Message  # noqa: E402
 
-SERVICES = {"gemini": "Gemini (AI Studio)", "groq": "Groq"}
+SERVICES = {"primary": "Primary (AI_*)", "fallback": "Fallback (AI_FALLBACK_*)"}
 
 
 def check(name: str) -> str:

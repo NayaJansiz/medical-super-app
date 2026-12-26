@@ -21,9 +21,16 @@ services:
         sync: false
       - key: AI_PROVIDER
         value: mock
-      - key: GROQ_MODEL
-        value: openai/gpt-oss-120b
-      - key: GROQ_API_KEY
+      # Used only when AI_PROVIDER is "live". See docs/DEPLOY.md.
+      - key: AI_BASE_URL
         sync: false
-      - key: GEMINI_API_KEY
+      - key: AI_MODEL
+        sync: false
+      - key: AI_API_KEY
+        sync: false
+      - key: AI_FALLBACK_BASE_URL
+        sync: false
+      - key: AI_FALLBACK_MODEL
+        sync: false
+      - key: AI_FALLBACK_API_KEY
         sync: false

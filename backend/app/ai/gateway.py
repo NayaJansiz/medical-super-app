@@ -1,14 +1,16 @@
 """AI gateway: the only way feature code may call an AI model.
 
 Configuration is read from environment variables at call time:
-- AI_PROVIDER         "mock" (default), "gemini" or "groq"
+- AI_PROVIDER         "mock" (default) or "live"
 - AI_KILL_SWITCH      "true"/"1"/"yes" blocks every call
-- AI_TIMEOUT_SECONDS  timeout per attempt in seconds (default 10)
+- AI_TIMEOUT_SECONDS  time for the whole request, all attempts together
+                      (default 20)
+- the two providers of "live": see app/ai/providers/openai_compat.py
 
-A real provider is retried once after a temporary failure (timeout, network,
-HTTP 429 or 5xx). If it still fails, or its key is missing, the mock answers
-and AIResponse.provider says "mock". Hosted environments (staging, production)
-never use the mock: they raise AIUnavailableError instead.
+"live" asks the primary provider once, then the fallback once if one is set.
+If neither answers in time the request fails: in development the mock answers
+(AIResponse.provider says "mock"), but a hosted environment (staging,
+production) never uses the mock and raises AIUnavailableError.
 
 Message content is never logged.
 """
@@ -16,39 +18,43 @@ Message content is never logged.
 import logging
 import os
 import time
-from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
 from concurrent.futures import TimeoutError as FutureTimeoutError
 
+from app.ai.breaker import CircuitBreaker
 from app.ai.errors import (
     AIConfigError,
     AIDisabledError,
     AIGatewayError,
-    AIProviderError,
     AITimeoutError,
     AIUnavailableError,
     UnknownProviderError,
 )
 from app.ai.providers.base import Provider
-from app.ai.providers.gemini import GeminiProvider
-from app.ai.providers.groq import GroqProvider
 from app.ai.providers.mock import MockProvider
+from app.ai.providers.openai_compat import OpenAICompatProvider
 from app.ai.schemas import AIRequest, AIResponse
 from app.core.config import is_hosted
 
 logger = logging.getLogger("app.ai.gateway")
 
-DEFAULT_PROVIDER = "mock"
-DEFAULT_TIMEOUT_SECONDS = 10.0
+DEFAULT_TIMEOUT_SECONDS = 20.0
+# While a fallback is set, the primary leaves it at least this share of the time.
+FALLBACK_SHARE = 0.4
 
-# Provider registry: name -> factory.
-PROVIDERS: dict[str, Callable[[], Provider]] = {
-    "mock": MockProvider,
-    "gemini": GeminiProvider,
-    "groq": GroqProvider,
-}
-# Providers that use the network. Only these are retried and fall back to mock.
-REMOTE_PROVIDERS = frozenset({"gemini", "groq"})
+MOCK = "mock"
+LIVE = "live"
+MODES = (LIVE, MOCK)
+# In the order they are asked.
+SLOTS = ("primary", "fallback")
+
+_breakers = {slot: CircuitBreaker() for slot in SLOTS}
+
+
+def reset_breakers() -> None:
+    """For tests."""
+    for slot in SLOTS:
+        _breakers[slot] = CircuitBreaker()
 
 
 def _kill_switch_on() -> bool:
@@ -71,24 +77,28 @@ def _timeout_seconds() -> float:
     return value
 
 
-def _get_provider_name() -> str:
-    name = os.environ.get("AI_PROVIDER", DEFAULT_PROVIDER).strip().lower()
-    return name or DEFAULT_PROVIDER
-
-
-def _build_provider(name: str) -> Provider:
-    factory = PROVIDERS.get(name)
-    if factory is None:
-        known = ", ".join(sorted(PROVIDERS))
+def _mode() -> str:
+    mode = os.environ.get("AI_PROVIDER", "").strip().lower() or MOCK
+    if mode not in MODES:
         raise UnknownProviderError(
-            f"Unknown AI provider {name!r}. Known providers: {known}"
+            f"Unknown AI_PROVIDER {mode!r}. Known values: {', '.join(MODES)}"
         )
-    return factory()
+    return mode
 
 
-def _call(name: str, request: AIRequest, timeout: float) -> AIResponse:
+def is_live() -> bool:
+    """True when questions go to a real provider, which has a quota."""
+    return _mode() == LIVE
+
+
+def configured_slots() -> list[str]:
+    """The live providers that have an address, in the order they are asked."""
+    return [slot for slot in SLOTS if OpenAICompatProvider(slot).is_configured()]
+
+
+def _call(provider: Provider, request: AIRequest, timeout: float) -> AIResponse:
     """One attempt against one provider, with a timeout."""
-    provider = _build_provider(name)
+    name = provider.name
     start = time.monotonic()
     executor = ThreadPoolExecutor(max_workers=1)
     future = executor.submit(provider.complete, request)
@@ -129,46 +139,53 @@ def _call_mock(request: AIRequest, timeout: float) -> AIResponse:
     if is_hosted():
         logger.error("ai unavailable task=%s: no mock when hosted", request.task)
         raise AIUnavailableError("No AI provider is available")
-    return _call(DEFAULT_PROVIDER, request, timeout)
+    return _call(MockProvider(), request, timeout)
 
 
-def probe(name: str, request: AIRequest) -> AIResponse:
-    """Call one named provider once: no retry, no fallback (feasibility test)."""
+def probe(slot: str, request: AIRequest) -> AIResponse:
+    """Call one live provider once: no fallback (feasibility test)."""
     _check_kill_switch(request.task)
-    return _call(name, request, _timeout_seconds())
+    return _call(OpenAICompatProvider(slot), request, _timeout_seconds())
+
+
+def _call_live(request: AIRequest, budget: float) -> AIResponse | None:
+    """The first answer, or None when no provider gave one in time."""
+    deadline = time.monotonic() + budget
+    slots = [slot for slot in configured_slots() if _breakers[slot].allows()]
+    for position, slot in enumerate(slots):
+        # The switch may have been turned on while the first attempt ran.
+        _check_kill_switch(request.task)
+        timeout = deadline - time.monotonic()
+        if position < len(slots) - 1:
+            timeout -= budget * FALLBACK_SHARE
+        if timeout <= 0:
+            break
+        try:
+            response = _call(OpenAICompatProvider(slot), request, timeout)
+        except Exception as error:  # any failure moves on to the next provider
+            _breakers[slot].failed()
+            detail = str(error) if isinstance(error, AIGatewayError) else ""
+            logger.warning(
+                "ai provider failed task=%s provider=%s error=%s %s",
+                request.task,
+                slot,
+                type(error).__name__,
+                detail,
+            )
+        else:
+            _breakers[slot].succeeded()
+            return response
+    return None
 
 
 def complete(request: AIRequest) -> AIResponse:
     """Route a request to the configured provider. See the module docstring."""
     _check_kill_switch(request.task)
-    name = _get_provider_name()
     timeout = _timeout_seconds()
-    if name == DEFAULT_PROVIDER:
-        return _call_mock(request, timeout)
-    if name not in REMOTE_PROVIDERS:
-        return _call(name, request, timeout)
-
-    for attempt in (1, 2):
-        try:
-            return _call(name, request, timeout)
-        except Exception as error:  # any provider failure ends in the fallback
-            retryable = isinstance(error, AITimeoutError) or (
-                isinstance(error, AIProviderError) and error.retryable
-            )
-            detail = str(error) if isinstance(error, AIGatewayError) else ""
-            logger.warning(
-                "ai provider failed task=%s provider=%s attempt=%d error=%s %s",
-                request.task,
-                name,
-                attempt,
-                type(error).__name__,
-                detail,
-            )
-            if not retryable:
-                break
-        # The switch may have been turned on while the first attempt ran.
-        _check_kill_switch(request.task)
-
-    if not is_hosted():
-        logger.warning("ai falling back to mock task=%s", request.task)
+    if is_live():
+        response = _call_live(request, timeout)
+        if response is not None:
+            return response
+        if not is_hosted():
+            logger.warning("ai falling back to mock task=%s", request.task)
     return _call_mock(request, timeout)
