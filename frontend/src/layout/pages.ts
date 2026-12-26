@@ -106,6 +106,16 @@ export const pages: Page[] = [
     roles: ["patient"],
     component: lazy(() => import("../pages/AccessLogPage")),
   },
+  {
+    // Not linked from anywhere yet: the assistant is not switched on for
+    // users until R1b's second emergency check is live.
+    path: "/assistant",
+    label: "assistant.title",
+    shortLabel: "assistant.title",
+    icon: "file",
+    hidden: true,
+    component: lazy(() => import("../pages/AssistantPage")),
+  },
 ];
 
 export function pagesFor(role: Role): Page[] {
