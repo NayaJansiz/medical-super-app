@@ -256,7 +256,7 @@ Nothing is cut. The work is sequenced into three releases, and each one is somet
 ### Release v0.2: Full demo
 Each backend batch ships with its screen in the next batch, so the backend never runs ahead of the interface again.
 
-- [ ] **F4 Pharmacy** (B, M). Search, drug page, alternatives, interaction checker (2-10 drugs); never show a dose unless `dose_guidance` is returned.
+- [x] **F4 Pharmacy** (B, M). Search, drug page, alternatives, interaction checker (2-10 drugs); never show a dose unless `dose_guidance` is returned.
 - [ ] **F5 Lab** (B, M). Patient table with flags, lab staff entry and confirm, doctor view with consent.
 - [ ] **F6 Education and quiz** (A small + B, M). Backend: `GET /education/questions?review_status=` for doctor and super_admin, with matrix tests. Screens: courses, lectures, quiz run, review, history, draft and review.
 - [ ] **F7 Dashboards, CSV import, admin audit** (B, M). Role dashboards from `GET /dashboard`; pharmacist import that dry-runs first; admin audit table with filters and pagination.

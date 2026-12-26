@@ -17,6 +17,9 @@ export interface Page {
   component: ComponentType;
 }
 
+const DRUG_READERS: Role[] = ["patient", "doctor", "pharmacist", "super_admin"];
+const DrugsPage = lazy(() => import("../pages/DrugsPage"));
+
 /**
  * Every signed-in page. The menu and the routes both read this list, so they
  * cannot disagree. It is a convenience only: the server decides who may see
@@ -105,6 +108,42 @@ export const pages: Page[] = [
     icon: "clock",
     roles: ["patient"],
     component: lazy(() => import("../pages/AccessLogPage")),
+  },
+  {
+    path: "/drugs",
+    label: "drugs.title",
+    shortLabel: "drugs.title",
+    icon: "pill",
+    roles: ["doctor", "pharmacist", "super_admin"],
+    component: DrugsPage,
+  },
+  {
+    // From Home: a sixth tab is too many for a phone.
+    path: "/drugs",
+    label: "drugs.title",
+    shortLabel: "drugs.title",
+    icon: "pill",
+    hidden: true,
+    roles: ["patient"],
+    component: DrugsPage,
+  },
+  {
+    path: "/drugs/check",
+    label: "check.title",
+    shortLabel: "check.title",
+    icon: "pill",
+    hidden: true,
+    roles: DRUG_READERS,
+    component: lazy(() => import("../pages/CheckDrugsPage")),
+  },
+  {
+    path: "/drugs/:id",
+    label: "drugs.title",
+    shortLabel: "drugs.title",
+    icon: "pill",
+    hidden: true,
+    roles: DRUG_READERS,
+    component: lazy(() => import("../pages/DrugPage")),
   },
   {
     // Not linked from anywhere yet: the assistant is not switched on for

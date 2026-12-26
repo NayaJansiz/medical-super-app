@@ -70,6 +70,19 @@ function Sharing() {
   );
 }
 
+function Medicines() {
+  const { t } = useTranslation();
+  return (
+    <section>
+      <h2 className="text-lg font-medium">{t("drugs.title")}</h2>
+      <p className="mb-5 mt-1 text-ink-muted">{t("drugs.intro")}</p>
+      <Link to="/drugs" className={buttonClass("plain")}>
+        {t("drugs.open")}
+      </Link>
+    </section>
+  );
+}
+
 function PatientHome() {
   const { t } = useTranslation();
   return (
@@ -97,6 +110,9 @@ function PatientHome() {
           </Link>
         </section>
       </div>
+      <div className="mt-10 border-t border-line pt-10">
+        <Medicines />
+      </div>
     </>
   );
 }
@@ -105,13 +121,15 @@ export default function HomePage() {
   const { t } = useTranslation();
   const { user } = useAuth();
   if (!user) return null;
+  const pharmacy = user.role === "pharmacist" || user.role === "super_admin";
 
   return (
     <>
       <PageHeader title={t("home.welcome", { name: user.full_name })} />
       {user.role === "patient" ? <PatientHome /> : null}
       {user.role === "doctor" ? <DoctorHome /> : null}
-      {user.role !== "patient" && user.role !== "doctor" ? (
+      {pharmacy ? <Medicines /> : null}
+      {user.role !== "patient" && user.role !== "doctor" && !pharmacy ? (
         <EmptyState title={t("home.nothingYet")}>
           {t("home.nothingYetHint", { role: t(`roles.${user.role}`) })}
         </EmptyState>
