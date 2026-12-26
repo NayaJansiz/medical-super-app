@@ -2,7 +2,7 @@
 
 Repo: github.com/NayaJansiz/medical-super-app · Hosting: Render (app) + Neon (Postgres)
 Version 2, Fri 25 Dec 2026, reviewed against `main` @ `7a2617b` (894 backend tests pass, 1 skipped; ruff, mypy and frontend build clean; migration head 0010; frontend has 5 pages; live on Render).
-Progress updated Sat 26 Dec 2026: release v0.1 is built except R1a (PR 58, waiting for review), R1b, part of D2a and O1a, and V1. F4 from v0.2 is also done.
+Progress updated Sat 26 Dec 2026: release v0.1 is built except R1b, part of D2a and O1a, and V1. F4 from v0.2 is also done.
 This file is the only schedule, and it lives at `handoff/MASTER_PLAN.md`. STATE.md is the baton. To change the plan, see "Changing the plan" in `handoff/README.md`.
 
 **What changed from version 1:** live fixes come first (H1 to H3); work is grouped into three releases instead of eight phases; screens come before more backend; vector search waits for a real corpus; the AI provider choice is reopened; no keep-alive ping on free tiers; decisions are renamed DEC1 to DEC8.

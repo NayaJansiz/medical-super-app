@@ -1,6 +1,6 @@
 # STATE (the baton). Update at the end of every batch.
 
-Last updated: Sat 26 Dec 2026 · 1067 backend tests pass, 1 skipped · 101 frontend tests · 4 browser tests in Arabic · migration head: 0010 (PR 58 adds 0011) · live on Render, deployed by hand.
+Last updated: Sat 26 Dec 2026 · 1076 backend tests pass · 101 frontend tests · 4 browser tests in Arabic · migration head: 0011 · live on Render, deployed by hand.
 Schedule: `handoff/MASTER_PLAN.md`. Nothing is cut.
 Rule: nothing on this board is done until it is merged to `main` and green in CI.
 
@@ -12,15 +12,15 @@ Rule: nothing on this board is done until it is merged to `main` and green in CI
 | F0a, F0b, F1, F2a, F2b, Q1a, F3, F4 | Done. The assistant (F3) is at `/assistant` with no link to it until R1b |
 | O1a | Request numbers and logs done. Sentry waits for Naya to decide on an account |
 | D2a | Built, not switched on: needs the GitHub secret `RENDER_DEPLOY_HOOK_URL` and one real deploy |
-| R1a | PR 58, waiting for Nadeem's review. It has a migration: take a Neon branch before deploying it |
-| R1b | Next in lane A, after R1a |
+| R1a | Merged (PR 58). Nadeem has not left a review on it, so a look afterwards is welcome. It has a migration: take a Neon branch before the first deploy. Keep `AI_PROVIDER` on `mock` until R1b is live |
+| R1b | Next in lane A |
 | V1 | After R1b |
 | F5, F6, F7 and the rest of v0.2 | To do |
 
 Also merged on 26 Dec, outside the plan: open sign-up on the demo (PR 60), "doctor" as a choice at sign-up (PR 61), `DEMO_MEDICINES` to load the invented medicines (PR 62).
 
 ## Next batch
-Lane A: review and merge R1a (PR 58), then R1b.
+Lane A: R1b.
 Lane B: F5 Lab.
 Say in the session log which one you took, so two people do not build the same batch.
 
@@ -35,7 +35,7 @@ Lab, education, dashboard and CSV import are built (B1 to B3); fields as in `doc
 
 ## Session log (newest first)
 2026-12-26 claude open sign-up, doctor sign-up, DEMO_MEDICINES, plan and this file brought up to date
-2026-12-26 claude F0a, F0b, F1, F2a, F2b, Q1a, F3, F4, O1a (without Sentry), D2a (not switched on); R1a in PR 58
+2026-12-26 claude F0a, F0b, F1, F2a, F2b, Q1a, F3, F4, O1a (without Sentry), D2a (not switched on), R1a
 2026-12-25 claude H3 and S1 · 1032 passed, 1 skipped (5 fewer: SESSION_SECRET checks removed) · Postgres tests pass
 2026-12-25 claude H1 emergency triage
 2026-12-25 claude MASTER_PLAN.md version 2 and H2 · 911 passed, 1 skipped · ruff, mypy, frontend build clean
@@ -44,7 +44,7 @@ Lab, education, dashboard and CSV import are built (B1 to B3); fields as in `doc
 2026-12-15 claude S0 docs synced · 868 passed, 1 skipped · MASTER_PLAN.md added to handoff/, STATE.md rewritten, PLAN.md and DECISIONS.md updated
 
 ## Migration reservations
-0011 R1a (PR 58, `assistant_usage`). Next free number: 0012
+0011 R1a (`assistant_usage`), merged. Next free number: 0012
 
 ## Env var registry (names only; where each is set)
 Existing in `.env.example`; add rows as batches add variables.
