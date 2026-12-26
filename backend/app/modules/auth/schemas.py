@@ -31,8 +31,9 @@ class RegisterRequest(BaseModel):
     email: Email
     password: NewPassword
     full_name: FullName
-    # Public registration may only create these two roles.
-    role: Literal["patient", "student"]
+    # Public registration may only create these roles. "doctor" is for the demo:
+    # registration.check_role refuses it for a real account on a hosted site.
+    role: Literal["patient", "student", "doctor"]
     # Needed only while registration is by invite.
     invite_code: Annotated[str, StringConstraints(max_length=200)] | None = None
 

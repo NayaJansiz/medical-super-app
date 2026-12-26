@@ -15,6 +15,7 @@ from app.core.config import (
     registration_mode,
 )
 from app.core.errors import AppError
+from app.modules.auth.roles import Role
 
 MAX_ATTEMPTS_PER_ADDRESS = 10
 WINDOW_SECONDS = 60 * 60.0
@@ -61,3 +62,15 @@ def check_allowed(invite_code: str | None) -> bool:
     if not secrets.compare_digest(given, registration_invite_code().encode()):
         raise AppError(403, "INVITE_REQUIRED", "A valid invite code is needed.")
     return True
+
+
+def check_role(role: str, *, is_synthetic: bool) -> None:
+    """Anyone may try the demo as a doctor; nobody becomes a real doctor this way.
+
+    Hosted accounts are all synthetic today, so this only starts to refuse when
+    Gate G3 allows real accounts.
+    """
+    if role == Role.DOCTOR.value and is_hosted() and not is_synthetic:
+        raise AppError(
+            403, "ROLE_NOT_ALLOWED", "Doctor accounts are created by an admin."
+        )

@@ -41,6 +41,7 @@ def register(payload: RegisterRequest, request: Request, db: DbSession) -> User:
     """Allowed: anyone when open; holders of the code while by invite."""
     registration.check_rate(_client_address(request))
     is_synthetic = registration.check_allowed(payload.invite_code)
+    registration.check_role(payload.role, is_synthetic=is_synthetic)
     return service.register_user(
         db,
         email=payload.email,

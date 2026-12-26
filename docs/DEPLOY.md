@@ -88,7 +88,7 @@ which version is live. The free database can only go back 6 hours.
 | `APP_ENV` | render.yaml | `production`. Anything but `development` turns on Secure cookies and HSTS |
 | `DATABASE_URL` | Render secret | Neon pooled string |
 | `DATABASE_URL_DIRECT` | Render secret | Neon direct string, used only for migrations |
-| `REGISTRATION_MODE` | render.yaml | `invite`, `closed` or `open`. Unset means `invite` when hosted. `open` on the live demo since 26 Dec (Naya): anyone can make a patient or student account, always marked synthetic. Decide again before Gate G3 |
+| `REGISTRATION_MODE` | render.yaml | `invite`, `closed` or `open`. Unset means `invite` when hosted. `open` on the live demo since 26 Dec (Naya): anyone can make a patient, doctor or student account, always marked synthetic. Decide again before Gate G3 |
 | `REGISTRATION_INVITE_CODE` | Render secret | 12+ random characters, shared with testers. Missing or shorter means nobody can register; logins still work |
 | `AI_PROVIDER` | render.yaml | `mock` never answers when hosted: the assistant says it is unavailable until R1a sets a real provider |
 | `GROQ_MODEL` | render.yaml | `openai/gpt-oss-120b` |
