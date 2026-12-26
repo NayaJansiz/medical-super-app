@@ -81,6 +81,13 @@ traffic and take a short while to start again on the next request. An uptime
 ping or the paid plan avoids that (decision D1 in `handoff/STATE.md`). Check
 Render's current pricing page before relying on any limit.
 
+## Find out why something failed
+Every response has an `X-Request-ID` header (browser developer tools > Network).
+Search for that number in Render > service > **Logs**: each line is JSON, and
+`"level": "error"` marks a failure. The line shows the kind of error and where
+it happened. It never shows the error's message, addresses with ids, emails or
+anything a person typed, so a log line is safe to share.
+
 ## When a deploy fails
 - Logs show `Refusing to start:` with a list: set the named variables.
 - Build fails at `pnpm install`: the lockfile and `frontend/package.json` are
