@@ -98,3 +98,28 @@ def test_registration_attempts_are_limited(client: TestClient) -> None:
     for n in range(registration.MAX_ATTEMPTS_PER_ADDRESS):
         assert client.post(REGISTER, json=body(n)).status_code == 201
     assert error_code(client, body(99)) == (429, "RATE_LIMITED")
+
+
+def test_a_demo_doctor_can_sign_up_and_is_synthetic(
+    client: TestClient, engine: Engine, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv("APP_ENV", "production")
+    monkeypatch.setenv("REGISTRATION_MODE", "open")
+    response = client.post(REGISTER, json=body(role="doctor"))
+    assert response.status_code == 201
+    assert response.json()["role"] == "doctor"
+    with Session(engine) as session:
+        users = list(session.scalars(select(User)))
+        assert [(u.role, u.is_synthetic) for u in users] == [("doctor", True)]
+
+
+def test_a_real_hosted_account_cannot_choose_doctor(
+    client: TestClient, engine: Engine, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """What happens on the day Gate G3 allows real accounts."""
+    monkeypatch.setenv("APP_ENV", "production")
+    monkeypatch.setattr(registration, "check_allowed", lambda _code: False)
+    assert error_code(client, body(role="doctor")) == (403, "ROLE_NOT_ALLOWED")
+    assert client.post(REGISTER, json=body()).status_code == 201
+    with Session(engine) as session:
+        assert [u.role for u in session.scalars(select(User))] == ["patient"]

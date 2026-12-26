@@ -133,6 +133,7 @@ export default function RegisterPage() {
             onChange={(e) => setRole(e.target.value as RegisterRole)}
           >
             <option value="patient">{t("roles.patient")}</option>
+            <option value="doctor">{t("roles.doctor")}</option>
             <option value="student">{t("roles.student")}</option>
           </SelectField>
           {mode === "invite" ? (

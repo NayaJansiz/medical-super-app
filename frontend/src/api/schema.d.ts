@@ -1856,7 +1856,7 @@ export interface components {
              * Role
              * @enum {string}
              */
-            role: "patient" | "student";
+            role: "patient" | "student" | "doctor";
         };
         /** RegistrationInfo */
         RegistrationInfo: {

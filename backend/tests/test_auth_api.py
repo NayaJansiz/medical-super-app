@@ -68,7 +68,9 @@ def test_register_duplicate_email_is_conflict_case_insensitive(
     assert_error_shape(response.json(), "EMAIL_TAKEN")
 
 
-@pytest.mark.parametrize("role", ["doctor", "super_admin", "clinic_admin", "wizard"])
+@pytest.mark.parametrize(
+    "role", ["super_admin", "clinic_admin", "pharmacist", "lab_staff", "wizard"]
+)
 def test_register_rejects_privileged_roles(client: TestClient, role: str) -> None:
     response = client.post(REGISTER_URL, json=register_payload(role=role))
     assert response.status_code == 400

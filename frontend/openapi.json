@@ -2054,7 +2054,8 @@
           "role": {
             "enum": [
               "patient",
-              "student"
+              "student",
+              "doctor"
             ],
             "title": "Role",
             "type": "string"
