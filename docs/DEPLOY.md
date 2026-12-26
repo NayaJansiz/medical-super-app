@@ -93,6 +93,7 @@ which version is live. The free database can only go back 6 hours.
 | `AI_PROVIDER` | render.yaml | `mock` never answers when hosted: the assistant says it is unavailable until R1a sets a real provider |
 | `GROQ_MODEL` | render.yaml | `openai/gpt-oss-120b` |
 | `GROQ_API_KEY`, `GEMINI_API_KEY` | Render secret | Free tiers: synthetic data only |
+| `DEMO_MEDICINES` | Render, optional | `on` adds the invented, unverified medicines at the next start. Safe to leave on. Turning it off does not remove them. Never added beside real medicines |
 | `PORT` | set by Render | Defaults to 10000 |
 | `FRONTEND_DIST` | Dockerfile | Where the built frontend sits in the image |
 
