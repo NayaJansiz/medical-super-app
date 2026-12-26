@@ -10,11 +10,11 @@ class AIDisabledError(AIGatewayError):
 
 
 class UnknownProviderError(AIGatewayError):
-    """AI_PROVIDER names a provider that is not registered."""
+    """AI_PROVIDER has a value that is not known."""
 
 
 class AITimeoutError(AIGatewayError):
-    """The provider did not answer within AI_TIMEOUT_SECONDS."""
+    """The provider did not answer in the time it had."""
 
 
 class AIConfigError(AIGatewayError):
@@ -26,8 +26,8 @@ class AIUnavailableError(AIGatewayError):
 
 
 class AIProviderError(AIGatewayError):
-    """A real provider failed. `retryable` marks temporary failures."""
+    """A real provider failed."""
 
-    def __init__(self, message: str, retryable: bool = False) -> None:
-        super().__init__(message)
-        self.retryable = retryable
+
+class AILimitReachedError(AIGatewayError):
+    """Today's questions are used up, for this person or for the whole app."""

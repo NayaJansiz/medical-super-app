@@ -55,9 +55,8 @@ REGISTRATION_INVITE_CODE  render:prod  (secret; only used in invite mode)
 DATABASE_URL        render:prod,staging  github:secrets (migrations job uses a service container)  local:.env
 APP_ENV             render:prod,staging  local:.env
 AI_PROVIDER         render:prod,staging  local:.env
-GEMINI_API_KEY      render:prod,staging  github:secrets  local:.env  (not set yet)
-GROQ_API_KEY        render:prod,staging  github:secrets  local:.env
-GROQ_MODEL          render:prod,staging  local:.env  (openai/gpt-oss-120b, works)
+AI_BASE_URL, AI_MODEL, AI_API_KEY  render:prod,staging  local:.env  (wait for DEC2)
+AI_FALLBACK_BASE_URL, _MODEL, _API_KEY  same, optional
 DATABASE_URL_DIRECT render:prod,staging  local:.env  (Neon direct string, migrations only)
 PORT                render (set by host)
 FRONTEND_DIST       Dockerfile

@@ -22,7 +22,7 @@
     core/        config, security, db, errors
     modules/     one folder per module (records, care, clinic,
                  pharmacy, lab, ai, education)
-    ai/          aiGateway + providers (mock, gemini, groq, ...)
+    ai/          aiGateway + providers (mock, openai_compat)
   alembic/
   tests/
 /frontend

@@ -1,5 +1,6 @@
 """Import every model module here so Alembic can see all tables."""
 
+from app.modules.assistant import models as assistant_models
 from app.modules.audit import models as audit_models
 from app.modules.auth import models as auth_models
 from app.modules.billing import models as billing_models
@@ -10,6 +11,7 @@ from app.modules.pharmacy import models as pharmacy_models
 from app.modules.records import models as records_models
 
 __all__ = [
+    "assistant_models",
     "audit_models",
     "auth_models",
     "billing_models",

@@ -16,13 +16,14 @@ Nothing here reads patient records, so no other patient's data can leak in.
 
 import logging
 import re
+from collections.abc import Callable
 from pathlib import Path
 from typing import Literal
 
 from pydantic import BaseModel
 
 from app.ai import gateway
-from app.ai.errors import AIGatewayError
+from app.ai.errors import AIGatewayError, AILimitReachedError
 from app.ai.output_filter import check_output
 from app.ai.retrieval import Reference, retrieve
 from app.ai.schemas import AIRequest, Message
@@ -37,7 +38,14 @@ PROMPT_PATH = Path(__file__).parent / "prompts" / f"{PROMPT_VERSION}.md"
 MAX_UNTRUSTED_DOCUMENTS = 5
 MAX_UNTRUSTED_CHARS = 4000
 
-Outcome = Literal["escalated", "answered", "no_reference", "blocked", "unavailable"]
+Outcome = Literal[
+    "escalated",
+    "answered",
+    "no_reference",
+    "blocked",
+    "unavailable",
+    "limit_reached",
+]
 
 DISCLAIMER = {
     "en": (
@@ -74,6 +82,10 @@ BLOCKED_TEXT = {
 UNAVAILABLE_TEXT = {
     "en": "The assistant is not available right now. Please try again later.",
     "ar": "المساعد غير متاح حاليًا. من فضلك حاول لاحقًا.",
+}
+LIMIT_REACHED_TEXT = {
+    "en": "The assistant has answered all it can for today. Please try again tomorrow.",
+    "ar": "أجاب المساعد عن كل ما يستطيع لهذا اليوم. من فضلك حاول غدًا.",
 }
 
 
@@ -153,8 +165,16 @@ def _every_claim_cited(text: str, references: list[Reference]) -> bool:
     return bool(sentences)
 
 
-def answer(question: str, untrusted_documents: tuple[str, ...] = ()) -> AssistantAnswer:
-    """Answer a question safely. See the module docstring for the order."""
+def answer(
+    question: str,
+    untrusted_documents: tuple[str, ...] = (),
+    before_model_call: Callable[[], None] | None = None,
+) -> AssistantAnswer:
+    """Answer a question safely. See the module docstring for the order.
+
+    `before_model_call` runs just before the model is asked. It may raise
+    AILimitReachedError; the emergency check has always run by then.
+    """
     text = question.strip()
     if not text:
         raise ValueError("question must not be empty")
@@ -182,7 +202,15 @@ def answer(question: str, untrusted_documents: tuple[str, ...] = ()) -> Assistan
 
     messages = build_messages(text, references, language, untrusted_documents)
     try:
+        if before_model_call is not None:
+            before_model_call()
         response = gateway.complete(AIRequest(task="assistant", messages=messages))
+    except AILimitReachedError:
+        return AssistantAnswer(
+            outcome="limit_reached",
+            text=_with_emergency_line(LIMIT_REACHED_TEXT[language], language),
+            language=language,
+        )
     except AIGatewayError as error:
         logger.error("assistant model unavailable: %s", type(error).__name__)
         return AssistantAnswer(
@@ -213,7 +241,7 @@ def answer(question: str, untrusted_documents: tuple[str, ...] = ()) -> Assistan
         for number, ref in enumerate(references, start=1)
     ]
     unverified = any(not c.verified for c in citations)
-    if response.provider in gateway.REMOTE_PROVIDERS:
+    if response.provider != gateway.MOCK:
         unverified = not _every_claim_cited(response.text, references)
     return AssistantAnswer(
         outcome="answered",

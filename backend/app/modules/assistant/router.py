@@ -3,7 +3,8 @@
 Allowed: any logged-in user. The assistant never reads patient records, so it
 needs no consent check. Each call writes one audit row (action
 assistant.chat, outcome in `detail`). The question text is NOT stored.
-A small per-user rate limit protects the model budget.
+A small per-user rate limit and two daily limits (usage.py) protect the model
+budget. The emergency check runs before the daily limits, never after them.
 """
 
 import time
@@ -16,6 +17,7 @@ from pydantic import BaseModel, StringConstraints
 
 from app.ai.assistant import Citation, answer
 from app.core.errors import AppError
+from app.modules.assistant.usage import count_question
 from app.modules.audit import service as audit
 from app.modules.auth.deps import CurrentUser, DbSession
 
@@ -63,13 +65,17 @@ class ChatResponse(BaseModel):
 def chat(payload: ChatRequest, user: CurrentUser, db: DbSession) -> ChatResponse:
     """Allowed: any logged-in role. See the module docstring."""
     _check_rate_limit(user.id)
-    result = answer(payload.question)
+    # Read now: counting commits, and that would load the user again.
+    user_id = user.id
+    result = answer(
+        payload.question, before_model_call=lambda: count_question(db, user_id)
+    )
     detail: str = result.outcome
     if result.emergency_categories:
         detail += ":" + ",".join(result.emergency_categories)
     audit.log(
         db,
-        actor_id=user.id,
+        actor_id=user_id,
         action="assistant.chat",
         resource_type="assistant",
         detail=detail,

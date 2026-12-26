@@ -44,8 +44,7 @@ below, one by one > **Create Web Service**.
 2. Fill the values it asks for (all marked secret):
    - `DATABASE_URL`: the pooled Neon string
    - `DATABASE_URL_DIRECT`: the direct Neon string
-   - `GROQ_API_KEY`, `GEMINI_API_KEY`: from the provider consoles, or leave
-     empty for the first deploy
+   - the `AI_...` values: leave them empty for now
 3. Click **Apply**. The first build installs and builds the frontend; expect
    several minutes.
 4. When the service is live, open its `https://....onrender.com` address.
@@ -90,9 +89,12 @@ which version is live. The free database can only go back 6 hours.
 | `DATABASE_URL_DIRECT` | Render secret | Neon direct string, used only for migrations |
 | `REGISTRATION_MODE` | render.yaml | `invite`, `closed` or `open`. Unset means `invite` when hosted. `open` on the live demo since 26 Dec (Naya): anyone can make a patient, doctor or student account, always marked synthetic. Decide again before Gate G3 |
 | `REGISTRATION_INVITE_CODE` | Render secret | 12+ random characters, shared with testers. Missing or shorter means nobody can register; logins still work |
-| `AI_PROVIDER` | render.yaml | `mock` never answers when hosted: the assistant says it is unavailable until R1a sets a real provider |
-| `GROQ_MODEL` | render.yaml | `openai/gpt-oss-120b` |
-| `GROQ_API_KEY`, `GEMINI_API_KEY` | Render secret | Free tiers: synthetic data only |
+| `AI_PROVIDER` | render.yaml | `mock` or `live`. When hosted, `mock` never answers: the assistant says it is unavailable. **Keep it on `mock` until R1b is live** (second emergency check, removal of personal details) |
+| `AI_BASE_URL`, `AI_MODEL`, `AI_API_KEY` | Render secret | The main provider: any OpenAI-style service. The address is the part before `/chat/completions` and starts with `https://`. Free tiers: synthetic data only |
+| `AI_FALLBACK_BASE_URL`, `AI_FALLBACK_MODEL`, `AI_FALLBACK_API_KEY` | Render secret | Optional second provider, asked when the first one fails |
+| `AI_TIMEOUT_SECONDS` | optional | For the whole question, both providers together. Default 20 |
+| `AI_DAILY_LIMIT`, `AI_DAILY_LIMIT_PER_USER` | optional | Questions that may reach a model per day (UTC), for everyone together and for one person. Defaults 80 and 10. Set the first below the provider's daily quota |
+| `AI_KILL_SWITCH` | optional | `true` stops every call to a model at once |
 | `PORT` | set by Render | Defaults to 10000 |
 | `FRONTEND_DIST` | Dockerfile | Where the built frontend sits in the image |
 | `DEMO_MEDICINES` | Render, optional | `on` adds the invented, unverified medicines at the next start. Safe to leave on. Turning it off does not remove them. Never added beside real medicines |

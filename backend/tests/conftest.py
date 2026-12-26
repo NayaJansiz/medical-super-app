@@ -7,6 +7,7 @@ from sqlalchemy import Engine, create_engine
 from sqlalchemy.orm import Session
 from sqlalchemy.pool import StaticPool
 
+from app.ai import gateway
 from app.core import security
 from app.core.security import hash_password
 from app.db import models  # noqa: F401
@@ -28,12 +29,17 @@ def no_real_ai(monkeypatch: pytest.MonkeyPatch) -> None:
         "AI_PROVIDER",
         "AI_KILL_SWITCH",
         "AI_TIMEOUT_SECONDS",
-        "GEMINI_API_KEY",
-        "GEMINI_MODEL",
-        "GROQ_API_KEY",
-        "GROQ_MODEL",
+        "AI_BASE_URL",
+        "AI_MODEL",
+        "AI_API_KEY",
+        "AI_FALLBACK_BASE_URL",
+        "AI_FALLBACK_MODEL",
+        "AI_FALLBACK_API_KEY",
+        "AI_DAILY_LIMIT",
+        "AI_DAILY_LIMIT_PER_USER",
     ):
         monkeypatch.delenv(name, raising=False)
+    gateway.reset_breakers()
 
 
 @pytest.fixture(autouse=True)
