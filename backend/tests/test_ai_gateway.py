@@ -26,9 +26,11 @@ def make_request(task: str = "chat", content: str = "hello") -> AIRequest:
 
 
 class SlowProvider:
+    name = "mock"
+
     def complete(self, request: AIRequest) -> AIResponse:
         time.sleep(1.0)
-        return AIResponse(text="too late", provider="slow")
+        return AIResponse(text="too late", provider="mock")
 
 
 def test_mock_returns_canned_response() -> None:
@@ -66,8 +68,7 @@ def test_unknown_provider_raises_clear_error(
 
 
 def test_timeout_raises(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setitem(gateway.PROVIDERS, "slow", SlowProvider)
-    monkeypatch.setenv("AI_PROVIDER", "slow")
+    monkeypatch.setattr(gateway, "MockProvider", SlowProvider)
     monkeypatch.setenv("AI_TIMEOUT_SECONDS", "0.1")
     start = time.monotonic()
     with pytest.raises(AITimeoutError):
