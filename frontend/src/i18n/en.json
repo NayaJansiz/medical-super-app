@@ -307,5 +307,26 @@
       "paid": "This invoice was already marked as paid.",
       "amount": "Write a whole amount, without decimals, up to 1,000,000,000."
     }
+  },
+  "assistant": {
+    "title": "Health assistant",
+    "intro": "General health information, in Arabic or English. It is not a doctor and does not know your record.",
+    "question": "Your question",
+    "noNames": "Do not type names, phone numbers or anything else that says who you are.",
+    "ask": "Ask",
+    "looking": "Looking for an answer...",
+    "examples": "You could ask",
+    "example": {
+      "fever": "What helps with a fever?",
+      "sleep": "How can I sleep better?",
+      "throat": "What can I do for a sore throat?"
+    },
+    "answers": "Answers, newest first",
+    "sources": "Sources",
+    "startOver": "Start over",
+    "emergency": "This may be an emergency",
+    "seeAbove": "This may be an emergency. Follow the red message at the top.",
+    "limit": "You have asked as many questions as allowed for now. Wait a little and try again.",
+    "ifEmergency": "If this may be an emergency, do not wait for an answer here. Call your local emergency number or go to the nearest emergency department now."
   }
 }

@@ -16,4 +16,12 @@ def test_health_never_touches_the_database(monkeypatch: pytest.MonkeyPatch) -> N
     monkeypatch.setattr(database, "engine", NoDatabase())
     response = TestClient(main.app).get("/health")
     assert response.status_code == 200
-    assert response.json() == {"status": "ok"}
+    assert response.json()["status"] == "ok"
+
+
+def test_health_says_which_commit_is_live(monkeypatch: pytest.MonkeyPatch) -> None:
+    client = TestClient(main.app)
+    monkeypatch.delenv("RENDER_GIT_COMMIT", raising=False)
+    assert client.get("/health").json() == {"status": "ok", "commit": None}
+    monkeypatch.setenv("RENDER_GIT_COMMIT", "abc123")
+    assert client.get("/health").json() == {"status": "ok", "commit": "abc123"}

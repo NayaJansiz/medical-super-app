@@ -2,6 +2,7 @@ import {
   ApiError,
   type AccessEntry,
   type Appointment,
+  type AssistantReply,
   type Doctor,
   type DoctorProfile,
   type SlotBody,
@@ -311,4 +312,11 @@ export function listAccessLog(offset: number): Promise<AccessEntry[]> {
   return request<AccessEntry[]>(
     `/audit-logs/me?others_only=true&limit=${ACCESS_LOG_PAGE}&offset=${offset}`,
   );
+}
+
+export function askAssistant(question: string): Promise<AssistantReply> {
+  return request<AssistantReply>("/assistant/chat", {
+    method: "POST",
+    body: JSON.stringify({ question }),
+  });
 }

@@ -1,0 +1,20 @@
+# Secrets scan (CI job "secrets"). The default rules, plus the secrets this
+# project has that they do not know.
+title = "medical-super-app"
+
+[extend]
+useDefault = true
+
+[[rules]]
+id = "hosted-database-url"
+description = "Connection string of a hosted database, with its password"
+regex = '''postgres(?:ql)?(?:\+\w+)?://[^\s:@/'"]+:([^\s@/'"]{8,})@[^\s/'"]*(?:neon\.tech|render\.com)'''
+secretGroup = 1
+keywords = ["neon.tech", "render.com"]
+
+[[rules]]
+id = "render-deploy-hook"
+description = "Render deploy hook: anyone who has it can deploy"
+regex = '''api\.render\.com/deploy/srv-[A-Za-z0-9]+\?key=([A-Za-z0-9_-]{6,})'''
+secretGroup = 1
+keywords = ["api.render.com/deploy"]

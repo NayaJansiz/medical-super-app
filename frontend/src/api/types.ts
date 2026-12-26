@@ -23,6 +23,7 @@ export type Invoice = Schemas["InvoiceOut"];
 export type InvoiceBody = Schemas["InvoiceCreate"];
 export type Payment = Schemas["PaymentOut"];
 export type AccessEntry = Schemas["AuditEntryOut"];
+export type AssistantReply = Schemas["ChatResponse"];
 export type GrantConsentBody = Schemas["ConsentCreate"];
 
 // The error shape comes from app/core/errors.py; it is not in the schema.

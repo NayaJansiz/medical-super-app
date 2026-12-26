@@ -1,14 +1,19 @@
 """Who may create an account, and how often one address may try.
 
-Until Gate G3 the database holds synthetic people only, so an account created
-while registration is not "open" is stored with is_synthetic = true.
+Until Gate G3 the live database holds synthetic people only, so every account
+created on a hosted site is stored with is_synthetic = true, also while
+registration is "open". Gate G3 has to change this on purpose.
 """
 
 import secrets
 import time
 from collections import deque
 
-from app.core.config import registration_invite_code, registration_mode
+from app.core.config import (
+    is_hosted,
+    registration_invite_code,
+    registration_mode,
+)
 from app.core.errors import AppError
 
 MAX_ATTEMPTS_PER_ADDRESS = 10
@@ -49,7 +54,7 @@ def check_allowed(invite_code: str | None) -> bool:
     """Raise 403 if not allowed. Returns is_synthetic for the new account."""
     mode = registration_mode()
     if mode == "open":
-        return False
+        return is_hosted()
     if mode == "closed":
         raise AppError(403, "REGISTRATION_CLOSED", "Registration is closed.")
     given = (invite_code or "").strip().encode()

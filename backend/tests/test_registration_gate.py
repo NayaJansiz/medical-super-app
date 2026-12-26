@@ -72,6 +72,17 @@ def test_unsafe_settings_mean_closed(
     assert error_code(client, body(invite_code=code)) == (403, "REGISTRATION_CLOSED")
 
 
+def test_hosted_open_needs_no_code_and_is_still_synthetic(
+    client: TestClient, engine: Engine, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv("APP_ENV", "production")
+    monkeypatch.setenv("REGISTRATION_MODE", "open")
+    assert client.get(INFO).json() == {"mode": "open"}
+    assert client.post(REGISTER, json=body()).status_code == 201
+    with Session(engine) as session:
+        assert [u.is_synthetic for u in session.scalars(select(User))] == [True]
+
+
 def test_open_is_the_local_default(client: TestClient) -> None:
     assert client.get(INFO).json() == {"mode": "open"}
     assert client.post(REGISTER, json=body()).status_code == 201

@@ -11,6 +11,8 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
+from app.core.observability import REQUEST_ID_HEADER, request_id
+
 logger = logging.getLogger("app.errors")
 
 _STATUS_CODES = {
@@ -79,5 +81,9 @@ def install_error_handlers(app: FastAPI) -> None:
 
     @app.exception_handler(Exception)
     async def handle_unexpected_error(request: Request, exc: Exception) -> JSONResponse:
-        logger.exception("unhandled error on %s", request.url.path)
-        return error_response(500, "INTERNAL_ERROR", "Something went wrong.")
+        logger.exception("unhandled error")
+        response = error_response(500, "INTERNAL_ERROR", "Something went wrong.")
+        # This answer is sent outside every middleware, so add the number here.
+        if number := request_id.get():
+            response.headers[REQUEST_ID_HEADER] = number
+        return response
