@@ -22,7 +22,7 @@ export default function NightPanel({
   return (
     <section
       aria-busy={busy}
-      className={`on-night relative flex flex-col justify-between overflow-hidden rounded-3xl bg-night p-6 text-white sm:p-10 ${
+      className={`on-night relative flex flex-col justify-between overflow-hidden rounded-3xl bg-night p-6 text-white sm:p-10 print:overflow-visible print:rounded-none print:bg-white print:p-0 print:text-ink ${
         compact ? "gap-8" : "min-h-[29rem] gap-10 sm:min-h-96"
       }`}
     >

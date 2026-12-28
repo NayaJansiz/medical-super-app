@@ -21,15 +21,24 @@ function nextDay(time: number): Date {
   return date;
 }
 
+const localeOf = (language: string) => (language === "ar" ? "ar-SY" : "en-GB");
+
+/** A long date in a given language, whichever one the app is set to. */
+export function dateIn(language: string, iso: string): string {
+  return new Intl.DateTimeFormat(localeOf(language), {
+    dateStyle: "long",
+  }).format(new Date(iso));
+}
+
 /** Dates and numbers written the way the current language writes them. */
 export function useFormat() {
   const { t, i18n } = useTranslation();
-  const locale = i18n.language === "ar" ? "ar-SY" : "en-GB";
+  const locale = localeOf(i18n.language);
   const format = (iso: string, options: Intl.DateTimeFormatOptions) =>
     new Intl.DateTimeFormat(locale, options).format(new Date(iso));
 
   return {
-    date: (iso: string) => format(iso, { dateStyle: "long" }),
+    date: (iso: string) => dateIn(i18n.language, iso),
     time: (iso: string) => format(iso, { timeStyle: "short" }),
     dateTime: (iso: string) =>
       format(iso, { dateStyle: "long", timeStyle: "short" }),
