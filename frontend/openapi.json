@@ -333,6 +333,94 @@
         "title": "Body_import_drugs_api_v1_admin_drugs_import_post",
         "type": "object"
       },
+      "CardOpen": {
+        "properties": {
+          "token": {
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Token",
+            "type": "string"
+          }
+        },
+        "required": [
+          "token"
+        ],
+        "title": "CardOpen",
+        "type": "object"
+      },
+      "CardShareCreate": {
+        "properties": {
+          "hours": {
+            "default": 24,
+            "enum": [
+              1,
+              24,
+              168
+            ],
+            "title": "Hours",
+            "type": "integer"
+          }
+        },
+        "title": "CardShareCreate",
+        "type": "object"
+      },
+      "CardShareOut": {
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "expires_at": {
+            "format": "date-time",
+            "title": "Expires At",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "created_at",
+          "expires_at"
+        ],
+        "title": "CardShareOut",
+        "type": "object"
+      },
+      "CardVisit": {
+        "properties": {
+          "doctor_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Doctor Name"
+          },
+          "specialty": {
+            "title": "Specialty",
+            "type": "string"
+          },
+          "starts_at": {
+            "format": "date-time",
+            "title": "Starts At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "starts_at",
+          "doctor_name",
+          "specialty"
+        ],
+        "title": "CardVisit",
+        "type": "object"
+      },
       "ChatRequest": {
         "properties": {
           "question": {
@@ -1436,6 +1524,38 @@
         "title": "LoginRequest",
         "type": "object"
       },
+      "NewCardShareOut": {
+        "description": "The only answer that ever holds the code.",
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "expires_at": {
+            "format": "date-time",
+            "title": "Expires At",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "token": {
+            "title": "Token",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "created_at",
+          "expires_at",
+          "token"
+        ],
+        "title": "NewCardShareOut",
+        "type": "object"
+      },
       "PatientDashboard": {
         "properties": {
           "active_consents": {
@@ -2194,6 +2314,95 @@
           "is_synthetic"
         ],
         "title": "ServedQuestion",
+        "type": "object"
+      },
+      "SharedCardOut": {
+        "description": "What a stranger with a code sees: the card, and no ids or contacts.",
+        "properties": {
+          "allergies": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Allergies"
+          },
+          "expires_at": {
+            "format": "date-time",
+            "title": "Expires At",
+            "type": "string"
+          },
+          "full_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Full Name"
+          },
+          "medical_history": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Medical History"
+          },
+          "medication_history": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Medication History"
+          },
+          "surgeries": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Surgeries"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          },
+          "visits": {
+            "items": {
+              "$ref": "#/components/schemas/CardVisit"
+            },
+            "title": "Visits",
+            "type": "array"
+          }
+        },
+        "required": [
+          "full_name",
+          "allergies",
+          "medical_history",
+          "medication_history",
+          "surgeries",
+          "updated_at",
+          "visits",
+          "expires_at"
+        ],
+        "title": "SharedCardOut",
         "type": "object"
       },
       "SlotCreate": {
@@ -3131,6 +3340,139 @@
           }
         },
         "summary": "Registration Info"
+      }
+    },
+    "/api/v1/card-shares": {
+      "get": {
+        "description": "Allowed: patient. My codes that still work, without the codes themselves.",
+        "operationId": "my_codes_api_v1_card_shares_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/CardShareOut"
+                  },
+                  "title": "Response My Codes Api V1 Card Shares Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "My Codes"
+      },
+      "post": {
+        "description": "Allowed: patient, for their own card. The code is in this answer only.",
+        "operationId": "create_code_api_v1_card_shares_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CardShareCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NewCardShareOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Create Code"
+      }
+    },
+    "/api/v1/card-shares/open": {
+      "post": {
+        "description": "Allowed: anyone holding a working code. Every opening is logged.\n\nThe code is sent in the body, so it is never part of an address that a\nserver or proxy could keep in its logs.",
+        "operationId": "open_shared_card_api_v1_card_shares_open_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CardOpen"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SharedCardOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Open Shared Card"
+      }
+    },
+    "/api/v1/card-shares/{share_id}/revoke": {
+      "post": {
+        "description": "Allowed: the patient who made the code.",
+        "operationId": "cancel_code_api_v1_card_shares__share_id__revoke_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "share_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Share Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Cancel Code"
       }
     },
     "/api/v1/consents": {

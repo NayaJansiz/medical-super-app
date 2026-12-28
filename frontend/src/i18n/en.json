@@ -113,6 +113,40 @@
     "notRecorded": "Not recorded",
     "note": "Written by the patient, or by a doctor the patient allowed. \"Not recorded\" means nobody wrote anything here. It does not mean there is nothing to know."
   },
+  "share": {
+    "title": "Share by QR code",
+    "intro": "Someone scans the code and sees your health card, without an account. They see only the card, and you can cancel it whenever you want.",
+    "hours": "It works for",
+    "h1": "1 hour",
+    "h24": "24 hours",
+    "h168": "7 days",
+    "make": "Make a code",
+    "codeLabel": "QR code that opens your health card",
+    "ready": "Anyone who scans this can read your health card until {{time}}.",
+    "once": "The code is shown only now. If you leave this page, make a new one.",
+    "copy": "Copy the link",
+    "copied": "Link copied.",
+    "copyFailed": "The link could not be copied. Show the code instead.",
+    "listTitle": "Codes that still work",
+    "none": "No codes work right now.",
+    "until": "Works until {{time}}",
+    "made": "Made {{time}}",
+    "cancel": "Cancel the code",
+    "confirm": "Yes, cancel it",
+    "keep": "Keep it",
+    "cancelled": "Code cancelled. It no longer opens your card.",
+    "log": "See who opened my record",
+    "errors": {
+      "profile": "Save your health profile first.",
+      "tooMany": "You have 5 codes that still work. Cancel one first."
+    }
+  },
+  "shared": {
+    "title": "Shared health card",
+    "until": "Shared by the patient. This code works until {{time}}.",
+    "ended": "This code does not work",
+    "endedHint": "It may have ended, or the patient cancelled it. Ask them for a new one."
+  },
   "consents": {
     "title": "Who can see my record",
     "email": "Doctor's email",
@@ -240,8 +274,11 @@
       "invoice_create": "Invoice, creating",
       "invoice_read": "Invoice",
       "invoice_pay": "Invoice, recording a payment",
+      "card_open": "Health card",
       "other": "Another part of the record"
-    }
+    },
+    "codeHolder": "Someone with your QR code",
+    "codeEnded": "Blocked: the code had ended or was cancelled"
   },
   "times": {
     "title": "My times",

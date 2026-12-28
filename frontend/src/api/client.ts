@@ -4,6 +4,10 @@ import {
   type Appointment,
   type AssistantReply,
   type AssistantStatus,
+  type CardShare,
+  type CardShareHours,
+  type NewCardShare,
+  type SharedCard,
   type Doctor,
   type DoctorProfile,
   type Drug,
@@ -201,6 +205,32 @@ export function grantConsent(body: GrantConsentBody): Promise<Consent> {
 export function revokeConsent(id: string): Promise<Consent> {
   return request<Consent>(`/consents/${encodeURIComponent(id)}/revoke`, {
     method: "POST",
+  });
+}
+
+export function listCardShares(): Promise<CardShare[]> {
+  return request<CardShare[]>("/card-shares");
+}
+
+/** The only answer that holds the code. */
+export function shareCard(hours: CardShareHours): Promise<NewCardShare> {
+  return request<NewCardShare>("/card-shares", {
+    method: "POST",
+    body: JSON.stringify({ hours }),
+  });
+}
+
+export function cancelCardShare(id: string): Promise<void> {
+  return request<void>(`/card-shares/${encodeURIComponent(id)}/revoke`, {
+    method: "POST",
+  });
+}
+
+/** For someone without an account who holds a code. */
+export function openSharedCard(token: string): Promise<SharedCard> {
+  return request<SharedCard>("/card-shares/open", {
+    method: "POST",
+    body: JSON.stringify({ token }),
   });
 }
 

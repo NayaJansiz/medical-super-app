@@ -7,6 +7,8 @@ export const queryKeys = {
   registration: ["registration"] as const,
   profile: ["profile"] as const,
   card: ["card"] as const,
+  cardShares: ["cardShares"] as const,
+  sharedCard: (token: string) => ["sharedCard", token] as const,
   consents: ["consents"] as const,
   doctors: ["doctors"] as const,
   slots: (doctorId: string) => ["slots", doctorId] as const,

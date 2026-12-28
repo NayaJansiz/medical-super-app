@@ -104,6 +104,15 @@ export const pages: Page[] = [
     component: lazy(() => import("../pages/HealthCardPage")),
   },
   {
+    path: "/card/share",
+    label: "share.title",
+    shortLabel: "share.title",
+    icon: "eye",
+    hidden: true,
+    roles: ["patient"],
+    component: lazy(() => import("../pages/ShareCardPage")),
+  },
+  {
     path: "/consents",
     label: "consents.title",
     shortLabel: "nav.sharing",

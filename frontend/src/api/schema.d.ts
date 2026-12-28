@@ -300,6 +300,73 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/card-shares": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * My Codes
+         * @description Allowed: patient. My codes that still work, without the codes themselves.
+         */
+        get: operations["my_codes_api_v1_card_shares_get"];
+        put?: never;
+        /**
+         * Create Code
+         * @description Allowed: patient, for their own card. The code is in this answer only.
+         */
+        post: operations["create_code_api_v1_card_shares_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/card-shares/open": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Open Shared Card
+         * @description Allowed: anyone holding a working code. Every opening is logged.
+         *
+         *     The code is sent in the body, so it is never part of an address that a
+         *     server or proxy could keep in its logs.
+         */
+        post: operations["open_shared_card_api_v1_card_shares_open_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/card-shares/{share_id}/revoke": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Cancel Code
+         * @description Allowed: the patient who made the code.
+         */
+        post: operations["cancel_code_api_v1_card_shares__share_id__revoke_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/consents": {
         parameters: {
             query?: never;
@@ -1168,6 +1235,50 @@ export interface components {
              */
             file: string;
         };
+        /** CardOpen */
+        CardOpen: {
+            /** Token */
+            token: string;
+        };
+        /** CardShareCreate */
+        CardShareCreate: {
+            /**
+             * Hours
+             * @default 24
+             * @enum {integer}
+             */
+            hours: 1 | 24 | 168;
+        };
+        /** CardShareOut */
+        CardShareOut: {
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Expires At
+             * Format: date-time
+             */
+            expires_at: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+        };
+        /** CardVisit */
+        CardVisit: {
+            /** Doctor Name */
+            doctor_name: string | null;
+            /** Specialty */
+            specialty: string;
+            /**
+             * Starts At
+             * Format: date-time
+             */
+            starts_at: string;
+        };
         /** ChatRequest */
         ChatRequest: {
             /** Question */
@@ -1630,6 +1741,29 @@ export interface components {
             /** Password */
             password: string;
         };
+        /**
+         * NewCardShareOut
+         * @description The only answer that ever holds the code.
+         */
+        NewCardShareOut: {
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Expires At
+             * Format: date-time
+             */
+            expires_at: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Token */
+            token: string;
+        };
         /** PatientDashboard */
         PatientDashboard: {
             /** Active Consents */
@@ -1932,6 +2066,34 @@ export interface components {
             source: string;
             /** Text */
             text: string;
+        };
+        /**
+         * SharedCardOut
+         * @description What a stranger with a code sees: the card, and no ids or contacts.
+         */
+        SharedCardOut: {
+            /** Allergies */
+            allergies: string | null;
+            /**
+             * Expires At
+             * Format: date-time
+             */
+            expires_at: string;
+            /** Full Name */
+            full_name: string | null;
+            /** Medical History */
+            medical_history: string | null;
+            /** Medication History */
+            medication_history: string | null;
+            /** Surgeries */
+            surgeries: string | null;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+            /** Visits */
+            visits: components["schemas"]["CardVisit"][];
         };
         /** SlotCreate */
         SlotCreate: {
@@ -2526,6 +2688,121 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["RegistrationInfo"];
+                };
+            };
+        };
+    };
+    my_codes_api_v1_card_shares_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CardShareOut"][];
+                };
+            };
+        };
+    };
+    create_code_api_v1_card_shares_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CardShareCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NewCardShareOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    open_shared_card_api_v1_card_shares_open_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CardOpen"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SharedCardOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    cancel_code_api_v1_card_shares__share_id__revoke_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                share_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
