@@ -41,3 +41,19 @@ test("translations keep the same placeholders", () => {
     expect(placeholders(arabic[key]), key).toEqual(placeholders(english[key]));
   }
 });
+
+test("every text a screen asks for by name exists", () => {
+  const files = import.meta.glob<string>(
+    ["../**/*.{ts,tsx}", "!../**/*.test.{ts,tsx}"],
+    { query: "?raw", import: "default", eager: true },
+  );
+  const known = new Set(names(english));
+  const missing = Object.entries(files).flatMap(([file, code]) =>
+    [...code.matchAll(/\bt\(\s*"([\w.]+)"/g)]
+      .map((match) => match[1])
+      .filter((key) => !known.has(key))
+      .map((key) => `${file}: ${key}`),
+  );
+  expect(Object.keys(files).length).toBeGreaterThan(20);
+  expect(missing).toEqual([]);
+});
