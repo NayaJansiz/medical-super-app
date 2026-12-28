@@ -13,6 +13,7 @@ import { EmptyState, ErrorState, Skeleton } from "../components/states";
 import { useToast } from "../components/Toasts";
 import { useNow } from "../components/useNow";
 import { JoinLink, PastVisits, VisitRow } from "../components/VisitRow";
+import { useOfflineCopy } from "../useOfflineCopy";
 import { splitVisits, useVisits } from "../visits";
 
 const ERRORS = {
@@ -26,6 +27,7 @@ export default function VisitsPage() {
   const now = useNow();
   const queryClient = useQueryClient();
   const visits = useVisits();
+  useOfflineCopy();
   const cancel = useMutation({
     mutationFn: (id: string) => api.moveAppointment(id, "cancel"),
     onSuccess: () => toast("success", "visits.cancelled"),

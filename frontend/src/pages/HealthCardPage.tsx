@@ -8,25 +8,29 @@ import { useAuth } from "../auth/AuthContext";
 import Button, { buttonClass } from "../components/Button";
 import HealthCard from "../components/HealthCard";
 import PageHeader from "../components/PageHeader";
+import SavedCopy from "../components/SavedCopy";
 import { ErrorState, Skeleton } from "../components/states";
+import { cardVisits, readCopy } from "../offlineCopy";
+import { useSaveCopy } from "../useOfflineCopy";
 import { useVisits } from "../visits";
-
-const VISITS_SHOWN = 5;
 
 export default function HealthCardPage() {
   const { t } = useTranslation();
   const { user } = useAuth();
   const visits = useVisits();
-  // Someone may act on this, so it is never shown from an old copy.
+  // Someone may act on this, so an old copy is only shown when the server
+  // cannot be reached, and it says how old it is.
   const profile = useQuery({
     queryKey: queryKeys.card,
     queryFn: api.getMyProfile,
     gcTime: 0,
   });
+  useSaveCopy(profile, visits);
   if (!user) return null;
 
   // Half a card could be read as "nothing to know", so it is all or an error.
   const error = profile.error ?? visits.error;
+  const copy = error ? readCopy() : null;
   const retry = () => {
     void profile.refetch();
     void visits.refetch();
@@ -38,6 +42,11 @@ export default function HealthCardPage() {
         <PageHeader title={t("card.title")} intro={t("card.intro")} />
       </div>
       {error ? <ErrorState error={error} onRetry={retry} /> : null}
+      {copy ? (
+        <div className="mt-8">
+          <SavedCopy copy={copy} />
+        </div>
+      ) : null}
       {!error && (profile.isPending || visits.isPending) ? (
         <Skeleton lines={4} />
       ) : null}
@@ -57,12 +66,11 @@ export default function HealthCardPage() {
           <HealthCard
             name={user.full_name}
             facts={profile.data}
-            // The server sends the oldest first.
-            visits={visits.data
-              .filter((visit) => visit.status === "completed")
-              .reverse()
-              .slice(0, VISITS_SHOWN)}
+            visits={cardVisits(visits.data)}
           />
+          <p className="mt-4 max-w-prose text-sm print:hidden">
+            {t("offline.kept")}
+          </p>
         </>
       ) : null}
     </>

@@ -12,6 +12,7 @@ import {
 import * as api from "../api/client";
 import { queryKeys } from "../api/query";
 import { ApiError, type LoginBody, type User } from "../api/types";
+import { eraseCopy, readCopy } from "../offlineCopy";
 
 interface AuthContextValue {
   user: User | null;
@@ -49,6 +50,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   // Drops everything the last person loaded, so nobody else can see it.
   const setUser = useCallback(
     (user: User | null) => {
+      eraseCopy();
       queryClient.removeQueries({
         predicate: (query) => query.queryKey[0] !== queryKeys.me[0],
       });
@@ -66,6 +68,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return () => api.setSessionEndedHandler(() => undefined);
   }, [setUser]);
 
+  // The session ended while the app was closed, or someone else signed in.
+  const signedIn = me.data;
+  useEffect(() => {
+    if (signedIn === undefined) return;
+    if (signedIn?.id !== readCopy()?.userId) eraseCopy();
+  }, [signedIn]);
+
   const login = useCallback(
     async (body: LoginBody) => {
       await api.login(body);
@@ -78,6 +87,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   // If this fails the person is still signed in, so the screen must say so.
   const logout = useCallback(async () => {
+    // First, so it is gone even when the server cannot be reached.
+    eraseCopy();
     try {
       await api.logout();
     } catch (error) {

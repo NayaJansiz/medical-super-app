@@ -13,6 +13,7 @@ import PageHeader from "../components/PageHeader";
 import { ErrorState, Skeleton } from "../components/states";
 import { useToast } from "../components/Toasts";
 import { useFormat } from "../i18n/format";
+import { updateCopyFacts } from "../offlineCopy";
 
 const FIELDS = [
   "allergies",
@@ -62,6 +63,7 @@ function ProfileForm({ initial }: { initial: Form }) {
     // On failure the boxes keep what was typed, so nothing is lost.
     onSuccess: (profile) => {
       setForm(toForm(profile));
+      updateCopyFacts(profile);
       toast("success", "profile.saved");
     },
   });
