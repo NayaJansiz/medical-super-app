@@ -122,10 +122,10 @@ function PatientHome() {
           <Sharing />
         </section>
         <section className="border-line md:border-s md:ps-10">
-          <h2 className="text-lg font-medium">{t("profile.title")}</h2>
-          <p className="mb-5 mt-1 text-ink-muted">{t("profile.intro")}</p>
-          <Link to="/profile" className={buttonClass("plain")}>
-            {t("home.profileLink")}
+          <h2 className="text-lg font-medium">{t("card.title")}</h2>
+          <p className="mb-5 mt-1 text-ink-muted">{t("card.intro")}</p>
+          <Link to="/card" className={buttonClass("plain")}>
+            {t("card.open")}
           </Link>
         </section>
       </div>

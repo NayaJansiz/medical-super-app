@@ -94,6 +94,16 @@ export const pages: Page[] = [
     component: lazy(() => import("../pages/ProfilePage")),
   },
   {
+    // From Home: a sixth tab is too many for a phone.
+    path: "/card",
+    label: "card.title",
+    shortLabel: "card.title",
+    icon: "file",
+    hidden: true,
+    roles: ["patient"],
+    component: lazy(() => import("../pages/HealthCardPage")),
+  },
+  {
     path: "/consents",
     label: "consents.title",
     shortLabel: "nav.sharing",

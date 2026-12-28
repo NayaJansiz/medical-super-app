@@ -95,14 +95,14 @@ export default function AppShell({ user }: { user: User }) {
   }, [pathname]);
 
   return (
-    <div className="min-h-screen pb-20 lg:flex lg:pb-0">
+    <div className="min-h-screen pb-20 lg:flex lg:pb-0 print:block print:pb-0">
       <a
         href="#main"
         className="sr-only focus:not-sr-only focus:fixed focus:start-4 focus:top-4 focus:z-30 focus:rounded-xl focus:bg-ink focus:px-4 focus:py-3 focus:text-white"
       >
         {t("nav.skip")}
       </a>
-      <header className="flex items-center justify-between gap-1 border-line bg-sand px-4 py-2 lg:sticky lg:top-0 lg:h-screen lg:w-72 lg:shrink-0 lg:flex-col lg:items-stretch lg:justify-start lg:overflow-y-auto lg:border-e lg:px-3.5 lg:py-7">
+      <header className="print:hidden flex items-center justify-between gap-1 border-line bg-sand px-4 py-2 lg:sticky lg:top-0 lg:h-screen lg:w-72 lg:shrink-0 lg:flex-col lg:items-stretch lg:justify-start lg:overflow-y-auto lg:border-e lg:px-3.5 lg:py-7">
         <div className="lg:mb-8 lg:px-3">
           <Brand />
         </div>
@@ -124,7 +124,7 @@ export default function AppShell({ user }: { user: User }) {
           id="main"
           ref={main}
           tabIndex={-1}
-          className="mx-auto max-w-5xl px-4 py-8 sm:px-8 lg:px-12 lg:py-10"
+          className="mx-auto max-w-5xl px-4 py-8 sm:px-8 lg:px-12 lg:py-10 print:max-w-none print:p-0 print:pt-6"
         >
           <ErrorBoundary key={pathname}>
             <Suspense fallback={<Skeleton />}>

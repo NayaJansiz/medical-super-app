@@ -50,7 +50,6 @@
   "home": {
     "welcome": "Welcome, {{name}}",
     "sharingLink": "See or change who has access",
-    "profileLink": "Open my health profile",
     "nothingYet": "There is nothing here for you yet.",
     "nothingYetHint": "Pages for this account type ({{role}}) are still being built.",
     "sharing_zero": "You are not sharing your record with any doctor.",
@@ -96,10 +95,22 @@
       "allergies": "Allergies",
       "surgeries": "Surgeries",
       "medical_history": "Medical history",
-      "medication_history": "Past medications"
+      "medication_history": "Medicines, now and before"
     },
     "intro": "Doctors you share your record with see what you write here.",
     "count": "{{used}} of {{max}} characters"
+  },
+  "card": {
+    "title": "Health card",
+    "intro": "Your allergies, conditions, medicines and visits on one page, in Arabic and English. Show it, print it or save it.",
+    "open": "Open my health card",
+    "print": "Print or save as PDF",
+    "edit": "Change what it says",
+    "updated": "Health information last changed on {{date}}",
+    "date": "{{date}}",
+    "visits": "Latest completed visits",
+    "notRecorded": "Not recorded",
+    "note": "Written by the patient, or by a doctor the patient allowed. \"Not recorded\" means nobody wrote anything here. It does not mean there is nothing to know."
   },
   "consents": {
     "title": "Who can see my record",

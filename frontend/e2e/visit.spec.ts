@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 import ar from "../src/i18n/ar.json" with { type: "json" };
+import en from "../src/i18n/en.json" with { type: "json" };
 import { signIn } from "./people";
 
 test("a visit in Arabic, from booking to payment", async ({ browser }) => {
@@ -93,6 +94,19 @@ test("a visit in Arabic, from booking to payment", async ({ browser }) => {
     await expect(
       patient.getByRole("heading", { name: ar.invoices.paid, exact: true }),
     ).toBeVisible();
+  });
+
+  await test.step("the health card shows it in both languages", async () => {
+    await patient.getByRole("link", { name: ar.nav.profile }).click();
+    await patient.getByLabel(ar.profile.fields.allergies).fill("بنسلين");
+    await patient.getByRole("button", { name: ar.profile.save }).click();
+    await expect(patient.getByText(ar.profile.saved)).toBeVisible();
+    await patient.getByRole("link", { name: ar.nav.home }).click();
+    await patient.getByRole("link", { name: ar.card.open }).click();
+    const card = patient.getByRole("article");
+    await expect(card.getByText("بنسلين")).toBeVisible();
+    await expect(card.getByText(en.profile.fields.allergies)).toBeVisible();
+    await expect(card.getByText(DOCTOR)).toBeVisible();
   });
 
   await test.step("the patient's log shows what the doctor did", async () => {

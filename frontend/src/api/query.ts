@@ -6,6 +6,7 @@ export const queryKeys = {
   me: ["me"] as const,
   registration: ["registration"] as const,
   profile: ["profile"] as const,
+  card: ["card"] as const,
   consents: ["consents"] as const,
   doctors: ["doctors"] as const,
   slots: (doctorId: string) => ["slots", doctorId] as const,

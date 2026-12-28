@@ -31,6 +31,13 @@
     outline: none;
   }
 
+  /* Everything is sized in rem, so this fits more on the page. */
+  @media print {
+    html {
+      font-size: 12px;
+    }
+  }
+
   @media (prefers-reduced-motion: reduce) {
     * {
       animation: none !important;

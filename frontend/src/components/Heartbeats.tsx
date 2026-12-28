@@ -187,7 +187,7 @@ export default function Heartbeats({ horizon = 0.26 }: { horizon?: number }) {
     <canvas
       ref={ref}
       aria-hidden="true"
-      className="pointer-events-none absolute inset-0 h-full w-full"
+      className="pointer-events-none absolute inset-0 h-full w-full print:hidden"
     />
   );
 }
