@@ -220,7 +220,7 @@ Nothing is cut. The work is sequenced into three releases, and each one is somet
 | Release | What a user can do | Data |
 |---|---|---|
 | **v0.1 Care loop** | Register, book, confirm, complete, get an invoice, see who read their record, ask the assistant, all in Arabic or English | Synthetic |
-| **v0.2 Full demo** | Pharmacy, lab, education, dashboards, clinics, email, files, chat and reminders | Synthetic |
+| **v0.2 Full demo** | Carry a health card, share it by QR code, open it without internet; pharmacy, lab, education, dashboards, clinics, email, files, chat and reminders | Synthetic |
 | **v1.0 Real patients** | The same product, after Gate G3 | Real |
 
 ### Done
@@ -258,6 +258,11 @@ Nothing is cut. The work is sequenced into three releases, and each one is somet
 Each backend batch ships with its screen in the next batch, so the backend never runs ahead of the interface again.
 
 - [x] **F4 Pharmacy** (B, M). Search, drug page, alternatives, interaction checker (2-10 drugs); never show a dose unless `dose_guidance` is returned.
+- [ ] **HC1 Health card** (A small + B, M). One page in Arabic and English with allergies, conditions, medicines and visits. Made to show, print or save. Only what the patient or a consented doctor entered, with its date; an empty field says "not recorded", never "none".
+- [ ] **HC2 Share by code** (A+B, M, depends HC1). The patient makes a QR code with an end time (24 hours by default) and can cancel it. Opening it shows the card only, never the whole record, and every opening is in the access log. The code is random, single-purpose and stored hashed. Changes who can see a record, so it needs the other person's approval.
+- [ ] **HC3 Works without internet** (B, M, depends HC1). Installable. The card, medicines and next visit stay readable offline, with "last updated" shown. Saved data is cleared at log out, because phones are shared. Nothing else is cached.
+- [ ] **B6b-1 Readings** (A+B, M, moved up from B6b). Blood pressure, sugar and weight entered by the patient, seen by a consented doctor, with a list for the doctor of patients who need attention. A log nobody acts on showed no clear benefit, so the doctor's list is part of the batch.
+- [ ] **B7a Files** (A, M). First use: photos of old paper records. 5 MB cap, magic-byte check, consent-based access, audit, plus a per-user quota: Neon's free plan has 1 GB, about 200 files at the cap.
 - [ ] **F5 Lab** (B, M). Patient table with flags, lab staff entry and confirm, doctor view with consent.
 - [ ] **F6 Education and quiz** (A small + B, M). Backend: `GET /education/questions?review_status=` for doctor and super_admin, with matrix tests. Screens: courses, lectures, quiz run, review, history, draft and review.
 - [ ] **F7 Dashboards, CSV import, admin audit** (B, M). Role dashboards from `GET /dashboard`; pharmacist import that dry-runs first; admin audit table with filters and pagination.
@@ -265,8 +270,7 @@ Each backend batch ships with its screen in the next batch, so the backend never
 - [ ] **E2 Auth hardening** (A, M). TOTP for staff roles with recovery codes, lockout with backoff, session list and revoke, password policy, force logout, full matrix tests, plus its settings screen.
 - [ ] **B5a Organizations**, then **B5b Scoping** (A, M each). Tables and clinic_admin role; then `organization_id` on doctors and invoices, with cross-clinic access returning 404.
 - [ ] **B6a Chat and notifications** (A, M, depends E1). Appointment-thread messages between the two parties only, rate limited, content never in logs; in-app and email notifications; Web Push with VAPID keys.
-- [ ] **B6b Reminders and readings** (A, M, depends B6a). Medication reminders and adherence log (patient only); glucose, blood pressure and weight readings (patient plus consented doctor). Scheduled jobs need a host that is awake: a free service sleeps, so this depends on DEC1.
-- [ ] **B7a Files** (A, M). 5 MB cap, magic-byte check, consent-based access, audit, plus a per-user quota: Neon's free plan has 1 GB, about 200 files at the cap.
+- [ ] **B6b Reminders** (A, M, depends B6a). Visit reminders first, then medication reminders and adherence log (patient only). Readings moved up to B6b-1. Scheduled jobs need a host that is awake: a free service sleeps, so this depends on DEC1.
 - [ ] **B7b OCR, imaging metadata, branching case** (A, M, depends B7a, DEC1). Tesseract (Arabic and English) and pdfplumber; imaging study metadata; branching cases for students. Measure memory on the real instance first. OCR output is always a draft that lab staff confirm.
 - [ ] **E3 Payments** (A, M, depends DEC5). Staff-confirmed payments with ledger invariant tests (no negative balance, no double pay, void rules). A gateway, if chosen, adds webhook signature checks and idempotency keys.
 - [ ] **R2 Retrieval** (A, M, depends DATA3). Today's corpus is 10 synthetic entries, so vector search has nothing to improve yet. Build it after the first real documents are in: labeled questions first, measure keyword search, and add pgvector only if it beats that.

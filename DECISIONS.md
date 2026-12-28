@@ -58,6 +58,7 @@
 | 2026-12-26 | Sign-up on the live demo is open to anyone for now, without a code; accounts stay marked synthetic. Replaces the invite code of 2026-12-25 | Easier testing while there is no real patient data | Naya |
 | 2026-12-26 | People can choose "doctor" when they sign up to the demo. The server refuses it once hosted accounts are real (Gate G3) | Testing both sides without editing the database; a doctor still sees a record only with the patient's consent | Naya |
 | 2026-12-28 | If the second emergency check gives no clear verdict, the question is not answered. Each question costs two model calls, so the daily default drops from 80 to 40 questions | Not answering is safer than answering an unseen emergency | Claude, for Naya to confirm |
+| 2026-12-28 | v0.2 starts with the health card, sharing it by QR code and offline use, then readings and photos of old papers. Lab, education and dashboards follow | Booking and family files already exist in Syria; the app pages read on 28 Dec do not mention these three. Not checked by using the apps | Naya |
 
 ## Feasibility table (fill on Day 1)
 | Service | Works for us? | Works from Syria? | Free limits | Fallback | Date checked |
