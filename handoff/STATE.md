@@ -23,7 +23,7 @@ Also merged on 26 Dec, outside the plan: open sign-up on the demo (PR 60), "doct
 
 ## Next batch
 Lane A: V1, then R2. The assistant knows only 10 demo topics, so it answers "I do not know" to most questions.
-Lane B: HC3 works without internet, then HC2 share by code.
+Lane B: HC2 share by code, then HC3 works without internet.
 Say in the session log which one you took, so two people do not build the same batch.
 
 ## How the screens look (Naya, 26 Dec)
