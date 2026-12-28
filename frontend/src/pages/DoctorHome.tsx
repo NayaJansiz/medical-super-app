@@ -20,6 +20,10 @@ export default function DoctorHome() {
     queryKey: queryKeys.mySlots,
     queryFn: api.listMySlots,
   });
+  const attention = useQuery({
+    queryKey: queryKeys.attention,
+    queryFn: api.listAttention,
+  });
   const waiting = splitDoctorVisits(visits.data ?? [], now).waiting.length;
   const free = (slots.data ?? []).filter((slot) => !slot.is_booked).length;
 
@@ -73,6 +77,30 @@ export default function DoctorHome() {
           ) : null}
         </section>
       </div>
+      <section className="mt-10 border-t border-line pt-10">
+        {attention.isPending ? <Skeleton lines={1} /> : null}
+        {attention.error ? (
+          <ErrorState
+            error={attention.error}
+            onRetry={() => void attention.refetch()}
+          />
+        ) : null}
+        {attention.data ? (
+          <>
+            <h2
+              className={`mb-5 text-lg font-medium ${attention.data.length ? "text-rose-700" : ""}`}
+            >
+              {t("home.attention", {
+                count: attention.data.length,
+                shown: format.number(attention.data.length),
+              })}
+            </h2>
+            <Link to="/patients" className={buttonClass("plain")}>
+              {t("patients.open")}
+            </Link>
+          </>
+        ) : null}
+      </section>
     </>
   );
 }

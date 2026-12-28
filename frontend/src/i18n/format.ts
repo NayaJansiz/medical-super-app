@@ -15,6 +15,13 @@ export function dateInput(daysFromToday: number): string {
   return `${d.getFullYear()}-${month}-${day}`;
 }
 
+/** Now, for <input type="datetime-local">, in the person's own time zone. */
+export function timeInput(): string {
+  const now = new Date();
+  const pad = (part: number) => String(part).padStart(2, "0");
+  return `${dateInput(0)}T${pad(now.getHours())}:${pad(now.getMinutes())}`;
+}
+
 function nextDay(time: number): Date {
   const date = new Date(time);
   date.setDate(date.getDate() + 1);

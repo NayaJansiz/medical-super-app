@@ -227,6 +227,40 @@
         "title": "AttemptOut",
         "type": "object"
       },
+      "AttentionOut": {
+        "properties": {
+          "patient_id": {
+            "format": "uuid",
+            "title": "Patient Id",
+            "type": "string"
+          },
+          "patient_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Patient Name"
+          },
+          "readings": {
+            "items": {
+              "$ref": "#/components/schemas/ReadingOut"
+            },
+            "title": "Readings",
+            "type": "array"
+          }
+        },
+        "required": [
+          "patient_id",
+          "patient_name",
+          "readings"
+        ],
+        "title": "AttentionOut",
+        "type": "object"
+      },
       "AuditEntryOut": {
         "properties": {
           "action": {
@@ -961,6 +995,16 @@
         "title": "Finding",
         "type": "object"
       },
+      "Flag": {
+        "enum": [
+          "pressure_very_high",
+          "sugar_low",
+          "sugar_very_high",
+          "weight_gain"
+        ],
+        "title": "Flag",
+        "type": "string"
+      },
       "HTTPValidationError": {
         "properties": {
           "detail": {
@@ -1226,6 +1270,15 @@
         ],
         "title": "InvoiceOut",
         "type": "object"
+      },
+      "Kind": {
+        "enum": [
+          "blood_pressure",
+          "blood_sugar",
+          "weight"
+        ],
+        "title": "Kind",
+        "type": "string"
       },
       "LabDashboard": {
         "properties": {
@@ -1582,6 +1635,34 @@
           "confirmed_lab_results"
         ],
         "title": "PatientDashboard",
+        "type": "object"
+      },
+      "PatientReadingsOut": {
+        "properties": {
+          "patient_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Patient Name"
+          },
+          "readings": {
+            "items": {
+              "$ref": "#/components/schemas/ReadingOut"
+            },
+            "title": "Readings",
+            "type": "array"
+          }
+        },
+        "required": [
+          "patient_name",
+          "readings"
+        ],
+        "title": "PatientReadingsOut",
         "type": "object"
       },
       "PaymentOut": {
@@ -2103,6 +2184,93 @@
           "verification_status"
         ],
         "title": "RangeOut",
+        "type": "object"
+      },
+      "ReadingCreate": {
+        "description": "Blood pressure in mmHg, blood sugar in mg/dL, weight in kg.",
+        "properties": {
+          "diastolic": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Diastolic"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/Kind"
+          },
+          "measured_at": {
+            "format": "date-time",
+            "title": "Measured At",
+            "type": "string"
+          },
+          "value": {
+            "title": "Value",
+            "type": "number"
+          }
+        },
+        "required": [
+          "kind",
+          "value",
+          "measured_at"
+        ],
+        "title": "ReadingCreate",
+        "type": "object"
+      },
+      "ReadingOut": {
+        "properties": {
+          "diastolic": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Diastolic"
+          },
+          "flag": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Flag"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/Kind"
+          },
+          "measured_at": {
+            "format": "date-time",
+            "title": "Measured At",
+            "type": "string"
+          },
+          "value": {
+            "title": "Value",
+            "type": "number"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "value",
+          "diastolic",
+          "measured_at",
+          "flag"
+        ],
+        "title": "ReadingOut",
         "type": "object"
       },
       "ReceivedConsentOut": {
@@ -4743,6 +4911,100 @@
         "summary": "Save My Profile"
       }
     },
+    "/api/v1/patients/me/readings": {
+      "get": {
+        "description": "Allowed: patient. The latest 200, newest first.",
+        "operationId": "my_readings_api_v1_patients_me_readings_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ReadingOut"
+                  },
+                  "title": "Response My Readings Api V1 Patients Me Readings Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "My Readings"
+      },
+      "post": {
+        "description": "Allowed: patient, for their own record.",
+        "operationId": "add_reading_api_v1_patients_me_readings_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReadingCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReadingOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Add Reading"
+      }
+    },
+    "/api/v1/patients/me/readings/{reading_id}": {
+      "delete": {
+        "description": "Allowed: the patient who added it.",
+        "operationId": "remove_reading_api_v1_patients_me_readings__reading_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "reading_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Reading Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Remove Reading"
+      }
+    },
     "/api/v1/patients/{patient_id}/lab-results": {
       "get": {
         "description": "Allowed: the owner, or a doctor with an active records:read consent.\nConfirmed results only. Audited.",
@@ -4878,6 +5140,47 @@
         "summary": "Update Profile"
       }
     },
+    "/api/v1/patients/{patient_id}/readings": {
+      "get": {
+        "description": "Allowed: a doctor with an active records:read consent.",
+        "operationId": "read_readings_api_v1_patients__patient_id__readings_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "patient_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Patient Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PatientReadingsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Read Readings"
+      }
+    },
     "/api/v1/payments": {
       "get": {
         "description": "Allowed: doctor. The payments ledger for invoices I issued.",
@@ -4899,6 +5202,29 @@
           }
         },
         "summary": "My Payments"
+      }
+    },
+    "/api/v1/readings/attention": {
+      "get": {
+        "description": "Allowed: doctor. Only patients whose consent is active right now.",
+        "operationId": "readings_attention_api_v1_readings_attention_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/AttentionOut"
+                  },
+                  "title": "Response Readings Attention Api V1 Readings Attention Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Readings Attention"
       }
     },
     "/health": {

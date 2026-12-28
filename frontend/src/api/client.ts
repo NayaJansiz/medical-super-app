@@ -4,6 +4,11 @@ import {
   type Appointment,
   type AssistantReply,
   type AssistantStatus,
+  type Attention,
+  type PatientReadings,
+  type Reading,
+  type ReadingBody,
+  type ReceivedConsent,
   type CardShare,
   type CardShareHours,
   type NewCardShare,
@@ -189,6 +194,39 @@ export function saveMyProfile(body: ProfileBody): Promise<Profile> {
     method: "PUT",
     body: JSON.stringify(body),
   });
+}
+
+export function listReadings(): Promise<Reading[]> {
+  return request<Reading[]>("/patients/me/readings");
+}
+
+export function addReading(body: ReadingBody): Promise<Reading> {
+  return request<Reading>("/patients/me/readings", {
+    method: "POST",
+    body: JSON.stringify(body),
+  });
+}
+
+export function removeReading(id: string): Promise<void> {
+  return request<void>(`/patients/me/readings/${encodeURIComponent(id)}`, {
+    method: "DELETE",
+  });
+}
+
+/** For a doctor, while the patient allows it. */
+export function getPatientReadings(id: string): Promise<PatientReadings> {
+  return request<PatientReadings>(
+    `/patients/${encodeURIComponent(id)}/readings`,
+  );
+}
+
+export function listAttention(): Promise<Attention[]> {
+  return request<Attention[]>("/readings/attention");
+}
+
+/** Patients who share their record with this doctor right now. */
+export function listReceivedConsents(): Promise<ReceivedConsent[]> {
+  return request<ReceivedConsent[]>("/consents/received");
 }
 
 export function listConsents(): Promise<Consent[]> {
