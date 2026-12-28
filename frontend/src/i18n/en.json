@@ -50,6 +50,7 @@
   "home": {
     "welcome": "Welcome, {{name}}",
     "sharingLink": "See or change who has access",
+    "profileLink": "Open my health profile",
     "nothingYet": "There is nothing here for you yet.",
     "nothingYetHint": "Pages for this account type ({{role}}) are still being built.",
     "sharing_zero": "You are not sharing your record with any doctor.",
