@@ -92,12 +92,19 @@ which version is live. The free database can only go back 6 hours.
 | `AI_PROVIDER` | render.yaml | `mock` or `live`. When hosted, `mock` never answers: the assistant says it is unavailable. Home shows the assistant only when it can answer. **Before `live`, run `scripts/emergency_check_eval.py` with the chosen model** and read what it misses |
 | `AI_BASE_URL`, `AI_MODEL`, `AI_API_KEY` | Render secret | The main provider: any OpenAI-style service. The address is the part before `/chat/completions` and starts with `https://`. Free tiers: synthetic data only |
 | `AI_FALLBACK_BASE_URL`, `AI_FALLBACK_MODEL`, `AI_FALLBACK_API_KEY` | Render secret | Optional second provider, asked when the first one fails |
+| `AI_THINKING`, `AI_FALLBACK_THINKING` | optional | `off` asks the model to answer without reasoning first. Use it with Gemma on Cloudflare: about 10 times faster. Leave it empty for a host that does not know the setting |
 | `AI_TIMEOUT_SECONDS` | optional | For the whole question, both providers together. Default 20 |
 | `AI_DAILY_LIMIT`, `AI_DAILY_LIMIT_PER_USER` | optional | Questions that may reach a model per day (UTC), for everyone together and for one person. Defaults 40 and 10. One question takes two calls (emergency check, then answer), so set the first below half of the provider's daily quota |
 | `AI_KILL_SWITCH` | optional | `true` stops every call to a model at once |
 | `PORT` | set by Render | Defaults to 10000 |
 | `FRONTEND_DIST` | Dockerfile | Where the built frontend sits in the image |
 | `DEMO_MEDICINES` | Render, optional | `on` adds the invented, unverified medicines at the next start. Safe to leave on. Turning it off does not remove them. Never added beside real medicines |
+
+Values for Gemma on Cloudflare (chosen 28 Dec): the address is
+`https://api.cloudflare.com/client/v4/accounts/<ACCOUNT_ID>/ai/v1`, the model is
+`@cf/google/gemma-4-26b-a4b-it`, and thinking is `off`. Put the same four values
+in the `AI_FALLBACK_...` settings: about 1 call in 8 hung when tested, and the
+second try answers in time (30 of 30 questions, slowest 6.3 seconds).
 
 ## Free plan behaviour
 As far as I know, Render free web services stop after a period without

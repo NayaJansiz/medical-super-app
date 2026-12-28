@@ -16,7 +16,9 @@ breathing, signs of a stroke, heavy bleeding, fainting or not waking up, a
 seizure, poisoning or too much medicine, a severe allergic reaction, a serious
 injury or burn, a very sick baby, danger in pregnancy.
 Reply `none` if it is a general question, a mild problem, or something that is
-clearly over.
+clearly over. Asking whether a medicine is safe, or whether two can be taken
+together, is a general question unless someone already took too much or feels
+very unwell.
 
 If you are not sure between `none` and another answer, choose the other answer.
 

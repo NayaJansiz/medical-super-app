@@ -2,7 +2,7 @@
 
 Run from the repo root:  uv run python scripts/emergency_check_eval.py
 Settings (AI_BASE_URL, AI_MODEL, AI_API_KEY) come from the environment or .env.
-It makes one call per phrase (32), so check the provider's daily quota first.
+It makes one call per phrase (38), so check the provider's daily quota first.
 Only the invented phrases in backend/tests/golden/dialect_phrases.json are sent.
 """
 

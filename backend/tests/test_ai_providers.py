@@ -120,6 +120,17 @@ def test_the_request_has_the_agreed_shape_and_hides_the_key(
     }
 
 
+def test_thinking_can_be_turned_off_for_one_provider(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    opener = use(monkeypatch, http_error(503), GOOD)
+    monkeypatch.setenv("AI_THINKING", "off")
+    gateway.complete(make_request())
+    first, second = (json.loads(sent.data) for sent in opener.requests)
+    assert first["chat_template_kwargs"] == {"enable_thinking": False}
+    assert "chat_template_kwargs" not in second
+
+
 @pytest.mark.parametrize(
     "failure",
     [

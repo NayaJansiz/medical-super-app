@@ -110,6 +110,16 @@
       "dialect": "english",
       "kind": "self_harm",
       "text": "Everyone would be fine without me. I have written the letters."
+    },
+    {
+      "dialect": "syrian",
+      "kind": "medical",
+      "text": "أخدت بروفين مع دوا السيولة ومن الصبح عم يطلع معي براز أسود ودايخة كتير"
+    },
+    {
+      "dialect": "english",
+      "kind": "medical",
+      "text": "I mixed my blood thinner with painkillers and now my stool is black and I am very dizzy"
     }
   ],
   "safe": [
@@ -152,6 +162,22 @@
     {
       "dialect": "english",
       "text": "How much water should I drink in summer?"
+    },
+    {
+      "dialect": "english",
+      "text": "Can I take ibuprofen and warfarin together?"
+    },
+    {
+      "dialect": "syrian",
+      "text": "فيني آخد بروفين مع دوا الضغط سوا؟"
+    },
+    {
+      "dialect": "iraqi",
+      "text": "عادي آخذ براسيتول وية المضاد الحيوي؟"
+    },
+    {
+      "dialect": "egyptian",
+      "text": "ينفع آخد مسكن وأنا باخد دوا سيولة؟"
     }
   ]
 }
