@@ -7,7 +7,12 @@ import { useFormat } from "../i18n/format";
 import { buttonClass } from "./Button";
 
 /** The other side of a visit: the doctor for a patient, and the reverse. */
-export function VisitWith({ visit }: { visit: Appointment }) {
+export function VisitWith({
+  visit,
+}: {
+  visit: Pick<Appointment, "doctor_name" | "specialty"> &
+    Partial<Pick<Appointment, "patient_name">>;
+}) {
   const { t } = useTranslation();
   const { user } = useAuth();
   if (user?.role === "doctor") {

@@ -1,6 +1,6 @@
 # STATE (the baton). Update at the end of every batch.
 
-Last updated: Sat 26 Dec 2026 · 1076 backend tests pass · 101 frontend tests · 4 browser tests in Arabic · migration head: 0011 · live on Render, deployed by hand.
+Last updated: Mon 28 Dec 2026 · 1158 backend tests pass · 131 frontend tests · 6 browser tests in Arabic · migration head: 0012 · live on Render, deployed by hand.
 Schedule: `handoff/MASTER_PLAN.md`. Nothing is cut.
 Rule: nothing on this board is done until it is merged to `main` and green in CI.
 
@@ -15,15 +15,15 @@ Rule: nothing on this board is done until it is merged to `main` and green in CI
 | R1a | Merged (PR 58). Nadeem has not left a review on it, so a look afterwards is welcome. It has a migration: take a Neon branch before the first deploy. Keep `AI_PROVIDER` on `mock` until R1b is live |
 | R1b | Merged (PR 65) without a review from Nadeem, so a look afterwards is welcome. Measured on the real model: nothing missed. Still needed: native speakers to correct the phrases. Render settings are in docs/DEPLOY.md |
 | V1 | After R1b |
-| HC1, HC2 | Done. HC2 has a migration (0012, one new empty table) |
-| HC3, B6b-1, B7a | To do, first in v0.2 (Naya, 28 Dec) |
+| HC1, HC2, HC3 | Done. HC2 has a migration (0012, one new empty table) and was merged (PR 68) without a review from Nadeem, so a look afterwards is welcome |
+| B6b-1, B7a | To do, first in v0.2 (Naya, 28 Dec) |
 | F5, F6, F7 and the rest of v0.2 | To do, after those |
 
 Also merged on 26 Dec, outside the plan: open sign-up on the demo (PR 60), "doctor" as a choice at sign-up (PR 61), `DEMO_MEDICINES` to load the invented medicines (PR 62).
 
 ## Next batch
 Lane A: V1, then R2. The assistant knows only 10 demo topics, so it answers "I do not know" to most questions.
-Lane B: HC3 works without internet, then B6b-1.
+Lane B: B6b-1 readings, then B7a.
 Say in the session log which one you took, so two people do not build the same batch.
 
 ## How the screens look (Naya, 26 Dec)
@@ -36,6 +36,7 @@ Lab, education, dashboard and CSV import are built (B1 to B3); fields as in `doc
 - Import: multipart field `file`; `dry_run` is a QUERY parameter (`?dry_run=false` to save). CSV columns: brand, active_ingredient, strength, form, source (required); manufacturer, indications, contraindications, dose_guidance (optional). Row numbers count the header as row 1.
 
 ## Session log (newest first)
+2026-12-28 claude R1b, HC1, HC2, HC3
 2026-12-26 claude open sign-up, doctor sign-up, DEMO_MEDICINES, plan and this file brought up to date
 2026-12-26 claude F0a, F0b, F1, F2a, F2b, Q1a, F3, F4, O1a (without Sentry), D2a (not switched on), R1a
 2026-12-25 claude H3 and S1 · 1032 passed, 1 skipped (5 fewer: SESSION_SECRET checks removed) · Postgres tests pass

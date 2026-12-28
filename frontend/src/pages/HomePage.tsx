@@ -11,6 +11,7 @@ import NextVisit from "../components/NextVisit";
 import PageHeader from "../components/PageHeader";
 import { EmptyState, ErrorState, Skeleton } from "../components/states";
 import { useFormat } from "../i18n/format";
+import { useOfflineCopy } from "../useOfflineCopy";
 import { splitVisits } from "../visits";
 import DoctorHome from "./DoctorHome";
 
@@ -104,6 +105,7 @@ function Assistant() {
 
 function PatientHome() {
   const { t } = useTranslation();
+  useOfflineCopy();
   return (
     <>
       <NextVisit

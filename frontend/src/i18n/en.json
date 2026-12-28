@@ -113,6 +113,16 @@
     "notRecorded": "Not recorded",
     "note": "Written by the patient, or by a doctor the patient allowed. \"Not recorded\" means nobody wrote anything here. It does not mean there is nothing to know."
   },
+  "offline": {
+    "title": "Saved on this phone",
+    "saved": "The server cannot be reached. This is the copy saved on this phone on {{time}}. It may have changed since.",
+    "noVisit": "No coming visit was saved.",
+    "kept": "This card and your next visit stay readable on this phone without internet, until you log out.",
+    "erase": "Erase from this phone",
+    "eraseConfirm": "Yes, erase it",
+    "keep": "Keep it",
+    "eraseHint": "If other people use this phone, erase the copy. When the internet is back, log out too."
+  },
   "share": {
     "title": "Share by QR code",
     "intro": "Someone scans the code and sees your health card, without an account. They see only the card, and you can cancel it whenever you want.",

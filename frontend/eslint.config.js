@@ -16,6 +16,15 @@ export default tseslint.config(
   js.configs.recommended,
   ...tseslint.configs.recommended,
   {
+    files: ["service-worker.js"],
+    languageOptions: {
+      globals: {
+        ...globals.serviceworker,
+        __FILES__: "readonly",
+      },
+    },
+  },
+  {
     files: ["src/**/*.{ts,tsx}"],
     extends: [
       reactHooks.configs.flat.recommended,

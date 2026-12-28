@@ -4,6 +4,8 @@ import * as api from "./api/client";
 import { queryKeys } from "./api/query";
 import type { Appointment } from "./api/types";
 
+type Timed = Pick<Appointment, "starts_at" | "ends_at" | "status">;
+
 export function useVisits() {
   return useQuery({
     queryKey: queryKeys.appointments,
@@ -12,9 +14,9 @@ export function useVisits() {
 }
 
 /** Still going to happen, soonest first; and everything else, latest first. */
-export function splitVisits(visits: Appointment[], now: number) {
-  const start = (visit: Appointment) => new Date(visit.starts_at).getTime();
-  const isNext = (visit: Appointment) =>
+export function splitVisits<Visit extends Timed>(visits: Visit[], now: number) {
+  const start = (visit: Visit) => new Date(visit.starts_at).getTime();
+  const isNext = (visit: Visit) =>
     (visit.status === "requested" || visit.status === "confirmed") &&
     new Date(visit.ends_at).getTime() > now;
   return {
