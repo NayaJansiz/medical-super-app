@@ -13,7 +13,7 @@ Rule: nothing on this board is done until it is merged to `main` and green in CI
 | O1a | Request numbers and logs done. Sentry waits for Naya to decide on an account |
 | D2a | Built, not switched on: needs the GitHub secret `RENDER_DEPLOY_HOOK_URL` and one real deploy |
 | R1a | Merged (PR 58). Nadeem has not left a review on it, so a look afterwards is welcome. It has a migration: take a Neon branch before the first deploy. Keep `AI_PROVIDER` on `mock` until R1b is live |
-| R1b | Built, waiting for a real model (DEC2) to measure misses per dialect. Keep `AI_PROVIDER` on `mock` until then |
+| R1b | Built, waiting for a Cloudflare key to measure misses per dialect. Keep `AI_PROVIDER` on `mock` until then |
 | V1 | After R1b |
 | HC1, HC2, HC3, B6b-1, B7a | To do, first in v0.2 (Naya, 28 Dec) |
 | F5, F6, F7 and the rest of v0.2 | To do, after those |
@@ -21,7 +21,7 @@ Rule: nothing on this board is done until it is merged to `main` and green in CI
 Also merged on 26 Dec, outside the plan: open sign-up on the demo (PR 60), "doctor" as a choice at sign-up (PR 61), `DEMO_MEDICINES` to load the invented medicines (PR 62).
 
 ## Next batch
-Lane A: answer DEC2, then run `scripts/emergency_check_eval.py`.
+Lane A: run `scripts/emergency_check_eval.py` on the model chosen in DEC2 (Gemma 4 on Cloudflare).
 Lane B: HC1 Health card, then HC2 and HC3.
 Say in the session log which one you took, so two people do not build the same batch.
 
@@ -56,7 +56,7 @@ REGISTRATION_INVITE_CODE  render:prod  (secret; only used in invite mode)
 DATABASE_URL        render:prod,staging  github:secrets (migrations job uses a service container)  local:.env
 APP_ENV             render:prod,staging  local:.env
 AI_PROVIDER         render:prod,staging  local:.env
-AI_BASE_URL, AI_MODEL, AI_API_KEY  render:prod,staging  local:.env  (wait for DEC2)
+AI_BASE_URL, AI_MODEL, AI_API_KEY  render:prod,staging  local:.env  (Cloudflare Workers AI)
 AI_FALLBACK_BASE_URL, _MODEL, _API_KEY  same, optional
 DATABASE_URL_DIRECT render:prod,staging  local:.env  (Neon direct string, migrations only)
 PORT                render (set by host)
@@ -70,7 +70,6 @@ UPLOAD_MAX_MB       render:prod,staging  local:.env
 
 ## Open decisions (owner: Naya)
 DEC1 Render plan for demo day (default: free, one service, no keep-alive ping) · due before B6b, B7b, D3
-DEC2 AI providers after the feasibility test (default: open model on a provider whose terms allow it; not Gemini) · due before R1a
 DEC3 Email provider that works from your region (default: Resend or Brevo) · due before E1
 DEC4 Data region and legal basis for real patient data (default: synthetic only) · due before G3
 DEC5 Payments: gateway or staff-confirmed manual (default: manual) · due before E3

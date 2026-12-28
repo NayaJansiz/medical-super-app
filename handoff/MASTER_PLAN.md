@@ -42,7 +42,7 @@ Each row is a batch deliverable. "Verify" means check availability, signup, bill
 |---|---|---|---|---|
 | App hosting | Render web service (Docker) | VPS + Docker Compose + Caddy | `APP_ENV=production` | Deploy smoke test hits `/health` and `/api/v1/...` |
 | Database | Neon Postgres, pooled connection string, `sslmode=require` | Render Postgres (paid) or any managed Postgres | `DATABASE_URL` | CI migrations job; staging uses a Neon branch |
-| LLM answers | Decided in DEC2 (terms and region checked first) | One second provider, then an "unavailable" reply. Never the mock when hosted | `AI_PROVIDER`, `GEMINI_API_KEY`, `GROQ_API_KEY`, `OPENROUTER_API_KEY`, `AI_KILL_SWITCH` | Recorded-response contract tests in CI; live smoke test via manual workflow; live golden-set sample sized to the daily quota |
+| LLM answers | Gemma 4 on Cloudflare Workers AI (DEC2) | One second provider, then an "unavailable" reply. Never the mock when hosted | `AI_PROVIDER`, `GEMINI_API_KEY`, `GROQ_API_KEY`, `OPENROUTER_API_KEY`, `AI_KILL_SWITCH` | Recorded-response contract tests in CI; live smoke test via manual workflow; live golden-set sample sized to the daily quota |
 | Embeddings and retrieval | Keyword retrieval (exists today) until a real corpus exists | Embedding API + pgvector, only if it measures better (R2) | `EMBEDDING_PROVIDER`, `HF_API_KEY` or the chosen key | Retrieval recall test on a labeled question set |
 | Transactional email | Resend or Brevo over HTTPS (verify signup from your country) | Another HTTPS API. Not SMTP: Render free blocks those ports | `EMAIL_PROVIDER`, `EMAIL_API_KEY`, `EMAIL_FROM` | Contract tests with recorded responses; live send to a test inbox in the smoke workflow |
 | Push and in-app notifications | Web Push (VAPID keys, free), in-app table | Email only | `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` | Unit tests plus a manual device check |
@@ -199,7 +199,7 @@ Renamed from D1..D8 to DEC1..DEC8, because "D1" also named the deploy batch.
 | ID | Decision | Needed before | Default if undecided |
 |---|---|---|---|
 | DEC1 | Paid hosting for demo week and later | B6b, B7b, D3 | Free, one service, let it sleep; open it a few minutes before a demo |
-| DEC2 | AI provider for the assistant (see the note below) | R1a | An open model on a provider whose terms allow it; Gemini not used for user questions |
+| DEC2 | AI provider for the assistant (see the note below) | R1a | **Answered 28 Dec:** Gemma 4 26B, an open model, on Cloudflare Workers AI (free). To be confirmed by the dialect test |
 | DEC3 | Email provider that accepts signup from your region | E1 | Try Resend and Brevo signup, keep whichever works |
 | DEC4 | Data region and legal basis for real patients | G3 | Synthetic only |
 | DEC5 | Payment gateway or staff-confirmed | E3 | Staff-confirmed |
@@ -207,7 +207,7 @@ Renamed from D1..D8 to DEC1..DEC8, because "D1" also named the deploy batch.
 | DEC7 | Named clinical reviewer. Start looking now, this usually takes longest | G2, G3 | No reviewer, no real data |
 | DEC8 | Domain name | E1 | Render's address |
 
-**DEC2 note.** Gemini's API terms say it may not be used "in clinical practice, to provide medical advice", and that API clients may only be made available to users in an available region. Syria was not on Google's region list when checked. Groq's agreement bars "High Risk Activities" where failure could lead to injury, and requires compliance with export control law. An assistant for patients sits close to all of these, so ask the chosen provider in writing before real users. A working API key is not evidence of permission. Checked again 26 Dec: Groq's agreement also says its models "should not be used for medical, legal, financial, or other professional advice" (4.3).
+**DEC2 note.** Gemini's API terms say it may not be used "in clinical practice, to provide medical advice", and that API clients may only be made available to users in an available region. Syria was not on Google's region list when checked. Groq's agreement bars "High Risk Activities" where failure could lead to injury, and requires compliance with export control law. An assistant for patients sits close to all of these, so ask the chosen provider in writing before real users. A working API key is not evidence of permission. Cloudflare, read 28 Dec: no ban on health information found; its AI policy puts risk checks and human oversight on us when AI supports health decisions, and its agreement forbids protected health information without written consent. So demo data only until Gate G3, and ask in writing before real users. Checked again 26 Dec: Groq's agreement also says its models "should not be used for medical, legal, financial, or other professional advice" (4.3).
 
 ---
 
