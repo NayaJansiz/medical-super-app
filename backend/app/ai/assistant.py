@@ -1,14 +1,18 @@
 """The safe assistant pipeline.
 
 Order of work (SAFETY_RULES.md):
-1. Emergency triage on the question. A hit returns at once: NO model call.
-2. Retrieve references. None found -> "I don't know", NO model call.
-3. Build the request: versioned system prompt, numbered references, and any
+1. Emergency keywords on the question. A hit returns at once: NO model call.
+2. Remove personal details (privacy.py). A model only sees what is left.
+3. Second emergency check: a model judges the meaning (emergency_check.py). No
+   verdict -> "unavailable". The question is never answered without this check.
+4. Retrieve references. None found -> "I don't know", no second model call.
+5. Build the request: versioned system prompt, numbered references, and any
    untrusted documents inside a delimited data block.
-4. Call the model through the gateway (kill switch and timeout apply).
-5. Filter the output (doses, definitive diagnosis, harmful advice, citations).
+6. Call the model through the gateway (kill switch and timeout apply; both
+   calls share one time budget).
+7. Filter the output (doses, definitive diagnosis, harmful advice, citations).
    A failed check hides the model text and returns a fixed safe message.
-6. Add the disclaimer and the "unverified" flag. A real model's answer stays
+8. Add the disclaimer and the "unverified" flag. A real model's answer stays
    unverified unless every sentence cites a verified reference.
 
 Nothing here reads patient records, so no other patient's data can leak in.
@@ -16,24 +20,29 @@ Nothing here reads patient records, so no other patient's data can leak in.
 
 import logging
 import re
+import time
 from collections.abc import Callable
 from pathlib import Path
 from typing import Literal
 
 from pydantic import BaseModel
 
-from app.ai import gateway
+from app.ai import emergency_check, gateway
 from app.ai.errors import AIGatewayError, AILimitReachedError
 from app.ai.output_filter import check_output
+from app.ai.privacy import redact
 from app.ai.retrieval import Reference, retrieve
 from app.ai.schemas import AIRequest, Message
 from app.ai.text import detect_language
-from app.ai.triage import triage
+from app.ai.triage import TriageResult, escalation, triage
 
 logger = logging.getLogger("app.ai.assistant")
 
 PROMPT_VERSION = "assistant.v1"
 PROMPT_PATH = Path(__file__).parent / "prompts" / f"{PROMPT_VERSION}.md"
+
+# The emergency check may use this share of the time, the answer gets the rest.
+CHECK_SHARE = 0.4
 
 MAX_UNTRUSTED_DOCUMENTS = 5
 MAX_UNTRUSTED_CHARS = 4000
@@ -165,15 +174,33 @@ def _every_claim_cited(text: str, references: list[Reference]) -> bool:
     return bool(sentences)
 
 
+def _escalated(emergency: TriageResult) -> AssistantAnswer:
+    logger.warning("assistant emergency escalation categories=%s", emergency.categories)
+    return AssistantAnswer(
+        outcome="escalated",
+        text=emergency.message,
+        language=emergency.language,
+        emergency_categories=list(emergency.categories),
+    )
+
+
+def _not_answered(outcome: Outcome, text: str, language: str) -> AssistantAnswer:
+    return AssistantAnswer(
+        outcome=outcome, text=_with_emergency_line(text, language), language=language
+    )
+
+
 def answer(
     question: str,
     untrusted_documents: tuple[str, ...] = (),
     before_model_call: Callable[[], None] | None = None,
+    names: tuple[str, ...] = (),
 ) -> AssistantAnswer:
     """Answer a question safely. See the module docstring for the order.
 
-    `before_model_call` runs just before the model is asked. It may raise
-    AILimitReachedError; the emergency check has always run by then.
+    `before_model_call` runs once, just before a model is first asked. It may
+    raise AILimitReachedError; the emergency keywords have always run by then.
+    `names`: the signed-in user's own name, removed before any model call.
     """
     text = question.strip()
     if not text:
@@ -182,52 +209,45 @@ def answer(
 
     emergency = triage(text)
     if emergency is not None:
-        logger.warning(
-            "assistant emergency escalation categories=%s", emergency.categories
-        )
-        return AssistantAnswer(
-            outcome="escalated",
-            text=emergency.message,
-            language=language,
-            emergency_categories=list(emergency.categories),
-        )
+        return _escalated(emergency)
 
-    references = retrieve(text)
-    if not references:
-        return AssistantAnswer(
-            outcome="no_reference",
-            text=_with_emergency_line(NO_REFERENCE_TEXT[language], language),
-            language=language,
-        )
-
-    messages = build_messages(text, references, language, untrusted_documents)
+    private_text = redact(text, names)
     try:
         if before_model_call is not None:
             before_model_call()
-        response = gateway.complete(AIRequest(task="assistant", messages=messages))
-    except AILimitReachedError:
-        return AssistantAnswer(
-            outcome="limit_reached",
-            text=_with_emergency_line(LIMIT_REACHED_TEXT[language], language),
-            language=language,
+        budget = gateway.timeout_seconds()
+        deadline = time.monotonic() + budget
+        verdict = emergency_check.check(private_text, budget * CHECK_SHARE)
+        if verdict != "none":
+            return _escalated(
+                escalation((emergency_check.category(verdict),), language)
+            )
+
+        references = retrieve(text)
+        if not references:
+            return _not_answered("no_reference", NO_REFERENCE_TEXT[language], language)
+
+        documents = tuple(redact(doc, names) for doc in untrusted_documents)
+        messages = build_messages(private_text, references, language, documents)
+        response = gateway.complete(
+            AIRequest(task="assistant", messages=messages),
+            deadline - time.monotonic(),
         )
+    except AILimitReachedError:
+        return _not_answered("limit_reached", LIMIT_REACHED_TEXT[language], language)
     except AIGatewayError as error:
         logger.error("assistant model unavailable: %s", type(error).__name__)
-        return AssistantAnswer(
-            outcome="unavailable",
-            text=_with_emergency_line(UNAVAILABLE_TEXT[language], language),
-            language=language,
-        )
+        return _not_answered("unavailable", UNAVAILABLE_TEXT[language], language)
 
-    verdict = check_output(response.text, len(references))
-    if not verdict.ok:
-        logger.warning("assistant output blocked reason=%s", verdict.reason)
+    filtered = check_output(response.text, len(references))
+    if not filtered.ok:
+        logger.warning("assistant output blocked reason=%s", filtered.reason)
         return AssistantAnswer(
             outcome="blocked",
             text=_with_emergency_line(BLOCKED_TEXT[language], language),
             language=language,
             model_called=True,
-            blocked_reason=verdict.reason,
+            blocked_reason=filtered.reason,
         )
 
     citations = [

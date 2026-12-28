@@ -120,6 +120,17 @@ def test_the_request_has_the_agreed_shape_and_hides_the_key(
     }
 
 
+def test_thinking_can_be_turned_off_for_one_provider(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    opener = use(monkeypatch, http_error(503), GOOD)
+    monkeypatch.setenv("AI_THINKING", "off")
+    gateway.complete(make_request())
+    first, second = (json.loads(sent.data) for sent in opener.requests)
+    assert first["chat_template_kwargs"] == {"enable_thinking": False}
+    assert "chat_template_kwargs" not in second
+
+
 @pytest.mark.parametrize(
     "failure",
     [
@@ -318,14 +329,14 @@ def test_real_model_answer_unverified_unless_every_claim_cited(
         is_synthetic=True,
     )
     monkeypatch.setattr("app.ai.assistant.retrieve", lambda _: [reference])
-    use(monkeypatch, reply(text))
+    use(monkeypatch, reply("none"), reply(text))
     result = answer("I have a fever")
     assert result.outcome == "answered"
     assert result.unverified is unverified
 
 
 def test_unsafe_real_model_output_is_blocked(monkeypatch: pytest.MonkeyPatch) -> None:
-    use(monkeypatch, reply("Take 500 mg [1]."))
+    use(monkeypatch, reply("none"), reply("Take 500 mg [1]."))
     assert answer("I have a fever").outcome == "blocked"
 
 

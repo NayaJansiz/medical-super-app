@@ -5,10 +5,14 @@ settings, not code. There are two slots, each with an address, a model and a key
 
 - primary:  AI_BASE_URL, AI_MODEL, AI_API_KEY
 - fallback: AI_FALLBACK_BASE_URL, AI_FALLBACK_MODEL, AI_FALLBACK_API_KEY
+
+AI_THINKING=off (or AI_FALLBACK_THINKING=off) asks an open model to answer
+without reasoning first. That is much faster, but not every host accepts it.
 """
 
 import os
 import re
+from typing import Any
 
 from app.ai.errors import AIConfigError, AIProviderError
 from app.ai.providers.http import post_json, require_env
@@ -33,13 +37,16 @@ class OpenAICompatProvider:
         if not base.startswith("https://"):
             raise AIConfigError(f"{self._prefix}_BASE_URL must start with https://")
         key = require_env(f"{self._prefix}_API_KEY")
+        payload: dict[str, Any] = {
+            "model": require_env(f"{self._prefix}_MODEL"),
+            "messages": [m.model_dump() for m in request.messages],
+        }
+        if os.environ.get(f"{self._prefix}_THINKING", "").strip().lower() == "off":
+            payload["chat_template_kwargs"] = {"enable_thinking": False}
         data = post_json(
             f"{base}/chat/completions",
             {"Authorization": f"Bearer {key}"},
-            {
-                "model": require_env(f"{self._prefix}_MODEL"),
-                "messages": [m.model_dump() for m in request.messages],
-            },
+            payload,
         )
         try:
             choice = data["choices"][0]

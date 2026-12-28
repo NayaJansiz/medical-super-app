@@ -62,7 +62,7 @@ def _kill_switch_on() -> bool:
     return value.strip().lower() in {"true", "1", "yes"}
 
 
-def _timeout_seconds() -> float:
+def timeout_seconds() -> float:
     raw = os.environ.get("AI_TIMEOUT_SECONDS")
     if raw is None or raw.strip() == "":
         return DEFAULT_TIMEOUT_SECONDS
@@ -84,6 +84,15 @@ def _mode() -> str:
             f"Unknown AI_PROVIDER {mode!r}. Known values: {', '.join(MODES)}"
         )
     return mode
+
+
+def is_available() -> bool:
+    """True when a question can get an answer: it says nothing about quotas."""
+    if _kill_switch_on():
+        return False
+    if is_live():
+        return bool(configured_slots())
+    return not is_hosted()
 
 
 def is_live() -> bool:
@@ -145,7 +154,7 @@ def _call_mock(request: AIRequest, timeout: float) -> AIResponse:
 def probe(slot: str, request: AIRequest) -> AIResponse:
     """Call one live provider once: no fallback (feasibility test)."""
     _check_kill_switch(request.task)
-    return _call(OpenAICompatProvider(slot), request, _timeout_seconds())
+    return _call(OpenAICompatProvider(slot), request, timeout_seconds())
 
 
 def _call_live(request: AIRequest, budget: float) -> AIResponse | None:
@@ -178,10 +187,16 @@ def _call_live(request: AIRequest, budget: float) -> AIResponse | None:
     return None
 
 
-def complete(request: AIRequest) -> AIResponse:
-    """Route a request to the configured provider. See the module docstring."""
+def complete(request: AIRequest, timeout: float | None = None) -> AIResponse:
+    """Route a request to the configured provider. See the module docstring.
+
+    `timeout` is for a caller that shares one time budget between requests.
+    """
     _check_kill_switch(request.task)
-    timeout = _timeout_seconds()
+    if timeout is None:
+        timeout = timeout_seconds()
+    if timeout <= 0:
+        raise AITimeoutError("no time left for this request")
     if is_live():
         response = _call_live(request, timeout)
         if response is not None:

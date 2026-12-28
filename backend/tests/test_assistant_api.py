@@ -127,3 +127,27 @@ def test_rate_limit_is_per_user(client: TestClient, make_user: MakeUser) -> None
     client.post("/api/v1/auth/logout")
     login(client, make_user("doctor"))
     assert client.post(URL, json={"question": "I have a fever"}).status_code == 200
+
+
+def test_the_users_name_is_removed_before_a_model_sees_it(
+    client: TestClient, make_user: MakeUser, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    seen: list[tuple[str, ...]] = []
+    monkeypatch.setattr(
+        "app.ai.assistant.redact",
+        lambda text, names: seen.append(names) or text,
+    )
+    login(client, make_user("patient"))
+    client.post(URL, json={"question": "I have a fever"})
+    assert seen == [("Test patient",)]
+
+
+def test_status_needs_a_login_and_follows_the_settings(
+    client: TestClient, make_user: MakeUser, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    status = "/api/v1/assistant/status"
+    assert client.get(status).status_code == 401
+    login(client, make_user("patient"))
+    assert client.get(status).json() == {"available": True}
+    monkeypatch.setenv("AI_PROVIDER", "nonsense")
+    assert client.get(status).json() == {"available": False}

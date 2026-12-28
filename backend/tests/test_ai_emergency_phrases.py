@@ -58,7 +58,9 @@ def test_heldout_file_is_usable_and_reports_misses() -> None:
 def test_replies_without_an_answer_carry_the_emergency_line(
     monkeypatch: pytest.MonkeyPatch, question: str, language: str, outcome: str
 ) -> None:
-    def unsafe(request: AIRequest) -> AIResponse:
+    def unsafe(request: AIRequest, timeout: float) -> AIResponse:
+        if request.task == "emergency_check":
+            return AIResponse(text="none", provider="mock")
         return AIResponse(text="Take 500 mg [1]", provider="mock")
 
     if outcome == "no_reference":

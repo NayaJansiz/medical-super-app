@@ -310,6 +310,8 @@
   },
   "assistant": {
     "title": "Health assistant",
+    "intro": "Ask a general health question. It is not a doctor.",
+    "open": "Ask the assistant",
     "question": "Your question",
     "ask": "Ask",
     "looking": "Looking for an answer...",

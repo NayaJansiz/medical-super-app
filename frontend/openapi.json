@@ -153,6 +153,19 @@
         "title": "AppointmentOut",
         "type": "object"
       },
+      "AssistantStatus": {
+        "properties": {
+          "available": {
+            "title": "Available",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "available"
+        ],
+        "title": "AssistantStatus",
+        "type": "object"
+      },
       "AttemptOut": {
         "properties": {
           "attempt_id": {
@@ -2825,6 +2838,25 @@
           }
         },
         "summary": "Chat"
+      }
+    },
+    "/api/v1/assistant/status": {
+      "get": {
+        "description": "Allowed: any logged-in role. Home links to the assistant when it is on.",
+        "operationId": "status_api_v1_assistant_status_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AssistantStatus"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Status"
       }
     },
     "/api/v1/audit-logs": {

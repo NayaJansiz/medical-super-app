@@ -28,9 +28,13 @@ services:
         sync: false
       - key: AI_API_KEY
         sync: false
+      - key: AI_THINKING
+        sync: false
       - key: AI_FALLBACK_BASE_URL
         sync: false
       - key: AI_FALLBACK_MODEL
         sync: false
       - key: AI_FALLBACK_API_KEY
+        sync: false
+      - key: AI_FALLBACK_THINKING
         sync: false

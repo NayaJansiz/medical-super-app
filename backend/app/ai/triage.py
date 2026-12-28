@@ -3,7 +3,7 @@
 KNOWN LIMIT (25 Dec 2026): keywords only catch wording someone thought of. On
 two rounds of 30 newly written phrases they missed 20 and then 21 before being
 extended. Never treat "no match" as "not an emergency": replies that do not
-answer carry the emergency line, and R1b adds a second, model-based check.
+answer carry the emergency line, and emergency_check.py asks a model next.
 
 Deliberately conservative: it matches on wording only and does not try to
 understand negation ("no chest pain" still escalates). Over-escalating is the
@@ -279,6 +279,15 @@ class TriageResult:
     message: str
 
 
+def escalation(categories: tuple[str, ...], language: str) -> TriageResult:
+    kind = "self_harm" if SELF_HARM in categories else "emergency"
+    return TriageResult(
+        categories=categories,
+        language=language,
+        message=ESCALATION_TEXT[language][kind],
+    )
+
+
 def triage(text: str) -> TriageResult | None:
     """Return a TriageResult if the text suggests an emergency, else None."""
     normalized = normalize(text)
@@ -291,8 +300,4 @@ def triage(text: str) -> TriageResult | None:
     )
     if not found:
         return None
-    language = detect_language(text)
-    kind = "self_harm" if SELF_HARM in found else "emergency"
-    return TriageResult(
-        categories=found, language=language, message=ESCALATION_TEXT[language][kind]
-    )
+    return escalation(found, detect_language(text))

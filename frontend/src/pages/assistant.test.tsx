@@ -160,3 +160,30 @@ test("the assistant is not in the menu until it is switched on", async () => {
   await waitFor(() => expect(screen.getByRole("navigation")).toBeVisible());
   expect(screen.queryByRole("link", { name: /assistant/i })).toBeNull();
 });
+
+test.each([
+  [true, 1],
+  [false, 0],
+])(
+  "Home links to it only when it can answer (%s)",
+  async (available, links) => {
+    const server = fakeServer({
+      ...signedIn,
+      "GET /assistant/status": { status: 200, body: { available } },
+      "GET /consents": { status: 200, body: [] },
+      "GET /appointments?limit=200&offset=0": { status: 200, body: [] },
+    });
+    renderApp("/");
+    await waitFor(() =>
+      expect(server.calls.map((call) => call.key)).toContain(
+        "GET /assistant/status",
+      ),
+    );
+    await screen.findByRole("link", { name: "Open medicines" });
+    await waitFor(() =>
+      expect(
+        screen.queryAllByRole("link", { name: "Ask the assistant" }),
+      ).toHaveLength(links),
+    );
+  },
+);
