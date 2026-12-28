@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { lazy, Suspense, type ReactNode } from "react";
 import { Navigate, Route, Routes, useLocation } from "react-router-dom";
 
 import { useAuth } from "./auth/AuthContext";
@@ -7,6 +7,9 @@ import AppShell from "./layout/AppShell";
 import { pagesFor } from "./layout/pages";
 import LoginPage from "./pages/LoginPage";
 import RegisterPage from "./pages/RegisterPage";
+import { SHARED_CARD_PATH } from "./sharedCard";
+
+const SharedCardPage = lazy(() => import("./pages/SharedCardPage"));
 
 function SignedInOnly() {
   const { user } = useAuth();
@@ -29,6 +32,16 @@ function SignedOutOnly({ children }: { children: ReactNode }) {
 
 export default function App() {
   const { user, loading, error, retry } = useAuth();
+  const { pathname } = useLocation();
+
+  // For people without an account, so it does not wait to know who is here.
+  if (pathname === SHARED_CARD_PATH) {
+    return (
+      <Suspense fallback={<Skeleton />}>
+        <SharedCardPage />
+      </Suspense>
+    );
+  }
 
   // Until we know who is signed in, show neither the app nor the login page.
   if (loading || error) {

@@ -60,6 +60,7 @@
 | 2026-12-28 | If the second emergency check gives no clear verdict, the question is not answered. Each question costs two model calls, so the daily default drops from 80 to 40 questions | Not answering is safer than answering an unseen emergency | Claude, for Naya to confirm |
 | 2026-12-28 | The assistant uses Gemma 4 26B on Cloudflare Workers AI (DEC2). It passed the dialect test. Its reasoning is off (`AI_THINKING`), and the backup is a second try of the same model | Naya asked for any model that is fast, accurate and free. Free every day (10,000 units), prompts are not kept or used for training, and no ban on health information was found in the terms | Naya asked, Claude chose |
 | 2026-12-28 | v0.2 starts with the health card, sharing it by QR code and offline use, then readings and photos of old papers. Lab, education and dashboards follow | Booking and family files already exist in Syria; the app pages read on 28 Dec do not mention these three. Not checked by using the apps | Naya |
+| 2026-12-28 | A health card code works for 1 hour, 24 hours (default) or 7 days, at most 5 at a time, and can be opened 60 times an hour. The link carries the code after "#". Openings are logged under the code's own number, because the reader has no account | The code never reaches a server log, and one code cannot flood the access log | Claude, for Naya and Nadeem to confirm |
 
 ## Feasibility table (fill on Day 1)
 | Service | Works for us? | Works from Syria? | Free limits | Fallback | Date checked |

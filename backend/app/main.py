@@ -11,6 +11,7 @@ from app.modules.assistant.router import router as assistant_router
 from app.modules.audit.router import router as audit_router
 from app.modules.auth.router import router as auth_router
 from app.modules.billing.router import router as billing_router
+from app.modules.cards.router import router as cards_router
 from app.modules.care.appointments_router import router as appointments_router
 from app.modules.care.router import router as care_router
 from app.modules.dashboard.router import router as dashboard_router
@@ -25,6 +26,7 @@ install_hardening(app)
 install_observability(app)
 app.include_router(auth_router)
 app.include_router(records_router)
+app.include_router(cards_router)
 app.include_router(billing_router)
 app.include_router(care_router)
 app.include_router(pharmacy_router)

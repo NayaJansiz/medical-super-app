@@ -33,6 +33,10 @@ export default function AccessLogPage() {
     return i18n.exists(key) ? t(key) : t("access.actions.other");
   };
 
+  // Whoever opens a shared card has no account, so there is no name to show.
+  const unnamed = (action: string) =>
+    action === "card.open" ? t("access.codeHolder") : t("access.unknown");
+
   return (
     <>
       <PageHeader title={t("access.title")} intro={t("access.intro")} />
@@ -47,12 +51,16 @@ export default function AccessLogPage() {
         {entries.map((entry) => (
           <li key={entry.id} className="py-4">
             <p className="font-medium">
-              <bdi>{entry.actor_name ?? t("access.unknown")}</bdi>
+              <bdi>{entry.actor_name ?? unnamed(entry.action)}</bdi>
             </p>
             <p>{describe(entry.action)}</p>
             {entry.outcome === "denied" ? (
               <p className="text-sm font-medium text-rose-700">
-                {t("access.denied")}
+                {t(
+                  entry.action === "card.open"
+                    ? "access.codeEnded"
+                    : "access.denied",
+                )}
               </p>
             ) : null}
             <p className="text-sm text-ink-muted">

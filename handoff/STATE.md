@@ -15,15 +15,15 @@ Rule: nothing on this board is done until it is merged to `main` and green in CI
 | R1a | Merged (PR 58). Nadeem has not left a review on it, so a look afterwards is welcome. It has a migration: take a Neon branch before the first deploy. Keep `AI_PROVIDER` on `mock` until R1b is live |
 | R1b | Merged (PR 65) without a review from Nadeem, so a look afterwards is welcome. Measured on the real model: nothing missed. Still needed: native speakers to correct the phrases. Render settings are in docs/DEPLOY.md |
 | V1 | After R1b |
-| HC1 | Done |
-| HC2, HC3, B6b-1, B7a | To do, first in v0.2 (Naya, 28 Dec) |
+| HC1, HC2 | Done. HC2 has a migration (0012, one new empty table) |
+| HC3, B6b-1, B7a | To do, first in v0.2 (Naya, 28 Dec) |
 | F5, F6, F7 and the rest of v0.2 | To do, after those |
 
 Also merged on 26 Dec, outside the plan: open sign-up on the demo (PR 60), "doctor" as a choice at sign-up (PR 61), `DEMO_MEDICINES` to load the invented medicines (PR 62).
 
 ## Next batch
 Lane A: V1, then R2. The assistant knows only 10 demo topics, so it answers "I do not know" to most questions.
-Lane B: HC2 share by code, then HC3 works without internet.
+Lane B: HC3 works without internet, then B6b-1.
 Say in the session log which one you took, so two people do not build the same batch.
 
 ## How the screens look (Naya, 26 Dec)

@@ -28,6 +28,11 @@ export type Finding = Schemas["Finding"];
 export type InteractionResult = Schemas["InteractionResult"];
 export type AssistantReply = Schemas["ChatResponse"];
 export type AssistantStatus = Schemas["AssistantStatus"];
+export type CardShare = Schemas["CardShareOut"];
+export type NewCardShare = Schemas["NewCardShareOut"];
+export type CardShareHours = NonNullable<Schemas["CardShareCreate"]["hours"]>;
+export type CardVisit = Schemas["CardVisit"];
+export type SharedCard = Schemas["SharedCardOut"];
 export type GrantConsentBody = Schemas["ConsentCreate"];
 
 // The error shape comes from app/core/errors.py; it is not in the schema.
