@@ -67,7 +67,10 @@
     "free_one": "You have 1 free time to book.",
     "free_other": "You have {{shown}} free times to book.",
     "answer": "Answer requests",
-    "openTimes": "Add or remove times"
+    "openTimes": "Add or remove times",
+    "attention_zero": "No patient has a reading that needs attention.",
+    "attention_one": "1 patient has a reading that needs attention.",
+    "attention_other": "{{shown}} patients have readings that need attention."
   },
   "validation": {
     "required": "This field is required.",
@@ -285,6 +288,8 @@
       "invoice_read": "Invoice",
       "invoice_pay": "Invoice, recording a payment",
       "card_open": "Health card",
+      "reading_read": "Blood pressure, sugar and weight",
+      "reading_attention": "Readings that need attention",
       "other": "Another part of the record"
     },
     "codeHolder": "Someone with your QR code",
@@ -445,5 +450,65 @@
     "heading": "What are you taking together?",
     "start": "Search below and add 2 to 10 medicines.",
     "oneMore": "Add one more to check them."
+  },
+  "readings": {
+    "title": "My readings",
+    "intro": "Write down your blood pressure, sugar and weight. Doctors you share your record with can see them.",
+    "open": "Open my readings",
+    "add": "Add a reading",
+    "kind": "What did you measure?",
+    "kinds": {
+      "blood_pressure": "Blood pressure",
+      "blood_sugar": "Blood sugar",
+      "weight": "Weight"
+    },
+    "units": {
+      "blood_pressure": "mmHg",
+      "blood_sugar": "mg/dL",
+      "weight": "kg"
+    },
+    "value": "{{kind}} ({{unit}})",
+    "upper": "Upper number (mmHg)",
+    "lower": "Lower number (mmHg)",
+    "when": "When?",
+    "save": "Save",
+    "saved": "Reading saved.",
+    "list": "Earlier readings",
+    "empty": "No readings yet.",
+    "remove": "Remove",
+    "removeConfirm": "Yes, remove it",
+    "keep": "Keep it",
+    "removed": "Reading removed.",
+    "note": "No red mark does not mean a reading is normal. The marks follow general limits that no clinician has reviewed for this app yet.",
+    "notWatched": "Nobody watches this page all the time. Do not wait for your doctor to see it here.",
+    "flags": {
+      "pressure_very_high": "Very high blood pressure",
+      "sugar_low": "Low blood sugar",
+      "sugar_very_high": "Very high blood sugar",
+      "weight_gain": "More than 2 kg gained in 3 days"
+    },
+    "advice": {
+      "pressure_very_high": "Rest for a few minutes and measure again. With chest pain, trouble breathing, weakness or numbness, or trouble seeing or speaking, go to the emergency department now. If it stays this high without these signs, contact a doctor today.",
+      "sugar_low": "Have about 15 grams of sugar now, such as half a cup of juice, and measure again after 15 minutes. Someone who is not fully awake or cannot swallow must not be given food or drink: go to the emergency department now.",
+      "sugar_very_high": "Measure again. If it stays this high, contact a doctor today. With vomiting, stomach pain, fast breathing, sleepiness or confusion, go to the emergency department now.",
+      "weight_gain": "This can mean the body is holding water. If you have a heart problem, or swollen legs, contact a doctor today. If breathing is hard, go to the emergency department now."
+    },
+    "errors": {
+      "profile": "Save your health profile first.",
+      "invalid": "Check the numbers and the time. Blood sugar is in mg/dL."
+    }
+  },
+  "patients": {
+    "title": "Patients' readings",
+    "intro": "Blood pressure, sugar and weight from patients who share their record with you.",
+    "open": "See patients' readings",
+    "attention": "Need attention",
+    "attentionHint": "Readings from the last 14 days that crossed a general limit.",
+    "none": "No reading from the last 14 days crossed a limit.",
+    "all": "Everyone who shares with you",
+    "allNone": "No patient shares their record with you now.",
+    "until": "Shared until {{date}}",
+    "empty": "This patient has written no readings.",
+    "gone": "You can no longer see this patient's readings. They may have ended the access."
   }
 }

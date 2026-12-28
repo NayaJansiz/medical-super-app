@@ -32,6 +32,12 @@ export type CardShare = Schemas["CardShareOut"];
 export type NewCardShare = Schemas["NewCardShareOut"];
 export type CardShareHours = NonNullable<Schemas["CardShareCreate"]["hours"]>;
 export type CardVisit = Schemas["CardVisit"];
+export type Reading = Schemas["ReadingOut"];
+export type ReadingKind = Schemas["Kind"];
+export type ReadingBody = Schemas["ReadingCreate"];
+export type PatientReadings = Schemas["PatientReadingsOut"];
+export type Attention = Schemas["AttentionOut"];
+export type ReceivedConsent = Schemas["ReceivedConsentOut"];
 export type SharedCard = Schemas["SharedCardOut"];
 export type GrantConsentBody = Schemas["ConsentCreate"];
 

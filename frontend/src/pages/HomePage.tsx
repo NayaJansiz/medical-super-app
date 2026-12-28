@@ -71,6 +71,19 @@ function Sharing() {
   );
 }
 
+function Readings() {
+  const { t } = useTranslation();
+  return (
+    <section className="border-line md:border-s md:ps-10">
+      <h2 className="text-lg font-medium">{t("readings.title")}</h2>
+      <p className="mb-5 mt-1 text-ink-muted">{t("readings.intro")}</p>
+      <Link to="/readings" className={buttonClass("plain")}>
+        {t("readings.open")}
+      </Link>
+    </section>
+  );
+}
+
 function Medicines() {
   const { t } = useTranslation();
   return (
@@ -93,7 +106,7 @@ function Assistant() {
   // Nothing to show while it is off or unknown: this is an extra, not a need.
   if (!available.data) return null;
   return (
-    <section className="border-line md:border-s md:ps-10">
+    <section className="mt-10 border-t border-line pt-10">
       <h2 className="text-lg font-medium">{t("assistant.title")}</h2>
       <p className="mb-5 mt-1 text-ink-muted">{t("assistant.intro")}</p>
       <Link to="/assistant" className={buttonClass("plain")}>
@@ -135,8 +148,9 @@ function PatientHome() {
         <div className="md:pe-10">
           <Medicines />
         </div>
-        <Assistant />
+        <Readings />
       </div>
+      <Assistant />
     </>
   );
 }

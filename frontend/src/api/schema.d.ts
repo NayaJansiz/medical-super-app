@@ -984,6 +984,50 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/patients/me/readings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * My Readings
+         * @description Allowed: patient. The latest 200, newest first.
+         */
+        get: operations["my_readings_api_v1_patients_me_readings_get"];
+        put?: never;
+        /**
+         * Add Reading
+         * @description Allowed: patient, for their own record.
+         */
+        post: operations["add_reading_api_v1_patients_me_readings_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/patients/me/readings/{reading_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Remove Reading
+         * @description Allowed: the patient who added it.
+         */
+        delete: operations["remove_reading_api_v1_patients_me_readings__reading_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/patients/{patient_id}/lab-results": {
         parameters: {
             query?: never;
@@ -1029,6 +1073,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/patients/{patient_id}/readings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read Readings
+         * @description Allowed: a doctor with an active records:read consent.
+         */
+        get: operations["read_readings_api_v1_patients__patient_id__readings_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/payments": {
         parameters: {
             query?: never;
@@ -1041,6 +1105,26 @@ export interface paths {
          * @description Allowed: doctor. The payments ledger for invoices I issued.
          */
         get: operations["my_payments_api_v1_payments_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/readings/attention": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Readings Attention
+         * @description Allowed: doctor. Only patients whose consent is active right now.
+         */
+        get: operations["readings_attention_api_v1_readings_attention_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1194,6 +1278,18 @@ export interface components {
             submitted_at: string | null;
             /** Total */
             total: number;
+        };
+        /** AttentionOut */
+        AttentionOut: {
+            /**
+             * Patient Id
+             * Format: uuid
+             */
+            patient_id: string;
+            /** Patient Name */
+            patient_name: string | null;
+            /** Readings */
+            readings: components["schemas"]["ReadingOut"][];
         };
         /** AuditEntryOut */
         AuditEntryOut: {
@@ -1504,6 +1600,11 @@ export interface components {
              */
             verification_status: "verified" | "unverified";
         };
+        /**
+         * Flag
+         * @enum {string}
+         */
+        Flag: "pressure_very_high" | "sugar_low" | "sugar_very_high" | "weight_gain";
         /** HTTPValidationError */
         HTTPValidationError: {
             /** Detail */
@@ -1607,6 +1708,11 @@ export interface components {
              */
             status: "issued" | "paid";
         };
+        /**
+         * Kind
+         * @enum {string}
+         */
+        Kind: "blood_pressure" | "blood_sugar" | "weight";
         /** LabDashboard */
         LabDashboard: {
             /** Awaiting Confirmation */
@@ -1774,6 +1880,13 @@ export interface components {
             unpaid_invoices: number;
             /** Upcoming Appointments */
             upcoming_appointments: number;
+        };
+        /** PatientReadingsOut */
+        PatientReadingsOut: {
+            /** Patient Name */
+            patient_name: string | null;
+            /** Readings */
+            readings: components["schemas"]["ReadingOut"][];
         };
         /** PaymentOut */
         PaymentOut: {
@@ -1975,6 +2088,41 @@ export interface components {
             source: string;
             /** Verification Status */
             verification_status: string;
+        };
+        /**
+         * ReadingCreate
+         * @description Blood pressure in mmHg, blood sugar in mg/dL, weight in kg.
+         */
+        ReadingCreate: {
+            /** Diastolic */
+            diastolic?: number | null;
+            kind: components["schemas"]["Kind"];
+            /**
+             * Measured At
+             * Format: date-time
+             */
+            measured_at: string;
+            /** Value */
+            value: number;
+        };
+        /** ReadingOut */
+        ReadingOut: {
+            /** Diastolic */
+            diastolic: number | null;
+            flag: components["schemas"]["Flag"] | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            kind: components["schemas"]["Kind"];
+            /**
+             * Measured At
+             * Format: date-time
+             */
+            measured_at: string;
+            /** Value */
+            value: number;
         };
         /** ReceivedConsentOut */
         ReceivedConsentOut: {
@@ -3786,6 +3934,88 @@ export interface operations {
             };
         };
     };
+    my_readings_api_v1_patients_me_readings_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReadingOut"][];
+                };
+            };
+        };
+    };
+    add_reading_api_v1_patients_me_readings_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReadingCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReadingOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    remove_reading_api_v1_patients_me_readings__reading_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                reading_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     patient_lab_results_api_v1_patients__patient_id__lab_results_get: {
         parameters: {
             query?: never;
@@ -3883,6 +4113,37 @@ export interface operations {
             };
         };
     };
+    read_readings_api_v1_patients__patient_id__readings_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                patient_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PatientReadingsOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     my_payments_api_v1_payments_get: {
         parameters: {
             query?: never;
@@ -3899,6 +4160,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PaymentOut"][];
+                };
+            };
+        };
+    };
+    readings_attention_api_v1_readings_attention_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AttentionOut"][];
                 };
             };
         };

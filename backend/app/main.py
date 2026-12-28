@@ -18,6 +18,7 @@ from app.modules.dashboard.router import router as dashboard_router
 from app.modules.education.router import router as education_router
 from app.modules.lab.router import router as lab_router
 from app.modules.pharmacy.router import router as pharmacy_router
+from app.modules.readings.router import router as readings_router
 from app.modules.records.router import router as records_router
 
 app = FastAPI(title="Medical Records API", version="0.1.0")
@@ -26,6 +27,7 @@ install_hardening(app)
 install_observability(app)
 app.include_router(auth_router)
 app.include_router(records_router)
+app.include_router(readings_router)
 app.include_router(cards_router)
 app.include_router(billing_router)
 app.include_router(care_router)
