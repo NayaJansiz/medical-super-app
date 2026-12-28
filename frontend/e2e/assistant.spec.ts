@@ -7,7 +7,7 @@ test("the assistant in Arabic: every example is answered, an emergency comes fir
   browser,
 }) => {
   const page = await signIn(browser, "patient");
-  await page.goto("/assistant");
+  await page.getByRole("link", { name: ar.assistant.open }).click();
   const box = page.getByLabel(ar.assistant.question);
 
   for (const question of Object.values(ar.assistant.example)) {

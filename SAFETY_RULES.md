@@ -17,6 +17,9 @@
 
 ## System rules
 - Emergency keyword triage runs BEFORE any model call.
+- A second check asks a model about every question the keywords let through. It
+  can add an emergency, never remove one. No clear verdict: no answer.
+- Personal details are removed before any model call (app/ai/privacy.py).
 - Any dose or interaction without a verified source shows "unverified".
 - Never present unverified content as fact.
 - Context building for the AI respects consent: no other patient's data.

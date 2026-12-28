@@ -27,6 +27,7 @@ export type Drug = Schemas["DrugOut"];
 export type Finding = Schemas["Finding"];
 export type InteractionResult = Schemas["InteractionResult"];
 export type AssistantReply = Schemas["ChatResponse"];
+export type AssistantStatus = Schemas["AssistantStatus"];
 export type GrantConsentBody = Schemas["ConsentCreate"];
 
 // The error shape comes from app/core/errors.py; it is not in the schema.

@@ -318,14 +318,14 @@ def test_real_model_answer_unverified_unless_every_claim_cited(
         is_synthetic=True,
     )
     monkeypatch.setattr("app.ai.assistant.retrieve", lambda _: [reference])
-    use(monkeypatch, reply(text))
+    use(monkeypatch, reply("none"), reply(text))
     result = answer("I have a fever")
     assert result.outcome == "answered"
     assert result.unverified is unverified
 
 
 def test_unsafe_real_model_output_is_blocked(monkeypatch: pytest.MonkeyPatch) -> None:
-    use(monkeypatch, reply("Take 500 mg [1]."))
+    use(monkeypatch, reply("none"), reply("Take 500 mg [1]."))
     assert answer("I have a fever").outcome == "blocked"
 
 

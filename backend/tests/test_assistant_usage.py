@@ -34,6 +34,8 @@ def live(monkeypatch: pytest.MonkeyPatch) -> Iterator[list[AIRequest]]:
 
     def complete(request: AIRequest, budget: float) -> AIResponse:
         asked.append(request)
+        if request.task == "emergency_check":
+            return AIResponse(text="none", provider="primary")
         return AIResponse(text="Rest helps [1].", provider="primary")
 
     monkeypatch.setattr(gateway, "_call_live", complete)
@@ -63,7 +65,8 @@ def test_one_person_cannot_use_more_than_their_share(
         "answered",
         "limit_reached",
     ]
-    assert len(live) == 2
+    # Two questions, each with an emergency check and an answer.
+    assert len(live) == 4
     rows = [r.detail for r in audit_rows(engine) if r.action == "assistant.chat"]
     assert rows[-1] == "limit_reached"
 
@@ -106,7 +109,6 @@ def test_questions_that_reach_no_model_are_free(
 ) -> None:
     login(client, make_user("patient"))
     ask(client, {"question": "I have chest pain"})
-    ask(client, {"question": "What is the capital of France?"})
     monkeypatch.setenv("AI_PROVIDER", "mock")
     ask(client)
     with Session(engine) as db:

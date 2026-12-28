@@ -57,6 +57,7 @@
 | 2026-12-26 | One main provider and one fallback, both set by address, model and key; the separate Groq and Gemini code is removed. Replaces the four-step order of 2026-12-16 | MASTER_PLAN version 2 (R1a). Both services can still be used through the same settings | Claude, for Naya to confirm |
 | 2026-12-26 | Sign-up on the live demo is open to anyone for now, without a code; accounts stay marked synthetic. Replaces the invite code of 2026-12-25 | Easier testing while there is no real patient data | Naya |
 | 2026-12-26 | People can choose "doctor" when they sign up to the demo. The server refuses it once hosted accounts are real (Gate G3) | Testing both sides without editing the database; a doctor still sees a record only with the patient's consent | Naya |
+| 2026-12-28 | If the second emergency check gives no clear verdict, the question is not answered. Each question costs two model calls, so the daily default drops from 80 to 40 questions | Not answering is safer than answering an unseen emergency | Claude, for Naya to confirm |
 
 ## Feasibility table (fill on Day 1)
 | Service | Works for us? | Works from Syria? | Free limits | Fallback | Date checked |

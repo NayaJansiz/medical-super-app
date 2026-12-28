@@ -13,14 +13,14 @@ Rule: nothing on this board is done until it is merged to `main` and green in CI
 | O1a | Request numbers and logs done. Sentry waits for Naya to decide on an account |
 | D2a | Built, not switched on: needs the GitHub secret `RENDER_DEPLOY_HOOK_URL` and one real deploy |
 | R1a | Merged (PR 58). Nadeem has not left a review on it, so a look afterwards is welcome. It has a migration: take a Neon branch before the first deploy. Keep `AI_PROVIDER` on `mock` until R1b is live |
-| R1b | Next in lane A |
+| R1b | Built, waiting for a real model (DEC2) to measure misses per dialect. Keep `AI_PROVIDER` on `mock` until then |
 | V1 | After R1b |
 | F5, F6, F7 and the rest of v0.2 | To do |
 
 Also merged on 26 Dec, outside the plan: open sign-up on the demo (PR 60), "doctor" as a choice at sign-up (PR 61), `DEMO_MEDICINES` to load the invented medicines (PR 62).
 
 ## Next batch
-Lane A: R1b.
+Lane A: answer DEC2, then run `scripts/emergency_check_eval.py`.
 Lane B: F5 Lab.
 Say in the session log which one you took, so two people do not build the same batch.
 

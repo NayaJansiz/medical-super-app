@@ -4,7 +4,7 @@ Allowed: any logged-in user. The assistant never reads patient records, so it
 needs no consent check. Each call writes one audit row (action
 assistant.chat, outcome in `detail`). The question text is NOT stored.
 A small per-user rate limit and two daily limits (usage.py) protect the model
-budget. The emergency check runs before the daily limits, never after them.
+budget. The emergency keywords run before the daily limits, never after them.
 """
 
 import time
@@ -15,7 +15,9 @@ from typing import Annotated
 from fastapi import APIRouter
 from pydantic import BaseModel, StringConstraints
 
+from app.ai import gateway
 from app.ai.assistant import Citation, answer
+from app.ai.errors import AIGatewayError
 from app.core.errors import AppError
 from app.modules.assistant.usage import count_question
 from app.modules.audit import service as audit
@@ -61,6 +63,20 @@ class ChatResponse(BaseModel):
     emergency_categories: list[str]
 
 
+class AssistantStatus(BaseModel):
+    available: bool
+
+
+@router.get("/assistant/status", response_model=AssistantStatus)
+def status(user: CurrentUser) -> AssistantStatus:
+    """Allowed: any logged-in role. Home links to the assistant when it is on."""
+    try:
+        available = gateway.is_available()
+    except AIGatewayError:
+        available = False
+    return AssistantStatus(available=available)
+
+
 @router.post("/assistant/chat", response_model=ChatResponse)
 def chat(payload: ChatRequest, user: CurrentUser, db: DbSession) -> ChatResponse:
     """Allowed: any logged-in role. See the module docstring."""
@@ -68,7 +84,9 @@ def chat(payload: ChatRequest, user: CurrentUser, db: DbSession) -> ChatResponse
     # Read now: counting commits, and that would load the user again.
     user_id = user.id
     result = answer(
-        payload.question, before_model_call=lambda: count_question(db, user_id)
+        payload.question,
+        before_model_call=lambda: count_question(db, user_id),
+        names=(user.full_name,),
     )
     detail: str = result.outcome
     if result.emergency_categories:

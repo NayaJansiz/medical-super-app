@@ -146,8 +146,7 @@ export const pages: Page[] = [
     component: lazy(() => import("../pages/DrugPage")),
   },
   {
-    // Not linked from anywhere yet: the assistant is not switched on for
-    // users until R1b's second emergency check is live.
+    // Home links here, only while the server says a model can answer.
     path: "/assistant",
     label: "assistant.title",
     shortLabel: "assistant.title",

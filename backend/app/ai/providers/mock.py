@@ -7,6 +7,8 @@ from app.ai.schemas import AIRequest, AIResponse
 CANNED_RESPONSES: dict[str, str] = {
     "chat": "This is a mock chat response.",
     "summarize": "This is a mock summary.",
+    # The mock judges nothing. A hosted site never uses it.
+    "emergency_check": "none",
 }
 DEFAULT_RESPONSE = "This is a mock response."
 

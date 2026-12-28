@@ -17,9 +17,14 @@ class SpyProvider:
     """Records calls and replies with whatever `reply` says."""
 
     reply = "Rest and fluids help [1]."
+    verdict = "none"
     calls: list[AIRequest] = []
+    checks: list[AIRequest] = []
 
     def complete(self, request: AIRequest) -> AIResponse:
+        if request.task == "emergency_check":
+            type(self).checks.append(request)
+            return AIResponse(text=type(self).verdict, provider="mock")
         type(self).calls.append(request)
         return AIResponse(text=type(self).reply, provider="mock")
 
@@ -29,6 +34,8 @@ def env(monkeypatch: pytest.MonkeyPatch) -> type[SpyProvider]:
     for var in ("AI_PROVIDER", "AI_KILL_SWITCH", "AI_TIMEOUT_SECONDS"):
         monkeypatch.delenv(var, raising=False)
     SpyProvider.calls = []
+    SpyProvider.checks = []
+    SpyProvider.verdict = "none"
     SpyProvider.reply = "Rest and fluids help [1]."
     monkeypatch.setattr(gateway, "MockProvider", SpyProvider)
     return SpyProvider
@@ -59,6 +66,7 @@ def test_emergency_never_calls_the_model(env: type[SpyProvider], question: str) 
     assert result.outcome == "escalated"
     assert result.model_called is False
     assert env.calls == []
+    assert env.checks == []
 
 
 def test_no_reference_never_calls_the_model(env: type[SpyProvider]) -> None:

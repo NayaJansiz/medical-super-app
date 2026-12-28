@@ -3,6 +3,7 @@ import {
   type AccessEntry,
   type Appointment,
   type AssistantReply,
+  type AssistantStatus,
   type Doctor,
   type DoctorProfile,
   type Drug,
@@ -314,6 +315,10 @@ export function listAccessLog(offset: number): Promise<AccessEntry[]> {
   return request<AccessEntry[]>(
     `/audit-logs/me?others_only=true&limit=${ACCESS_LOG_PAGE}&offset=${offset}`,
   );
+}
+
+export async function assistantAvailable(): Promise<boolean> {
+  return (await request<AssistantStatus>("/assistant/status")).available;
 }
 
 export function askAssistant(question: string): Promise<AssistantReply> {
