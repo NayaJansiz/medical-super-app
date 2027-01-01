@@ -6,6 +6,7 @@ import {
   useState,
   type FormEvent,
   type KeyboardEvent,
+  type ReactNode,
 } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -13,6 +14,7 @@ import * as api from "../api/client";
 import { errorKey } from "../api/errors";
 import type { AssistantReply } from "../api/types";
 import { useAuth } from "../auth/AuthContext";
+import AssistantStep from "../components/AssistantStep";
 import Button from "../components/Button";
 import NightPanel, { bigType } from "../components/NightPanel";
 import RecordChoice from "../components/RecordChoice";
@@ -24,6 +26,7 @@ import { usePageTitle } from "../components/usePageTitle";
 const MAX_QUESTION = 1000;
 // The server looks back this far.
 const MAX_HISTORY = 4;
+const QUESTIONS = ["fever", "sleep", "throat"];
 
 interface Turn {
   id: number;
@@ -62,26 +65,48 @@ function EmergencyBanner({ reply }: { reply: AssistantReply }) {
   );
 }
 
-/** What the assistant wants to know, then the line about emergencies. */
-function QuestionBack({ reply }: { reply: AssistantReply }) {
+/**
+ * What the assistant wants to know, then the line about emergencies. The
+ * children follow the language of the screen, like every button.
+ */
+function QuestionBack({
+  reply,
+  children,
+}: {
+  reply: AssistantReply;
+  children?: ReactNode;
+}) {
   const [question, ...rest] = reply.text.split("\n\n");
+  const language = {
+    lang: reply.language,
+    dir: reply.language === "ar" ? "rtl" : "ltr",
+  };
   return (
-    <div
-      lang={reply.language}
-      dir={reply.language === "ar" ? "rtl" : "ltr"}
-      className="max-w-prose text-start"
-    >
-      <p className="text-2xl leading-relaxed">{question}</p>
-      <p className="mt-4 text-ink-muted">{rest.join(" ")}</p>
+    <div className="max-w-prose">
+      <p {...language} className="text-start text-2xl leading-relaxed">
+        {question}
+      </p>
+      {children}
+      <p {...language} className="mt-4 text-start text-ink-muted">
+        {rest.join(" ")}
+      </p>
     </div>
   );
 }
 
-function Answer({ reply }: { reply: AssistantReply }) {
+function Answer({ reply, latest }: { reply: AssistantReply; latest: boolean }) {
   const { t } = useTranslation();
   // An emergency is shown above, once. A fixed refusal has nothing to verify.
   if (reply.outcome === "escalated") return <p>{t("assistant.seeAbove")}</p>;
   if (reply.outcome === "asked") return <QuestionBack reply={reply} />;
+  if (reply.action)
+    return (
+      <QuestionBack reply={reply}>
+        <div className="my-6">
+          <AssistantStep step={reply.action} open={latest} />
+        </div>
+      </QuestionBack>
+    );
   if (reply.outcome !== "answered")
     return (
       <>
@@ -281,7 +306,7 @@ export default function AssistantPage() {
             >
               {turn.question}
             </h2>
-            <Answer reply={turn.reply} />
+            <Answer reply={turn.reply} latest={turn === latest} />
           </li>
         ))}
       </ul>
@@ -306,7 +331,10 @@ export default function AssistantPage() {
           aria-label={t("assistant.examples")}
           className="mt-6 divide-y divide-line"
         >
-          {["fever", "sleep", "throat"].map((topic) => (
+          {(user?.role === "patient"
+            ? ["pressure", "doctor", ...QUESTIONS]
+            : QUESTIONS
+          ).map((topic) => (
             <li key={topic}>
               <button
                 type="button"

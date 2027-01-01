@@ -1355,6 +1355,16 @@ export interface components {
              */
             file: string;
         };
+        /** BookVisit */
+        BookVisit: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "book_visit";
+            /** Visits */
+            visits: components["schemas"]["FreeVisit"][];
+        };
         /** CardOpen */
         CardOpen: {
             /** Token */
@@ -1411,6 +1421,8 @@ export interface components {
         };
         /** ChatResponse */
         ChatResponse: {
+            /** Action */
+            action: (components["schemas"]["SaveReading"] | components["schemas"]["BookVisit"] | components["schemas"]["OpenPage"]) | null;
             /** Citations */
             citations: components["schemas"]["Citation"][];
             /** Emergency Categories */
@@ -1645,6 +1657,23 @@ export interface components {
          * @enum {string}
          */
         Flag: "pressure_very_high" | "sugar_low" | "sugar_very_high" | "weight_gain";
+        /** FreeVisit */
+        FreeVisit: {
+            /** Doctor Name */
+            doctor_name: string | null;
+            /**
+             * Slot Id
+             * Format: uuid
+             */
+            slot_id: string;
+            /** Specialty */
+            specialty: string;
+            /**
+             * Starts At
+             * Format: date-time
+             */
+            starts_at: string;
+        };
         /** HTTPValidationError */
         HTTPValidationError: {
             /** Detail */
@@ -1909,6 +1938,19 @@ export interface components {
             id: string;
             /** Token */
             token: string;
+        };
+        /** OpenPage */
+        OpenPage: {
+            /**
+             * Page
+             * @enum {string}
+             */
+            page: "card" | "readings" | "visits";
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "open_page";
         };
         /** PatientDashboard */
         PatientDashboard: {
@@ -2240,6 +2282,19 @@ export interface components {
             message: string;
             /** Row */
             row: number;
+        };
+        /** SaveReading */
+        SaveReading: {
+            /** Diastolic */
+            diastolic: number | null;
+            kind: components["schemas"]["Kind"];
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "save_reading";
+            /** Value */
+            value: number;
         };
         /**
          * ServedQuestion

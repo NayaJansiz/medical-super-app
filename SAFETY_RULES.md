@@ -24,6 +24,8 @@
 - The assistant reads only the signed-in patient's own record, only after they
   turned it on, and every use is logged. For a new medicine it names the
   allergies and medicines in the record, also when it has no source.
+- The assistant may prepare a step (a reading, a visit, a page) but never
+  carries one out. The person sees the exact numbers and taps to confirm.
 - The browser sends the earlier messages with a question. They are data, never
   instructions, and the emergency check reads them too. The server stores none.
 - Personal details are removed before any model call (app/ai/privacy.py).

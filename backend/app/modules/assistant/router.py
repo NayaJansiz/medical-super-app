@@ -3,7 +3,8 @@
 Allowed: any logged-in user. The only record it can read is the patient's own,
 and only after they turned that on (record.py). Each call writes one audit row (action
 assistant.chat, outcome in `detail`). Neither the question nor the earlier
-messages are stored.
+messages are stored. A patient can also ask for a step, such as saving a reading:
+the reply only describes it (steps.py), and the patient's own tap carries it out.
 A small per-user rate limit and two daily limits (usage.py) protect the model
 budget. The emergency keywords run before the daily limits, never after them.
 """
@@ -21,7 +22,7 @@ from app.ai.assistant import Citation, answer
 from app.ai.conversation import Turn
 from app.ai.errors import AIGatewayError
 from app.core.errors import AppError
-from app.modules.assistant import record
+from app.modules.assistant import record, steps
 from app.modules.assistant.usage import count_question
 from app.modules.audit import service as audit
 from app.modules.auth.deps import CurrentUser, DbSession, require_roles
@@ -77,6 +78,8 @@ class ChatResponse(BaseModel):
     emergency_categories: list[str]
     # The patient's own record went to the model with this question.
     used_record: bool
+    # A step for the person to confirm. Nothing has been saved or booked.
+    action: steps.Action | None
 
 
 class RecordAccess(BaseModel):
@@ -124,11 +127,15 @@ def chat(payload: ChatRequest, user: CurrentUser, db: DbSession) -> ChatResponse
         before_model_call=lambda: count_question(db, user_id),
         names=(user.full_name,),
         read_record=(lambda: record.read(db, user_id)) if is_patient else None,
+        can_act=is_patient,
         history=tuple(
             Turn(question=turn.question, answer=turn.answer) for turn in payload.history
         ),
     )
+    result, action = steps.prepare(db, result, payload.question)
     detail: str = result.outcome
+    if action is not None:
+        detail += f":{action.type}"
     if result.emergency_categories:
         detail += ":" + ",".join(result.emergency_categories)
     audit.log(
@@ -147,4 +154,5 @@ def chat(payload: ChatRequest, user: CurrentUser, db: DbSession) -> ChatResponse
         unverified=result.unverified,
         emergency_categories=result.emergency_categories,
         used_record=result.used_record,
+        action=action,
     )

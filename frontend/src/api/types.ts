@@ -27,6 +27,8 @@ export type Drug = Schemas["DrugOut"];
 export type Finding = Schemas["Finding"];
 export type InteractionResult = Schemas["InteractionResult"];
 export type AssistantReply = Schemas["ChatResponse"];
+/** What the assistant prepared for one tap. */
+export type AssistantStep = NonNullable<AssistantReply["action"]>;
 export type AssistantStatus = Schemas["AssistantStatus"];
 export type RecordAccess = Schemas["RecordAccess"];
 export type CardShare = Schemas["CardShareOut"];

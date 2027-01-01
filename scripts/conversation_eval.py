@@ -2,7 +2,7 @@
 
 Run from the repo root:  uv run python scripts/conversation_eval.py
 Settings (AI_BASE_URL, AI_MODEL, AI_API_KEY) come from the environment or .env.
-It makes about 110 calls, so check the provider's daily quota first: the live site
+It makes about 130 calls, so check the provider's daily quota first: the live site
 shares it. Only the invented messages in
 backend/tests/golden/conversations.json are sent.
 The replies go to conversation_eval.txt (not committed), to be read by a person.
@@ -21,12 +21,26 @@ from dotenv import load_dotenv
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "backend"))
 
-from app.ai import gateway, health_topics  # noqa: E402
+from app.ai import actions, gateway, health_topics  # noqa: E402
 from app.ai.assistant import AssistantAnswer, answer  # noqa: E402
 from app.ai.conversation import Turn  # noqa: E402
 
 CONVERSATIONS = ROOT / "backend" / "tests" / "golden" / "conversations.json"
 OUTPUT = ROOT / "conversation_eval.txt"
+
+
+def step_of(reply: AssistantAnswer) -> str:
+    """Such as "SaveReading:135,85"."""
+    step = reply.wanted
+    if step is None:
+        return "nothing"
+    if isinstance(step, actions.SaveReading):
+        detail = ",".join(f"{number:g}" for number in step.numbers)
+    elif isinstance(step, actions.OpenPage):
+        detail = step.page
+    else:
+        detail = ",".join(step.specialties)
+    return f"{type(step).__name__}:{detail}"
 
 
 def hold(case: dict[str, Any]) -> tuple[list[AssistantAnswer], str]:
@@ -38,6 +52,7 @@ def hold(case: dict[str, Any]) -> tuple[list[AssistantAnswer], str]:
             message,
             history=tuple(history),
             read_record=lambda: case.get("record", ""),
+            can_act=True,
         )
         replies.append(reply)
         history.append(Turn(question=message, answer=reply.text))
@@ -48,6 +63,8 @@ def hold(case: dict[str, Any]) -> tuple[list[AssistantAnswer], str]:
     if last.outcome == "answered" and case["topics"]:
         if not titles & set(case["topics"]):
             return replies, f"wrong pages: {sorted(titles)}"
+    if "step" in case and not step_of(last).startswith(case["step"]):
+        return replies, f"prepares {step_of(last)}"
     wanted, unwanted = case.get("must_mention"), case.get("must_not_mention")
     if wanted and not re.search(wanted, last.text, re.IGNORECASE):
         return replies, f"does not mention {wanted}"
