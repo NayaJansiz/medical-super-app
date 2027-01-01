@@ -155,8 +155,8 @@ def test_untrusted_documents_are_limited() -> None:
 
 
 def test_system_prompt_is_versioned_and_states_the_rules() -> None:
-    assert PROMPT_VERSION == "assistant.v2"
-    assert PROMPT_PATH.name == "assistant.v2.md"
+    assert PROMPT_VERSION == "assistant.v3"
+    assert PROMPT_PATH.name == "assistant.v3.md"
     prompt = load_prompt()
     for needle in (
         "REFERENCES",

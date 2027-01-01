@@ -56,7 +56,67 @@ test("an answer shows its sources and that no clinician reviewed it", async () =
   expect(screen.getByLabelText("Your question")).toHaveValue("");
   expect(server.calls[server.calls.length - 1].body).toEqual({
     question: "What helps with a fever?",
+    history: [],
   });
+});
+
+test("the next question carries the conversation, which reads from top to bottom", async () => {
+  const server = fakeServer({
+    ...signedIn,
+    [CHAT]: { status: 200, body: answered },
+  });
+  renderApp("/assistant");
+  await ask("What helps with a fever?");
+  await screen.findByText(answered.text);
+  const second = { ...answered, text: "Children need more rest. [1]" };
+  server.replies[CHAT] = { status: 200, body: second };
+  await ask("And for children?");
+  const later = await screen.findByText(second.text);
+
+  expect(server.calls[server.calls.length - 1].body).toEqual({
+    question: "And for children?",
+    history: [{ question: "What helps with a fever?", answer: answered.text }],
+  });
+  const earlier = screen.getByText(answered.text);
+  const box = screen.getByLabelText("Your question");
+  for (const [above, below] of [
+    [earlier, later],
+    [later, box],
+  ])
+    expect(
+      above.compareDocumentPosition(below) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+});
+
+test("starting over forgets the conversation", async () => {
+  const server = fakeServer({
+    ...signedIn,
+    [CHAT]: { status: 200, body: answered },
+  });
+  renderApp("/assistant");
+  await ask("Fever?");
+  await screen.findByText(answered.text);
+  await userEvent.click(screen.getByRole("button", { name: "Start over" }));
+  await ask("Cough?");
+  await screen.findByText(answered.text);
+  expect(server.calls[server.calls.length - 1].body).toMatchObject({
+    history: [],
+  });
+});
+
+test("when the assistant asks back, its question comes first and has no label", async () => {
+  const body = {
+    ...answered,
+    outcome: "asked",
+    text: "Since when?\n\nIf this is an emergency, call.",
+    citations: [],
+  };
+  fakeServer({ ...signedIn, [CHAT]: { status: 200, body } });
+  renderApp("/assistant");
+  await ask("My belly hurts");
+  expect(await screen.findByText("Since when?")).toBeVisible();
+  expect(screen.getByText("If this is an emergency, call.")).toBeVisible();
+  expect(screen.queryByText("Not reviewed by a clinician")).toBeNull();
 });
 
 test("a source without a page is not a link", async () => {

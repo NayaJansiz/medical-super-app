@@ -20,6 +20,8 @@ import { usePageTitle } from "../components/usePageTitle";
 
 // The server accepts at most this many characters.
 const MAX_QUESTION = 1000;
+// The server looks back this far.
+const MAX_HISTORY = 4;
 
 interface Turn {
   id: number;
@@ -58,10 +60,26 @@ function EmergencyBanner({ reply }: { reply: AssistantReply }) {
   );
 }
 
+/** What the assistant wants to know, then the line about emergencies. */
+function QuestionBack({ reply }: { reply: AssistantReply }) {
+  const [question, ...rest] = reply.text.split("\n\n");
+  return (
+    <div
+      lang={reply.language}
+      dir={reply.language === "ar" ? "rtl" : "ltr"}
+      className="max-w-prose text-start"
+    >
+      <p className="text-2xl leading-relaxed">{question}</p>
+      <p className="mt-4 text-ink-muted">{rest.join(" ")}</p>
+    </div>
+  );
+}
+
 function Answer({ reply }: { reply: AssistantReply }) {
   const { t } = useTranslation();
   // An emergency is shown above, once. A fixed refusal has nothing to verify.
   if (reply.outcome === "escalated") return <p>{t("assistant.seeAbove")}</p>;
+  if (reply.outcome === "asked") return <QuestionBack reply={reply} />;
   if (reply.outcome !== "answered") return <ReplyText reply={reply} />;
   return (
     <>
@@ -100,7 +118,7 @@ function Answer({ reply }: { reply: AssistantReply }) {
 }
 
 /**
- * Questions and answers are kept in memory only: leaving the page or signing
+ * The conversation is kept in memory only, and sent along with each question: leaving the page or signing
  * out forgets them.
  */
 export default function AssistantPage() {
@@ -112,11 +130,18 @@ export default function AssistantPage() {
   const box = useRef<HTMLTextAreaElement>(null);
 
   const ask = useMutation({
-    mutationFn: api.askAssistant,
+    mutationFn: (asked: string) =>
+      api.askAssistant(
+        asked,
+        turns.slice(-MAX_HISTORY).map((turn) => ({
+          question: turn.question,
+          answer: turn.reply.text,
+        })),
+      ),
     onSuccess: (reply, asked) => {
       setTurns((before) => [
-        { id: before.length, question: asked, reply },
         ...before,
+        { id: before.length, question: asked, reply },
       ]);
       setQuestion("");
     },
@@ -157,62 +182,101 @@ export default function AssistantPage() {
   };
 
   const started = turns.length > 0 || ask.isPending;
+  const latest = turns[turns.length - 1];
 
-  return (
-    <>
-      {emergency ? <EmergencyBanner reply={emergency.reply} /> : null}
-      <NightPanel compact={started} busy={ask.isPending}>
+  // The new answer starts at the top of the screen, ready to read.
+  const list = useRef<HTMLUListElement>(null);
+  useEffect(() => {
+    if (!latest || latest.reply.outcome === "escalated") return;
+    list.current?.lastElementChild?.scrollIntoView?.({ block: "start" });
+  }, [latest]);
+
+  const panel = (
+    <NightPanel compact={started} busy={ask.isPending}>
+      {!started ? (
         <div className="relative">
-          <h1
-            className={
-              started
-                ? "text-2xl font-medium tracking-tight rtl:tracking-normal"
-                : bigType
-            }
-          >
-            {t("assistant.heading")}
-          </h1>
+          <h1 className={bigType}>{t("assistant.heading")}</h1>
           <p id={`${boxId}-hint`} className="mt-3 max-w-md text-night-muted">
             {t("assistant.hint")}
           </p>
         </div>
-        <form
-          onSubmit={handleSubmit}
-          className="relative flex max-w-2xl flex-col gap-3 sm:flex-row sm:items-end"
+      ) : null}
+      <form
+        onSubmit={handleSubmit}
+        className="relative flex max-w-2xl flex-col gap-3 sm:flex-row sm:items-end"
+      >
+        <label htmlFor={boxId} className="sr-only">
+          {t("assistant.question")}
+        </label>
+        <textarea
+          ref={box}
+          id={boxId}
+          dir="auto"
+          rows={2}
+          maxLength={MAX_QUESTION}
+          enterKeyHint="send"
+          aria-describedby={started ? undefined : `${boxId}-hint`}
+          placeholder={started ? t("assistant.continue") : undefined}
+          className="min-h-12 w-full resize-none rounded-xl bg-paper px-4 py-3 text-lg text-ink placeholder:text-ink-muted"
+          value={question}
+          readOnly={ask.isPending}
+          onChange={(event) => setQuestion(event.target.value)}
+          onKeyDown={handleKey}
+        />
+        <Button
+          type="submit"
+          variant="light"
+          className="shrink-0"
+          disabled={ask.isPending}
         >
-          <label htmlFor={boxId} className="sr-only">
-            {t("assistant.question")}
-          </label>
-          <textarea
-            ref={box}
-            id={boxId}
-            dir="auto"
-            rows={2}
-            maxLength={MAX_QUESTION}
-            enterKeyHint="send"
-            aria-describedby={`${boxId}-hint`}
-            className="min-h-12 w-full resize-none rounded-xl bg-paper px-4 py-3 text-lg text-ink"
-            value={question}
-            readOnly={ask.isPending}
-            onChange={(event) => setQuestion(event.target.value)}
-            onKeyDown={handleKey}
-          />
-          <Button
-            type="submit"
-            variant="light"
-            className="shrink-0"
-            disabled={ask.isPending}
-          >
-            {t("assistant.ask")}
-          </Button>
-        </form>
-      </NightPanel>
+          {t("assistant.ask")}
+        </Button>
+      </form>
+    </NightPanel>
+  );
 
-      <p role="status" className={ask.isPending ? "mt-8 text-lg" : ""}>
+  return (
+    <>
+      {emergency ? <EmergencyBanner reply={emergency.reply} /> : null}
+      {started ? (
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h1 className="text-2xl font-medium tracking-tight rtl:tracking-normal">
+            {t("assistant.title")}
+          </h1>
+          {turns.length > 0 ? (
+            <Button variant="plain" onClick={startOver}>
+              {t("assistant.startOver")}
+            </Button>
+          ) : null}
+        </div>
+      ) : (
+        panel
+      )}
+
+      <ul
+        ref={list}
+        aria-live="polite"
+        aria-label={t("assistant.answers")}
+        className="divide-y divide-line"
+      >
+        {turns.map((turn) => (
+          <li key={turn.id} className="scroll-mt-4 py-8">
+            <h2
+              dir="auto"
+              className="mb-4 max-w-2xl whitespace-pre-line break-words text-start text-2xl font-medium tracking-tight sm:text-3xl rtl:tracking-normal"
+            >
+              {turn.question}
+            </h2>
+            <Answer reply={turn.reply} />
+          </li>
+        ))}
+      </ul>
+
+      <p role="status" className={ask.isPending ? "my-8 text-lg" : ""}>
         {ask.isPending ? t("assistant.looking") : null}
       </p>
       {ask.error ? (
-        <div className="mt-6">
+        <div className="my-6">
           <Notice tone="error">
             <p>{t(errorKey(ask.error, { RATE_LIMITED: "assistant.limit" }))}</p>
             {/* The emergency check runs on the server, so it did not run. */}
@@ -220,6 +284,7 @@ export default function AssistantPage() {
           </Notice>
         </div>
       ) : null}
+      {started ? panel : null}
 
       {!started ? (
         <ul
@@ -238,29 +303,6 @@ export default function AssistantPage() {
             </li>
           ))}
         </ul>
-      ) : null}
-
-      <ul
-        aria-live="polite"
-        aria-label={t("assistant.answers")}
-        className="mt-2 divide-y divide-line"
-      >
-        {turns.map((turn) => (
-          <li key={turn.id} className="py-8">
-            <h2
-              dir="auto"
-              className="mb-4 max-w-2xl whitespace-pre-line break-words text-start text-2xl font-medium tracking-tight sm:text-3xl rtl:tracking-normal"
-            >
-              {turn.question}
-            </h2>
-            <Answer reply={turn.reply} />
-          </li>
-        ))}
-      </ul>
-      {turns.length > 0 ? (
-        <Button variant="plain" onClick={startOver}>
-          {t("assistant.startOver")}
-        </Button>
       ) : null}
     </>
   );

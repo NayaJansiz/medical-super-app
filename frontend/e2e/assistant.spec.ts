@@ -20,6 +20,19 @@ test("the assistant in Arabic: every example is answered, an emergency comes fir
     await page.getByRole("button", { name: ar.assistant.startOver }).click();
   }
 
+  await box.fill("عندي حرارة");
+  await page.getByRole("button", { name: ar.assistant.ask }).click();
+  await expect(page.getByRole("heading", { name: "عندي حرارة" })).toBeVisible();
+  // This means nothing without the message before it.
+  await box.fill("وشو كمان؟");
+  await page.getByRole("button", { name: ar.assistant.ask }).click();
+  await expect(
+    page.getByRole("list", { name: ar.assistant.sources }),
+  ).toHaveCount(2);
+  await expect(
+    page.getByRole("heading", { name: "وشو كمان؟" }),
+  ).toBeInViewport();
+
   await box.fill("عندي ألم بالصدر ومو قادر اتنفس");
   await page.getByRole("button", { name: ar.assistant.ask }).click();
   const banner = page.getByRole("alert");

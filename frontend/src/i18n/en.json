@@ -385,7 +385,8 @@
       "sleep": "How can I sleep better?",
       "throat": "What can I do for a sore throat?"
     },
-    "answers": "Answers, newest first",
+    "answers": "Conversation",
+    "continue": "Answer or ask more",
     "sources": "Sources",
     "startOver": "Start over",
     "emergency": "This may be an emergency",

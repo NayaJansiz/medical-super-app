@@ -457,6 +457,15 @@
       },
       "ChatRequest": {
         "properties": {
+          "history": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/EarlierTurn"
+            },
+            "maxItems": 20,
+            "title": "History",
+            "type": "array"
+          },
           "question": {
             "maxLength": 1000,
             "minLength": 1,
@@ -952,6 +961,26 @@
           "verification_status"
         ],
         "title": "DrugSummary",
+        "type": "object"
+      },
+      "EarlierTurn": {
+        "properties": {
+          "answer": {
+            "maxLength": 8000,
+            "title": "Answer",
+            "type": "string"
+          },
+          "question": {
+            "maxLength": 1000,
+            "title": "Question",
+            "type": "string"
+          }
+        },
+        "required": [
+          "question",
+          "answer"
+        ],
+        "title": "EarlierTurn",
         "type": "object"
       },
       "EmptyDashboard": {

@@ -151,3 +151,30 @@ def test_status_needs_a_login_and_follows_the_settings(
     assert client.get(status).json() == {"available": True}
     monkeypatch.setenv("AI_PROVIDER", "nonsense")
     assert client.get(status).json() == {"available": False}
+
+
+def test_the_conversation_can_be_sent_along(
+    client: TestClient, make_user: MakeUser
+) -> None:
+    login(client, make_user("patient"))
+    history = [{"question": "I have a fever", "answer": "Rest [1]."}]
+    body = {"question": "and what else?", "history": history}
+    response = client.post(URL, json=body)
+    assert response.json()["citations"][0]["id"] == "fever"
+
+
+@pytest.mark.parametrize(
+    "history",
+    [
+        [{"question": "q", "answer": "a"}] * 21,
+        [{"question": "q" * 1001, "answer": "a"}],
+        [{"question": "q", "answer": "a" * 8001}],
+        [{"question": "q"}],
+    ],
+)
+def test_a_conversation_has_limits(
+    client: TestClient, make_user: MakeUser, history: list[dict[str, str]]
+) -> None:
+    login(client, make_user("patient"))
+    response = client.post(URL, json={"question": "q", "history": history})
+    assert response.status_code == 400
