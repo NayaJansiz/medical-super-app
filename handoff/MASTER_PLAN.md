@@ -279,7 +279,7 @@ Each backend batch ships with its screen in the next batch, so the backend never
 - [x] **R6 It does things** (A+B, M). Save a reading, find a free visit, show the health card. The person confirms every action with one tap.
 - [x] **R7 It sees** (A+B, M). A photo of a lab report: read it, show what is out of range, explain it. Always a draft that the person checks.
 - [ ] **R8 It listens** (A+B, M). Voice in dialect. Measure the speech model on real Syrian speech first.
-- [ ] **R9 Ready for the doctor** (A+B, S, depends R5). One page: the story, the readings, what to ask.
+- [x] **R9 Ready for the doctor** (A+B, S, depends R5). One page: the story, the readings, what to ask.
 - [ ] **R3 AI evaluation** (A, M, depends R1b). Golden set of 150+. CI runs it on recorded answers. The nightly live run is a rotating sample that fits the provider's daily quota; the full live run happens before each release.
 - [ ] **Q2 Performance and accessibility** (B, M). Lighthouse 90+ on the main flows, bundle budget, RTL screenshots, axe checks.
 - [ ] **Q5 Break-it session** (A+B, M). Wrong ids, role swaps, huge bodies, Arabic and emoji input, double submits. Every finding gets a failing test, then a fix.

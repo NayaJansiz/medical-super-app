@@ -434,6 +434,21 @@
       "result_above": "{{name}} {{value}} {{unit}} (above the printed range, {{range}})",
       "tooMany": "This is too much for one question. Remove some lines and ask about them later."
     },
+    "doctor": {
+      "offer": "Going to a doctor?",
+      "about": "Turn this conversation into one page: what you feel, what to ask, and your health record.",
+      "make": "Make the page",
+      "writing": "Writing...",
+      "back": "Back to the conversation",
+      "title": "For my doctor",
+      "story": "What I feel",
+      "questions": "What I want to ask",
+      "record": "From my health record",
+      "hint": "Read it and correct what is not right. It is not saved, so print it or save it as a PDF.",
+      "nothing": "There is nothing about your health to write down yet.",
+      "unavailable": "The page could not be written right now. Try again later.",
+      "note": "Written by the patient with the help of an app, from their own words. It is not a medical opinion. \"Not recorded\" does not mean there is nothing to know."
+    },
     "answers": "Conversation",
     "continue": "Answer or ask more",
     "sources": "Sources",

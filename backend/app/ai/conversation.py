@@ -35,14 +35,16 @@ class Turn(BaseModel):
         return bool(_ASKED.search(first)) and "[" not in first
 
 
-def prepare(history: tuple[Turn, ...], names: tuple[str, ...]) -> tuple[Turn, ...]:
+def prepare(
+    history: tuple[Turn, ...], names: tuple[str, ...], turns: int = MAX_TURNS
+) -> tuple[Turn, ...]:
     """The last turns, without personal details."""
     return tuple(
         Turn(
             question=redact(turn.question, names),
             answer=redact(turn.answer, names)[:MAX_ANSWER_CHARS],
         )
-        for turn in history[-MAX_TURNS:]
+        for turn in history[-turns:]
     )
 
 

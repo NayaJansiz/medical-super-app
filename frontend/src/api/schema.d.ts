@@ -166,6 +166,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/assistant/doctor-page": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Write Doctor Page
+         * @description Allowed: patient. Notes from this conversation to take to a doctor. The
+         *     browser adds the record. Nothing is stored.
+         */
+        post: operations["write_doctor_page_api_v1_assistant_doctor_page_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/assistant/lab-photo": {
         parameters: {
             query?: never;
@@ -1568,6 +1589,23 @@ export interface components {
             /** Specialty */
             specialty: string;
         };
+        /** DoctorPage */
+        DoctorPage: {
+            /** Questions */
+            questions: string[];
+            /** Story */
+            story: string[];
+        };
+        /** DoctorPageRequest */
+        DoctorPageRequest: {
+            /** History */
+            history: components["schemas"]["EarlierTurn"][];
+            /**
+             * Language
+             * @enum {string}
+             */
+            language: "ar" | "en";
+        };
         /** DoctorProfileOut */
         DoctorProfileOut: {
             /** Full Name */
@@ -2783,6 +2821,39 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ChatResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    write_doctor_page_api_v1_assistant_doctor_page_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DoctorPageRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DoctorPage"];
                 };
             };
             /** @description Validation Error */

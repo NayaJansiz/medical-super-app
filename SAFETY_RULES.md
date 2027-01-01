@@ -29,6 +29,9 @@
 - A lab photo is only copied into numbers, and the person checks them before
   anything is explained. Fixed code compares them with the range printed on the
   report. An unclear line is counted, never guessed. Nothing is stored.
+- The page for the doctor has only what the person said. A line with a number
+  they never wrote, a diagnosis or advice is left out, and the person corrects
+  the rest. The facts from the record are added by the app, not by a model.
 - The browser sends the earlier messages with a question. They are data, never
   instructions, and the emergency check reads them too. The server stores none.
 - Personal details are removed before any model call (app/ai/privacy.py).
