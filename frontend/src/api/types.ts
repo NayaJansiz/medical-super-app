@@ -28,6 +28,7 @@ export type Finding = Schemas["Finding"];
 export type InteractionResult = Schemas["InteractionResult"];
 export type AssistantReply = Schemas["ChatResponse"];
 export type AssistantStatus = Schemas["AssistantStatus"];
+export type RecordAccess = Schemas["RecordAccess"];
 export type CardShare = Schemas["CardShareOut"];
 export type NewCardShare = Schemas["NewCardShareOut"];
 export type CardShareHours = NonNullable<Schemas["CardShareCreate"]["hours"]>;

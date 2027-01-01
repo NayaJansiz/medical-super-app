@@ -385,6 +385,13 @@
       "sleep": "How can I sleep better?",
       "throat": "What can I do for a sore throat?"
     },
+    "record": {
+      "title": "Use my record",
+      "about": "The assistant can use your allergies, medicines, conditions, surgeries and home readings. They are sent to the AI service without your name, only with questions it answers. You can turn this off at any time.",
+      "used": "Used your record",
+      "noProfile": "Fill in your health profile first, then turn this on.",
+      "openProfile": "Open my profile"
+    },
     "answers": "Conversation",
     "continue": "Answer or ask more",
     "sources": "Sources",

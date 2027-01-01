@@ -275,7 +275,7 @@ Each backend batch ships with its screen in the next batch, so the backend never
 - [ ] **E3 Payments** (A, M, depends DEC5). Staff-confirmed payments with ledger invariant tests (no negative balance, no double pay, void rules). A gateway, if chosen, adds webhook signature checks and idempotency keys.
 - [x] **R2 Retrieval** (A, M). Done with 1,017 public domain MedlinePlus topics: the model names the topic in English, a word search finds the page. Labeled questions came first. Vectors were measured and did not beat it, so there is no pgvector.
 - [x] **R4 Conversation** (A+B, M, Naya 1 Jan). The assistant remembers what was said, asks back when a complaint is vague, and the screen reads like a conversation.
-- [ ] **R5 It knows you** (A+B, M, Naya 1 Jan). Each person can let the assistant use their own record (off at first): allergies, medicines, conditions and readings go to the provider without the name. Synthetic data only until G3, and real data needs Cloudflare's written consent.
+- [x] **R5 It knows you** (A+B, M, Naya 1 Jan). Each person can let the assistant use their own record (off at first): allergies, medicines, conditions and readings go to the provider without the name. Synthetic data only until G3, and real data needs Cloudflare's written consent.
 - [ ] **R6 It does things** (A+B, M). Save a reading, find a free visit, show the health card. The person confirms every action with one tap.
 - [ ] **R7 It sees** (A+B, M, with B7a). A photo of a lab report: read it, show what is out of range, explain it. Always a draft that the person checks.
 - [ ] **R8 It listens** (A+B, M). Voice in dialect. Measure the speech model on real Syrian speech first.

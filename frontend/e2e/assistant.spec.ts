@@ -40,3 +40,25 @@ test("the assistant in Arabic: every example is answered, an emergency comes fir
   await expect(banner).toBeInViewport();
   await expect(banner).toBeFocused();
 });
+
+test("the patient lets the assistant use their record, and it says so", async ({
+  browser,
+}) => {
+  const page = await signIn(browser, "patient");
+  await page.goto("/assistant");
+  const choice = page.getByRole("switch", { name: ar.assistant.record.title });
+  await expect(choice).not.toBeChecked();
+  await choice.click();
+  await expect(choice).toBeChecked();
+  const question = ar.assistant.example.fever;
+  await page.getByRole("button", { name: question }).click();
+  await expect(page.getByText(ar.assistant.record.used)).toBeVisible();
+
+  await page.reload();
+  await expect(choice).toBeChecked();
+  await choice.click();
+  await expect(choice).not.toBeChecked();
+  await page.getByRole("button", { name: question }).click();
+  await expect(page.getByRole("heading", { name: question })).toBeVisible();
+  await expect(page.getByText(ar.assistant.record.used)).toHaveCount(0);
+});

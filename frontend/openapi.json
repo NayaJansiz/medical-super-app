@@ -510,6 +510,10 @@
           "unverified": {
             "title": "Unverified",
             "type": "boolean"
+          },
+          "used_record": {
+            "title": "Used Record",
+            "type": "boolean"
           }
         },
         "required": [
@@ -518,7 +522,8 @@
           "language",
           "citations",
           "unverified",
-          "emergency_categories"
+          "emergency_categories",
+          "used_record"
         ],
         "title": "ChatResponse",
         "type": "object"
@@ -2360,6 +2365,19 @@
         "title": "ReceivedConsentOut",
         "type": "object"
       },
+      "RecordAccess": {
+        "properties": {
+          "allowed": {
+            "title": "Allowed",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "allowed"
+        ],
+        "title": "RecordAccess",
+        "type": "object"
+      },
       "RegisterRequest": {
         "properties": {
           "email": {
@@ -3255,6 +3273,62 @@
           }
         },
         "summary": "Chat"
+      }
+    },
+    "/api/v1/assistant/record-access": {
+      "get": {
+        "description": "Allowed: patient. Whether the assistant may use my record.",
+        "operationId": "record_access_api_v1_assistant_record_access_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecordAccess"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Record Access"
+      },
+      "put": {
+        "description": "Allowed: patient. Works from the next question on.",
+        "operationId": "set_record_access_api_v1_assistant_record_access_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RecordAccess"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecordAccess"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Set Record Access"
       }
     },
     "/api/v1/assistant/status": {

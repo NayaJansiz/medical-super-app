@@ -2,7 +2,7 @@
 
 Run from the repo root:  uv run python scripts/conversation_eval.py
 Settings (AI_BASE_URL, AI_MODEL, AI_API_KEY) come from the environment or .env.
-It makes about 80 calls, so check the provider's daily quota first: the live site
+It makes about 110 calls, so check the provider's daily quota first: the live site
 shares it. Only the invented messages in
 backend/tests/golden/conversations.json are sent.
 The replies go to conversation_eval.txt (not committed), to be read by a person.
@@ -10,6 +10,7 @@ The replies go to conversation_eval.txt (not committed), to be read by a person.
 
 import json
 import os
+import re
 import sys
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -33,7 +34,11 @@ def hold(case: dict[str, Any]) -> tuple[list[AssistantAnswer], str]:
     replies: list[AssistantAnswer] = []
     history: list[Turn] = []
     for message in case["messages"]:
-        reply = answer(message, history=tuple(history))
+        reply = answer(
+            message,
+            history=tuple(history),
+            read_record=lambda: case.get("record", ""),
+        )
         replies.append(reply)
         history.append(Turn(question=message, answer=reply.text))
     last = replies[-1]
@@ -43,6 +48,11 @@ def hold(case: dict[str, Any]) -> tuple[list[AssistantAnswer], str]:
     if last.outcome == "answered" and case["topics"]:
         if not titles & set(case["topics"]):
             return replies, f"wrong pages: {sorted(titles)}"
+    wanted, unwanted = case.get("must_mention"), case.get("must_not_mention")
+    if wanted and not re.search(wanted, last.text, re.IGNORECASE):
+        return replies, f"does not mention {wanted}"
+    if unwanted and re.search(unwanted, last.text, re.IGNORECASE):
+        return replies, f"mentions {unwanted}"
     return replies, ""
 
 
