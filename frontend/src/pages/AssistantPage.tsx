@@ -17,6 +17,7 @@ import { useAuth } from "../auth/AuthContext";
 import AssistantStep from "../components/AssistantStep";
 import Button from "../components/Button";
 import NightPanel, { bigType } from "../components/NightPanel";
+import LabPhoto from "../components/LabPhoto";
 import RecordChoice from "../components/RecordChoice";
 import Notice from "../components/Notice";
 import UnverifiedBadge from "../components/UnverifiedBadge";
@@ -325,7 +326,12 @@ export default function AssistantPage() {
       ) : null}
       {started ? panel : null}
 
-      {!started && user?.role === "patient" ? <RecordChoice /> : null}
+      {!started && user?.role === "patient" ? (
+        <>
+          <LabPhoto onExplain={send} />
+          <RecordChoice />
+        </>
+      ) : null}
       {!started ? (
         <ul
           aria-label={t("assistant.examples")}

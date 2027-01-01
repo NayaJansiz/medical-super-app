@@ -4,6 +4,7 @@ import {
   type Appointment,
   type AssistantReply,
   type AssistantStatus,
+  type LabReport,
   type RecordAccess,
   type Attention,
   type PatientReadings,
@@ -411,6 +412,14 @@ export function askAssistant(
   return request<AssistantReply>("/assistant/chat", {
     method: "POST",
     body: JSON.stringify({ question, history }),
+  });
+}
+
+/** `image`: a JPEG in base64. The server keeps neither it nor the results. */
+export function readLabPhoto(image: string): Promise<LabReport> {
+  return request<LabReport>("/assistant/lab-photo", {
+    method: "POST",
+    body: JSON.stringify({ image }),
   });
 }
 

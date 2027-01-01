@@ -9,18 +9,20 @@ A small per-user rate limit and two daily limits (usage.py) protect the model
 budget. The emergency keywords run before the daily limits, never after them.
 """
 
+import base64
+import binascii
 import time
 import uuid
 from collections import defaultdict, deque
 from typing import Annotated
 
 from fastapi import APIRouter, Depends
-from pydantic import BaseModel, Field, StringConstraints
+from pydantic import BaseModel, Field, StringConstraints, field_validator
 
-from app.ai import gateway
+from app.ai import gateway, lab_photo
 from app.ai.assistant import Citation, answer
 from app.ai.conversation import Turn
-from app.ai.errors import AIGatewayError
+from app.ai.errors import AIGatewayError, AILimitReachedError
 from app.core.errors import AppError
 from app.modules.assistant import record, steps
 from app.modules.assistant.usage import count_question
@@ -35,6 +37,7 @@ PatientOnly = Annotated[User, Depends(require_roles(Role.PATIENT))]
 
 RATE_LIMIT_CALLS = 20
 RATE_LIMIT_WINDOW_SECONDS = 60.0
+MAX_PHOTO_BYTES = 1_500_000
 
 Question = Annotated[
     str, StringConstraints(strip_whitespace=True, min_length=1, max_length=1000)
@@ -82,6 +85,23 @@ class ChatResponse(BaseModel):
     action: steps.Action | None
 
 
+class LabPhoto(BaseModel):
+    """A JPEG in base64. The browser makes it small and removes its metadata."""
+
+    image: str = Field(min_length=1, max_length=MAX_PHOTO_BYTES * 4 // 3 + 4)
+
+    @field_validator("image")
+    @classmethod
+    def _check_jpeg(cls, value: str) -> str:
+        try:
+            start = base64.b64decode(value, validate=True)[:3]
+        except (binascii.Error, ValueError):
+            raise ValueError("image must be base64") from None
+        if start != b"\xff\xd8\xff":
+            raise ValueError("image must be a JPEG")
+        return value
+
+
 class RecordAccess(BaseModel):
     allowed: bool
 
@@ -113,6 +133,34 @@ def set_record_access(
     """Allowed: patient. Works from the next question on."""
     record.set_allowed(db, patient, payload.allowed)
     return payload
+
+
+@router.post("/assistant/lab-photo", response_model=lab_photo.LabReport)
+def read_lab_photo(
+    payload: LabPhoto, patient: PatientOnly, db: DbSession
+) -> lab_photo.LabReport:
+    """Allowed: patient. A draft of the results on the photo, to compare with the
+    paper. Neither the photo nor the results are stored."""
+    _check_rate_limit(patient.id)
+    user_id = patient.id
+    try:
+        count_question(db, user_id)
+        report = lab_photo.read(payload.image)
+    except AILimitReachedError:
+        raise AppError(429, "DAILY_LIMIT", "No more questions today.") from None
+    except AIGatewayError:
+        raise AppError(
+            503, "ASSISTANT_UNAVAILABLE", "The assistant is not available."
+        ) from None
+    audit.log(
+        db,
+        actor_id=user_id,
+        action="assistant.lab_photo",
+        resource_type="assistant",
+        detail=f"rows:{len(report.results)}",
+    )
+    db.commit()
+    return report
 
 
 @router.post("/assistant/chat", response_model=ChatResponse)

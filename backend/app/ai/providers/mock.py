@@ -9,6 +9,14 @@ CANNED_RESPONSES: dict[str, str] = {
     "summarize": "This is a mock summary.",
     # The mock judges nothing. A hosted site never uses it.
     "emergency_check": "none",
+    # Invented, for development only.
+    "lab_photo": (
+        "Hemoglobin | 10.2 | g/dL | 12 | 16\n"
+        "Glucose, fasting | 92 | mg/dL | 70 | 100\n"
+        "Cholesterol, total | 236 | mg/dL | - | 200\n"
+        "Vitamin D | 24 | ng/mL | - | -\n"
+        "TSH | ? | mIU/L | 0.4 | 4"
+    ),
 }
 DEFAULT_RESPONSE = "This is a mock response."
 

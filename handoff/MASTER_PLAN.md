@@ -264,8 +264,8 @@ Each backend batch ships with its screen in the next batch, so the backend never
 - [x] **B6b-1 Readings** (A+B, M, moved up from B6b). Blood pressure, sugar and weight entered by the patient, seen by a consented doctor, with a list for the doctor of patients who need attention. A log nobody acts on showed no clear benefit, so the doctor's list is part of the batch.
 - [ ] **B7a Files** (A, M). First use: photos of old paper records. 5 MB cap, magic-byte check, consent-based access, audit, plus a per-user quota: Neon's free plan has 1 GB, about 200 files at the cap.
 - [ ] **F5 Lab** (B, M). Patient table with flags, lab staff entry and confirm, doctor view with consent.
-- [ ] **F6 Education and quiz** (A small + B, M). Backend: `GET /education/questions?review_status=` for doctor and super_admin, with matrix tests. Screens: courses, lectures, quiz run, review, history, draft and review.
-- [ ] **F7 Dashboards, CSV import, admin audit** (B, M). Role dashboards from `GET /dashboard`; pharmacist import that dry-runs first; admin audit table with filters and pagination.
+- [ ] **F6 Education and quiz** (A small + B, M). Owner: Nadeem. Backend: `GET /education/questions?review_status=` for doctor and super_admin, with matrix tests. Screens: courses, lectures, quiz run, review, history, draft and review.
+- [ ] **F7 Dashboards, CSV import, admin audit** (B, M). Owner: Nadeem. Role dashboards from `GET /dashboard`; pharmacist import that dry-runs first; admin audit table with filters and pagination.
 - [ ] **E1 Email** (A, M, depends DEC3). HTTPS API provider only: Render's free plan blocks SMTP ports. English and Arabic templates; verification before first login for non-demo accounts; single-use expiring reset links; never reveal whether an email exists; rate limits; contract tests plus one live send. Needs a domain you control for sending (DEC8).
 - [ ] **E2 Auth hardening** (A, M). TOTP for staff roles with recovery codes, lockout with backoff, session list and revoke, password policy, force logout, full matrix tests, plus its settings screen.
 - [ ] **B5a Organizations**, then **B5b Scoping** (A, M each). Tables and clinic_admin role; then `organization_id` on doctors and invoices, with cross-clinic access returning 404.
@@ -277,7 +277,7 @@ Each backend batch ships with its screen in the next batch, so the backend never
 - [x] **R4 Conversation** (A+B, M, Naya 1 Jan). The assistant remembers what was said, asks back when a complaint is vague, and the screen reads like a conversation.
 - [x] **R5 It knows you** (A+B, M, Naya 1 Jan). Each person can let the assistant use their own record (off at first): allergies, medicines, conditions and readings go to the provider without the name. Synthetic data only until G3, and real data needs Cloudflare's written consent.
 - [x] **R6 It does things** (A+B, M). Save a reading, find a free visit, show the health card. The person confirms every action with one tap.
-- [ ] **R7 It sees** (A+B, M, with B7a). A photo of a lab report: read it, show what is out of range, explain it. Always a draft that the person checks.
+- [x] **R7 It sees** (A+B, M). A photo of a lab report: read it, show what is out of range, explain it. Always a draft that the person checks.
 - [ ] **R8 It listens** (A+B, M). Voice in dialect. Measure the speech model on real Syrian speech first.
 - [ ] **R9 Ready for the doctor** (A+B, S, depends R5). One page: the story, the readings, what to ask.
 - [ ] **R3 AI evaluation** (A, M, depends R1b). Golden set of 150+. CI runs it on recorded answers. The nightly live run is a rotating sample that fits the provider's daily quota; the full live run happens before each release.
