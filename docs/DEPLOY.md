@@ -94,7 +94,7 @@ which version is live. The free database can only go back 6 hours.
 | `AI_FALLBACK_BASE_URL`, `AI_FALLBACK_MODEL`, `AI_FALLBACK_API_KEY` | Render secret | Optional second provider, asked when the first one fails |
 | `AI_THINKING`, `AI_FALLBACK_THINKING` | optional | `off` asks the model to answer without reasoning first. Use it with Gemma on Cloudflare: about 10 times faster. Leave it empty for a host that does not know the setting |
 | `AI_TIMEOUT_SECONDS` | optional | For the whole question, both providers together. Default 20 |
-| `AI_DAILY_LIMIT`, `AI_DAILY_LIMIT_PER_USER` | optional | Questions that may reach a model per day (UTC), for everyone together and for one person. Defaults 40 and 10. One question takes two calls (emergency check, then answer), so set the first below half of the provider's daily quota |
+| `AI_DAILY_LIMIT`, `AI_DAILY_LIMIT_PER_USER` | optional | Questions that may reach a model per day (UTC), for everyone together and for one person. Defaults 40 and 10. One question takes three calls (emergency check, search, answer) and sometimes a fourth, so set the first below a quarter of the provider's daily quota |
 | `AI_KILL_SWITCH` | optional | `true` stops every call to a model at once |
 | `PORT` | set by Render | Defaults to 10000 |
 | `FRONTEND_DIST` | Dockerfile | Where the built frontend sits in the image |

@@ -2,6 +2,7 @@ import pytest
 
 from app.ai import gateway
 from app.ai.assistant import (
+    NOT_COVERED,
     PROMPT_PATH,
     PROMPT_VERSION,
     answer,
@@ -154,10 +155,16 @@ def test_untrusted_documents_are_limited() -> None:
 
 
 def test_system_prompt_is_versioned_and_states_the_rules() -> None:
-    assert PROMPT_VERSION == "assistant.v1"
-    assert PROMPT_PATH.name == "assistant.v1.md"
+    assert PROMPT_VERSION == "assistant.v2"
+    assert PROMPT_PATH.name == "assistant.v2.md"
     prompt = load_prompt()
-    for needle in ("REFERENCES", "diagnosis", "dose", "UNTRUSTED DOCUMENTS"):
+    for needle in (
+        "REFERENCES",
+        "diagnosis",
+        "dose",
+        "UNTRUSTED DOCUMENTS",
+        NOT_COVERED,
+    ):
         assert needle in prompt
 
 

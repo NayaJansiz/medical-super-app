@@ -18,6 +18,7 @@ const answered: AssistantReply = {
       id: "fever",
       title: "Fever",
       source: "Test source",
+      url: "https://medlineplus.gov/fever.html",
       verified: false,
     },
   ],
@@ -48,10 +49,26 @@ test("an answer shows its sources and that no clinician reviewed it", async () =
   expect(await screen.findByText(answered.text)).toBeVisible();
   expect(screen.getByText("Not reviewed by a clinician")).toBeVisible();
   expect(screen.getByText("Test source")).toBeVisible();
+  expect(screen.getByRole("link", { name: "Fever" })).toHaveAttribute(
+    "href",
+    "https://medlineplus.gov/fever.html",
+  );
   expect(screen.getByLabelText("Your question")).toHaveValue("");
   expect(server.calls[server.calls.length - 1].body).toEqual({
     question: "What helps with a fever?",
   });
+});
+
+test("a source without a page is not a link", async () => {
+  const citations = [{ ...answered.citations[0], url: null }];
+  fakeServer({
+    ...signedIn,
+    [CHAT]: { status: 200, body: { ...answered, citations } },
+  });
+  renderApp("/assistant");
+  await ask("Fever?");
+  expect(await screen.findByText("Fever")).toBeVisible();
+  expect(screen.queryByRole("link", { name: "Fever" })).toBeNull();
 });
 
 test("a verified answer has no warning label", async () => {

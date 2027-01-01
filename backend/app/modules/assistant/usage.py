@@ -19,7 +19,8 @@ from app.modules.assistant.models import AssistantUsage
 
 APP_SCOPE = "app"
 # Free plans allow as little as 100 calls a day (Groq, checked 26 Dec 2026), and
-# one question takes two: the emergency check and the answer.
+# one question takes three: the emergency check, the search and the answer (four
+# when the first answer is refused). Set the limits for the provider in use.
 DEFAULT_APP_LIMIT = 40
 DEFAULT_USER_LIMIT = 10
 

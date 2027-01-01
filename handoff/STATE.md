@@ -1,6 +1,6 @@
 # STATE (the baton). Update at the end of every batch.
 
-Last updated: Mon 28 Dec 2026 · 1199 backend tests pass · 139 frontend tests · 7 browser tests in Arabic · migration head: 0013 · live on Render, deployed by hand.
+Last updated: Fri 1 Jan 2027 · 1233 backend tests pass · 140 frontend tests · 7 browser tests in Arabic · migration head: 0013 · live on Render, deployed by hand.
 Schedule: `handoff/MASTER_PLAN.md`. Nothing is cut.
 Rule: nothing on this board is done until it is merged to `main` and green in CI.
 
@@ -17,13 +17,14 @@ Rule: nothing on this board is done until it is merged to `main` and green in CI
 | V1 | After R1b |
 | HC1, HC2, HC3 | Done. HC2 has a migration (0012, one new empty table) and was merged (PR 68) without a review from Nadeem, so a look afterwards is welcome |
 | B6b-1 | Done. Has a migration (0013, one new empty table). A clinician must confirm the limits and advice before Gate G3 |
+| R2 | Real health topics in the assistant. No migration and no new setting. Needs native Syrian speakers to correct the questions in `retrieval_questions.json`, and a clinician (DEC7) |
 | B7a | To do, first in v0.2 (Naya, 28 Dec) |
 | F5, F6, F7 and the rest of v0.2 | To do, after those |
 
 Also merged on 26 Dec, outside the plan: open sign-up on the demo (PR 60), "doctor" as a choice at sign-up (PR 61), `DEMO_MEDICINES` to load the invented medicines (PR 62).
 
 ## Next batch
-Lane A: V1, then R2. The assistant knows only 10 demo topics, so it answers "I do not know" to most questions.
+Lane A: V1, then R3. The assistant does not remember the question before, so "and for children?" finds nothing. Follow-up questions are the next useful step.
 Lane B: B7a files.
 Say in the session log which one you took, so two people do not build the same batch.
 
@@ -37,6 +38,7 @@ Lab, education, dashboard and CSV import are built (B1 to B3); fields as in `doc
 - Import: multipart field `file`; `dry_run` is a QUERY parameter (`?dry_run=false` to save). CSV columns: brand, active_ingredient, strength, form, source (required); manufacturer, indications, contraindications, dose_guidance (optional). Row numbers count the header as row 1.
 
 ## Session log (newest first)
+2027-01-01 claude R2
 2026-12-28 claude R1b, HC1, HC2, HC3, B6b-1
 2026-12-26 claude open sign-up, doctor sign-up, DEMO_MEDICINES, plan and this file brought up to date
 2026-12-26 claude F0a, F0b, F1, F2a, F2b, Q1a, F3, F4, O1a (without Sentry), D2a (not switched on), R1a
@@ -66,8 +68,6 @@ PORT                render (set by host)
 FRONTEND_DIST       Dockerfile
 AI_KILL_SWITCH      render:prod,staging  local:.env
 OPENROUTER_API_KEY  render:prod,staging  github:secrets  local:.env  (fallback, not set yet)
-EMBEDDING_PROVIDER  render:prod,staging  local:.env  (provider chosen in R2)
-HF_API_KEY          render:prod,staging  github:secrets  local:.env  (if chosen in R2)
 JITSI_BASE_URL      render:prod,staging  local:.env
 UPLOAD_MAX_MB       render:prod,staging  local:.env
 
