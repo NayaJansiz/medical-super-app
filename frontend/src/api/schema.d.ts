@@ -1405,6 +1405,8 @@ export interface components {
             source: string;
             /** Title */
             title: string;
+            /** Url */
+            url?: string | null;
             /** Verified */
             verified: boolean;
         };

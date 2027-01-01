@@ -5,13 +5,16 @@ Order of work (SAFETY_RULES.md):
 2. Remove personal details (privacy.py). A model only sees what is left.
 3. Second emergency check: a model judges the meaning (emergency_check.py). No
    verdict -> "unavailable". The question is never answered without this check.
-4. Retrieve references. None found -> "I don't know", no second model call.
+4. Find references: a model names the topic in English (search_terms.py) and a
+   word search finds the MedlinePlus pages. The mock uses a small demo corpus.
+   None found -> "I don't know", and the model is not asked for an answer.
 5. Build the request: versioned system prompt, numbered references, and any
    untrusted documents inside a delimited data block.
-6. Call the model through the gateway (kill switch and timeout apply; both
+6. Call the model through the gateway (kill switch and timeout apply; all
    calls share one time budget).
 7. Filter the output (doses, definitive diagnosis, harmful advice, citations).
-   A failed check hides the model text and returns a fixed safe message.
+   A real model gets one more try after a failed check. If that fails too, its
+   text is hidden and a fixed safe message is returned.
 8. Add the disclaimer and the "unverified" flag. A real model's answer stays
    unverified unless every sentence cites a verified reference.
 
@@ -27,22 +30,44 @@ from typing import Literal
 
 from pydantic import BaseModel
 
-from app.ai import emergency_check, gateway
+from app.ai import emergency_check, gateway, health_topics, search_terms
 from app.ai.errors import AIGatewayError, AILimitReachedError
-from app.ai.output_filter import check_output
+from app.ai.output_filter import (
+    REASON_CITATION_INVALID,
+    REASON_CITATION_MISSING,
+    REASON_DIAGNOSIS,
+    REASON_DOSE,
+    REASON_HARMFUL,
+    FilterResult,
+    check_output,
+)
 from app.ai.privacy import redact
 from app.ai.retrieval import Reference, retrieve
-from app.ai.schemas import AIRequest, Message
+from app.ai.schemas import AIRequest, AIResponse, Message
 from app.ai.text import detect_language
 from app.ai.triage import TriageResult, escalation, triage
 
 logger = logging.getLogger("app.ai.assistant")
 
-PROMPT_VERSION = "assistant.v1"
+PROMPT_VERSION = "assistant.v2"
 PROMPT_PATH = Path(__file__).parent / "prompts" / f"{PROMPT_VERSION}.md"
 
-# The emergency check may use this share of the time, the answer gets the rest.
+# The model's reply when the references do not help with the question.
+NOT_COVERED = "NOT_COVERED"
+
+# What the model is told when a check refuses its first answer.
+_REWRITE = "Write the whole answer again, in the same language, by the same rules"
+SECOND_TRY = {
+    REASON_DOSE: f"{_REWRITE}, without any amount, dose or number of times a day.",
+    REASON_DIAGNOSIS: f"{_REWRITE}. Say what it could be, never what the person has.",
+    REASON_HARMFUL: f"{_REWRITE}. Never tell anyone to avoid a doctor or a medicine.",
+    REASON_CITATION_MISSING: f"{_REWRITE}. Each sentence needs a number like [1].",
+    REASON_CITATION_INVALID: f"{_REWRITE}. Cite only the references that you got.",
+}
+
+# The most of the time that each step may use. The answer gets the rest.
 CHECK_SHARE = 0.4
+SEARCH_SHARE = 0.3
 
 MAX_UNTRUSTED_DOCUMENTS = 5
 MAX_UNTRUSTED_CHARS = 4000
@@ -103,6 +128,7 @@ class Citation(BaseModel):
     id: str
     title: str
     source: str
+    url: str | None = None
     verified: bool
 
 
@@ -136,6 +162,7 @@ def build_messages(
     references: list[Reference],
     language: str,
     untrusted_documents: tuple[str, ...] = (),
+    meaning: str = "",
 ) -> list[Message]:
     reply_language = "Arabic" if language == "ar" else "English"
     system = f"{load_prompt()}\nReply language: {reply_language}."
@@ -151,6 +178,8 @@ def build_messages(
             lines.append(f"<<<DOCUMENT\n{_clean_document(doc)}\nDOCUMENT>>>")
     lines.append("QUESTION")
     lines.append(question)
+    if meaning:
+        lines.append(f"(This question is about: {meaning})")
     return [
         Message(role="system", content=system),
         Message(role="user", content="\n".join(lines)),
@@ -159,6 +188,15 @@ def build_messages(
 
 _SENTENCE_END = re.compile(r"(?<=[.!?\u061f\u06d4\u3002])\s+|\n+")
 _CITATION = re.compile(r"\[(\d+)\]")
+_CITATION_GROUP = re.compile(r"\[\s*(\d+(?:\s*[,\u060c;]\s*\d+)*)\s*\]")
+
+
+def _separate_citations(text: str) -> str:
+    """ "[1, 2]" becomes "[1] [2]", also with Arabic digits and commas."""
+    return _CITATION_GROUP.sub(
+        lambda group: " ".join(f"[{int(n)}]" for n in re.findall(r"\d+", group[1])),
+        text,
+    )
 
 
 def _every_claim_cited(text: str, references: list[Reference]) -> bool:
@@ -188,6 +226,49 @@ def _not_answered(outcome: Outcome, text: str, language: str) -> AssistantAnswer
     return AssistantAnswer(
         outcome=outcome, text=_with_emergency_line(text, language), language=language
     )
+
+
+def _find_references(
+    text: str, private_text: str, timeout: float
+) -> tuple[list[Reference], str]:
+    """The references, and what the question is about in English."""
+    if not gateway.is_live():
+        return retrieve(text), ""
+    terms = search_terms.find(private_text, timeout)
+    return health_topics.search(terms), ", ".join(terms)
+
+
+def _ask_model(
+    messages: list[Message], reference_count: int, deadline: float
+) -> tuple[AIResponse, FilterResult]:
+    """The model's answer, and whether it is safe to show."""
+
+    def ask(conversation: list[Message]) -> tuple[AIResponse, FilterResult]:
+        response = gateway.complete(
+            AIRequest(task="assistant", messages=conversation),
+            deadline - time.monotonic(),
+        )
+        text = _separate_citations(response.text)
+        if NOT_COVERED in text:
+            return response, FilterResult(True)
+        return (
+            response.model_copy(update={"text": text}),
+            check_output(text, reference_count),
+        )
+
+    response, filtered = ask(messages)
+    if filtered.ok or response.provider == gateway.MOCK:
+        return response, filtered
+    logger.info("assistant second try reason=%s", filtered.reason)
+    again = [
+        *messages,
+        Message(role="assistant", content=response.text),
+        Message(role="user", content=SECOND_TRY[filtered.reason or ""]),
+    ]
+    try:
+        return ask(again)
+    except AIGatewayError:
+        return response, filtered
 
 
 def answer(
@@ -223,23 +304,26 @@ def answer(
                 escalation((emergency_check.category(verdict),), language)
             )
 
-        references = retrieve(text)
+        references, meaning = _find_references(
+            text, private_text, budget * SEARCH_SHARE
+        )
         if not references:
             return _not_answered("no_reference", NO_REFERENCE_TEXT[language], language)
 
         documents = tuple(redact(doc, names) for doc in untrusted_documents)
-        messages = build_messages(private_text, references, language, documents)
-        response = gateway.complete(
-            AIRequest(task="assistant", messages=messages),
-            deadline - time.monotonic(),
+        messages = build_messages(
+            private_text, references, language, documents, meaning
         )
+        response, filtered = _ask_model(messages, len(references), deadline)
     except AILimitReachedError:
         return _not_answered("limit_reached", LIMIT_REACHED_TEXT[language], language)
     except AIGatewayError as error:
         logger.error("assistant model unavailable: %s", type(error).__name__)
         return _not_answered("unavailable", UNAVAILABLE_TEXT[language], language)
 
-    filtered = check_output(response.text, len(references))
+    if NOT_COVERED in response.text:
+        return _not_answered("no_reference", NO_REFERENCE_TEXT[language], language)
+
     if not filtered.ok:
         logger.warning("assistant output blocked reason=%s", filtered.reason)
         return AssistantAnswer(
@@ -250,15 +334,18 @@ def answer(
             blocked_reason=filtered.reason,
         )
 
+    used = {int(number) for number in _CITATION.findall(response.text)}
     citations = [
         Citation(
             number=number,
             id=ref.id,
             title=ref.title(language),
             source=ref.source,
+            url=ref.link(language),
             verified=ref.verified,
         )
         for number, ref in enumerate(references, start=1)
+        if number in used
     ]
     unverified = any(not c.verified for c in citations)
     if response.provider != gateway.MOCK:

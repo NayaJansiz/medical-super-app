@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pytest
 
-from app.ai import emergency_check, gateway
+from app.ai import emergency_check, gateway, search_terms
 from app.ai.assistant import EMERGENCY_LINE, answer
 from app.ai.errors import AIProviderError, AIUnavailableError
 from app.ai.schemas import AIRequest, AIResponse
@@ -18,7 +18,9 @@ MISSED = "تيتا من شوي لسانها صار تقيل وعم تخبّص ب
 
 
 class Model:
-    """Stands in for a live provider: one verdict, one answer."""
+    """Stands in for a live provider: one reply for each task."""
+
+    terms = "Fever"
 
     def __init__(self, verdict: str | Exception = "none") -> None:
         self.verdict = verdict
@@ -28,6 +30,8 @@ class Model:
     def __call__(self, request: AIRequest, budget: float) -> AIResponse | None:
         self.asked.append(request)
         self.budgets.append(budget)
+        if request.task == search_terms.TASK:
+            return AIResponse(text=self.terms, provider="primary")
         if request.task != emergency_check.TASK:
             return AIResponse(text="Rest helps [1].", provider="primary")
         if isinstance(self.verdict, Exception):
@@ -72,8 +76,9 @@ def test_a_question_without_a_reference_is_checked_too(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     model = live(monkeypatch, "none")
+    model.terms = "none"
     assert answer("What is the capital of France?").outcome == "no_reference"
-    assert model.tasks == [emergency_check.TASK]
+    assert model.tasks == [emergency_check.TASK, search_terms.TASK]
 
 
 @pytest.mark.parametrize(
@@ -99,12 +104,13 @@ def test_the_mock_never_stands_in_for_a_live_check(
     assert answer("I have a fever").outcome == "unavailable"
 
 
-def test_both_calls_share_one_time_budget(monkeypatch: pytest.MonkeyPatch) -> None:
+def test_all_calls_share_one_time_budget(monkeypatch: pytest.MonkeyPatch) -> None:
     model = live(monkeypatch, "none")
     assert answer("I have a fever").outcome == "answered"
-    check, reply = model.budgets
+    check, search, reply = model.budgets
     assert check == pytest.approx(8)
-    assert 19 < reply <= 20  # the check was quick, so the answer gets the rest
+    assert search == pytest.approx(6)
+    assert 19 < reply <= 20  # the others were quick, so the answer gets the rest
 
 
 @pytest.mark.parametrize(
@@ -140,7 +146,7 @@ def test_models_get_no_personal_details(monkeypatch: pytest.MonkeyPatch) -> None
     question = "I am Sample Person, 0944 123 456, a@b.example. I have a fever of 39.5"
     result = answer(question, names=("Sample Person",))
     assert result.outcome == "answered"
-    assert len(model.asked) == 2
+    assert len(model.asked) == 3
     for request in model.asked:
         sent = "\n".join(m.content for m in request.messages)
         assert "39.5" in sent

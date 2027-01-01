@@ -532,6 +532,17 @@
             "title": "Title",
             "type": "string"
           },
+          "url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Url"
+          },
           "verified": {
             "title": "Verified",
             "type": "boolean"

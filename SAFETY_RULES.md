@@ -19,11 +19,13 @@
 - Emergency keyword triage runs BEFORE any model call.
 - A second check asks a model about every question the keywords let through. It
   can add an emergency, never remove one. No clear verdict: no answer.
+- Real answers use only the MedlinePlus topics (app/ai/data/health_topics.json).
+  They stay "unverified" until a named clinician has reviewed them (DEC7).
 - Personal details are removed before any model call (app/ai/privacy.py).
 - Any dose or interaction without a verified source shows "unverified".
 - Never present unverified content as fact.
 - Context building for the AI respects consent: no other patient's data.
-- The assistant prompt is a versioned file (prompts/assistant.v1.md).
+- The assistant prompt is a versioned file (prompts/assistant.v2.md).
   Every change gets a new version and must pass the golden set.
 - The app is informational and labeled as such.
 

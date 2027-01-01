@@ -43,7 +43,7 @@ Each row is a batch deliverable. "Verify" means check availability, signup, bill
 | App hosting | Render web service (Docker) | VPS + Docker Compose + Caddy | `APP_ENV=production` | Deploy smoke test hits `/health` and `/api/v1/...` |
 | Database | Neon Postgres, pooled connection string, `sslmode=require` | Render Postgres (paid) or any managed Postgres | `DATABASE_URL` | CI migrations job; staging uses a Neon branch |
 | LLM answers | Gemma 4 on Cloudflare Workers AI (DEC2) | One second provider, then an "unavailable" reply. Never the mock when hosted | `AI_PROVIDER`, `GEMINI_API_KEY`, `GROQ_API_KEY`, `OPENROUTER_API_KEY`, `AI_KILL_SWITCH` | Recorded-response contract tests in CI; live smoke test via manual workflow; live golden-set sample sized to the daily quota |
-| Embeddings and retrieval | Keyword retrieval (exists today) until a real corpus exists | Embedding API + pgvector, only if it measures better (R2) | `EMBEDDING_PROVIDER`, `HF_API_KEY` or the chosen key | Retrieval recall test on a labeled question set |
+| Embeddings and retrieval | The LLM names the topic, then word search over the MedlinePlus topics (R2) | none needed: vectors did not measure better | none | `scripts/assistant_eval.py` on a labeled question set |
 | Transactional email | Resend or Brevo over HTTPS (verify signup from your country) | Another HTTPS API. Not SMTP: Render free blocks those ports | `EMAIL_PROVIDER`, `EMAIL_API_KEY`, `EMAIL_FROM` | Contract tests with recorded responses; live send to a test inbox in the smoke workflow |
 | Push and in-app notifications | Web Push (VAPID keys, free), in-app table | Email only | `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` | Unit tests plus a manual device check |
 | SMS | Only if a provider works from your region and budget allows | Skip: use email and push | `SMS_*` | Decision DEC6 |
@@ -55,7 +55,7 @@ Each row is a batch deliverable. "Verify" means check availability, signup, bill
 | Uptime monitoring | Uptime monitor on `/health`, from D3 (paid hosting) only. No keep-alive ping on free tiers | GitHub scheduled workflow | none | Alert fires on a deliberate outage |
 | Backups | Neon restore (6 hours on free) and a branch before each migration; from B8, a nightly encrypted dump to private object storage | Manual dumps | `BACKUP_*` | **Restore drill** into a Neon branch, documented |
 | Drug data | Real formulary data you hold the rights to (see DATA1), reviewed by a pharmacist | CSV import (exists) | none | Import tests plus pharmacist verification workflow |
-| Medical knowledge corpus | Licensed or openly licensed sources, license recorded per document | Synthetic corpus (flagged) | none | Retrieval and citation tests |
+| Medical knowledge corpus | MedlinePlus health topics (public domain), unverified until DEC7 | Synthetic corpus (mock provider only) | none | Retrieval and citation tests |
 
 Warnings that apply across the table:
 - **Public repo, public artifacts.** GitHub Actions artifacts on a public repo can be downloaded by anyone. Never upload database dumps or real logs as artifacts.
@@ -273,7 +273,7 @@ Each backend batch ships with its screen in the next batch, so the backend never
 - [ ] **B6b Reminders** (A, M, depends B6a). Visit reminders first, then medication reminders and adherence log (patient only). Readings moved up to B6b-1. Scheduled jobs need a host that is awake: a free service sleeps, so this depends on DEC1.
 - [ ] **B7b OCR, imaging metadata, branching case** (A, M, depends B7a, DEC1). Tesseract (Arabic and English) and pdfplumber; imaging study metadata; branching cases for students. Measure memory on the real instance first. OCR output is always a draft that lab staff confirm.
 - [ ] **E3 Payments** (A, M, depends DEC5). Staff-confirmed payments with ledger invariant tests (no negative balance, no double pay, void rules). A gateway, if chosen, adds webhook signature checks and idempotency keys.
-- [ ] **R2 Retrieval** (A, M, depends DATA3). Today's corpus is 10 synthetic entries, so vector search has nothing to improve yet. Build it after the first real documents are in: labeled questions first, measure keyword search, and add pgvector only if it beats that.
+- [x] **R2 Retrieval** (A, M). Done with 1,017 public domain MedlinePlus topics: the model names the topic in English, a word search finds the page. Labeled questions came first. Vectors were measured and did not beat it, so there is no pgvector.
 - [ ] **R3 AI evaluation** (A, M, depends R1b). Golden set of 150+. CI runs it on recorded answers. The nightly live run is a rotating sample that fits the provider's daily quota; the full live run happens before each release.
 - [ ] **Q2 Performance and accessibility** (B, M). Lighthouse 90+ on the main flows, bundle budget, RTL screenshots, axe checks.
 - [ ] **Q5 Break-it session** (A+B, M). Wrong ids, role swaps, huge bodies, Arabic and emoji input, double submits. Every finding gets a failing test, then a fix.
@@ -284,7 +284,7 @@ Each backend batch ships with its screen in the next batch, so the backend never
 
 ### Release v1.0: Real patients (everything here blocks Gate G3)
 - [ ] **D3 Paid hosting and staging** (C, M, depends DEC1, DEC4). Paid app and database, separate staging, uptime monitor, manual promote.
-- [ ] **DATA1 Drug data**, **DATA2 Lab ranges**, **DATA3 Knowledge corpus** (C, M each, depends DEC7). Source, license, date and reviewer on every row; imports start `unverified`. Pharmacist verification workflow for drugs and interactions; lab ranges with sex and age bands and critical thresholds; corpus in English and Arabic, only `published` documents retrievable. DATA3 can start earlier with openly licensed documents and unblocks R2.
+- [ ] **DATA1 Drug data**, **DATA2 Lab ranges**, **DATA3 Knowledge corpus** (C, M each, depends DEC7). Source, license, date and reviewer on every row; imports start `unverified`. Pharmacist verification workflow for drugs and interactions; lab ranges with sex and age bands and critical thresholds; corpus in English and Arabic, only `published` documents retrievable. DATA3 started with R2: the MedlinePlus topics are in, `unverified`. Still to do: the clinical review, Arabic texts and topics that matter locally.
 - [ ] **Q3 Security review** (A+C, M). ASVS-lite, ZAP, CSP, dependency audit, IDOR and role sweep, upload abuse. At least part of it done by someone outside the build.
 - [ ] **Q4 Load and resilience** (C, S). Provider timeout, database cold start, kill switch.
 - [ ] **B8 Real-data readiness** (Both, M). Nightly encrypted backups, restore drill, `docs/REAL_DATA.md`, incident plan, user guide per role.

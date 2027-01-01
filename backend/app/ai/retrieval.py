@@ -1,8 +1,7 @@
-"""Keyword retrieval over a small seeded corpus.
+"""Keyword retrieval over a small synthetic corpus, for the mock provider.
 
-Every corpus entry is synthetic demo text, marked is_synthetic and
-verified=False, so answers built from it always carry the "unverified" label.
-Replace the corpus with reviewed clinical references before real use.
+It lets the app and its tests run with no AI key and no network. A real provider
+answers from the MedlinePlus topics instead (health_topics.py).
 """
 
 import json
@@ -24,6 +23,8 @@ class Reference(BaseModel):
     text_en: str
     text_ar: str
     source: str
+    url: str | None = None
+    url_ar: str | None = None
     verified: bool
     is_synthetic: bool
     keywords: list[str]
@@ -33,6 +34,10 @@ class Reference(BaseModel):
 
     def text(self, language: str) -> str:
         return self.text_ar if language == "ar" else self.text_en
+
+    def link(self, language: str) -> str | None:
+        """The page to read more: in Arabic when the source has one."""
+        return (self.url_ar or self.url) if language == "ar" else self.url
 
 
 @lru_cache(maxsize=1)

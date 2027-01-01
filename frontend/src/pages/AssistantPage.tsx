@@ -75,7 +75,19 @@ function Answer({ reply }: { reply: AssistantReply }) {
           >
             {reply.citations.map((source) => (
               <li key={source.number}>
-                <bdi>[{source.number}]</bdi> <bdi>{source.title}</bdi>
+                <bdi>[{source.number}]</bdi>{" "}
+                {source.url ? (
+                  <a
+                    href={source.url}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-block py-2 text-ink underline underline-offset-4"
+                  >
+                    <bdi>{source.title}</bdi>
+                  </a>
+                ) : (
+                  <bdi>{source.title}</bdi>
+                )}
                 {t("common.comma")}
                 <bdi>{source.source}</bdi>
               </li>

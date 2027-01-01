@@ -166,3 +166,4 @@ vite.config.ts.timestamp-*
 # Playwright
 frontend/playwright-report/
 frontend/test-results/
+assistant_eval.txt
