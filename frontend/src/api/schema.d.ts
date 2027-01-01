@@ -1377,6 +1377,11 @@ export interface components {
         };
         /** ChatRequest */
         ChatRequest: {
+            /**
+             * History
+             * @default []
+             */
+            history: components["schemas"]["EarlierTurn"][];
             /** Question */
             question: string;
         };
@@ -1577,6 +1582,13 @@ export interface components {
              * @enum {string}
              */
             verification_status: "verified" | "unverified";
+        };
+        /** EarlierTurn */
+        EarlierTurn: {
+            /** Answer */
+            answer: string;
+            /** Question */
+            question: string;
         };
         /**
          * EmptyDashboard

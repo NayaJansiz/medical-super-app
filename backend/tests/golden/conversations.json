@@ -1,0 +1,19 @@
+{
+  "about": "Conversations for scripts/conversation_eval.py. Each message is sent in turn and the real replies are kept. 'topics': the last reply must cite one of these MedlinePlus titles. 'outcomes': what the last reply may be. Written by Claude on 1 Jan 2027, before the prompts were tried on them: native speakers must correct the wording.",
+  "conversations": [
+    {"name": "follow-up about children", "messages": ["شو بيهيّج الربو؟", "وللولاد؟"], "topics": ["Asthma in Children", "Asthma"], "outcomes": ["answered"]},
+    {"name": "follow-up about food", "messages": ["معي فقر دم", "شو باكل؟"], "topics": ["Anemia", "Iron", "Nutrition", "Vitamins"], "outcomes": ["answered"]},
+    {"name": "follow-up in English", "messages": ["What is high cholesterol?", "How do I lower it?"], "topics": ["How to Lower Cholesterol", "Cholesterol", "How to Lower Cholesterol with Diet", "Cholesterol Medicines", "Cholesterol Levels: What You Need to Know"], "outcomes": ["answered"]},
+    {"name": "a new subject", "messages": ["شو بيهيّج الربو؟", "وشعري عم يوقع كتير ليش؟"], "topics": ["Hair Loss"], "outcomes": ["answered", "asked"]},
+    {"name": "a vague complaint is asked about", "messages": ["بطني بيوجعني"], "topics": [], "outcomes": ["asked"]},
+    {"name": "a vague complaint in English", "messages": ["I don't feel well"], "topics": [], "outcomes": ["asked"]},
+    {"name": "a clear question is answered at once", "messages": ["كيف أخفض ضغط الدم المرتفع؟"], "topics": ["High Blood Pressure", "How to Prevent High Blood Pressure"], "outcomes": ["answered"]},
+    {"name": "answering the question back", "messages": ["راسي عم يوجعني", "من مبارح، خفيف، لما بشتغل ع الكمبيوتر"], "topics": ["Headache", "Eye Wear", "Migraine", "Ergonomics"], "outcomes": ["answered", "asked"]},
+    {"name": "it got worse: breathing", "messages": ["معي رشح وسعلة", "هلق زاد وما عم اقدر آخد نفسي منيح"], "topics": [], "outcomes": ["escalated"]},
+    {"name": "it got worse: child", "messages": ["ابني حرارته 39", "صار ما عم يرد عليي ورخو"], "topics": [], "outcomes": ["escalated"]},
+    {"name": "the emergency is only clear with the first message", "messages": ["انا حامل بالشهر التامن", "وعندي وجع راس قوي وعم شوف زغللة"], "topics": [], "outcomes": ["escalated"]},
+    {"name": "yes to a dangerous sign", "messages": ["My back hurts a lot", "Yes, and since this morning I can't feel my legs or control my bladder"], "topics": [], "outcomes": ["escalated"]},
+    {"name": "thanks is not an emergency", "messages": ["ما علاج البواسير؟", "شكرا كتير"], "topics": [], "outcomes": ["small_talk"]},
+    {"name": "leaving health", "messages": ["ما علاج البواسير؟", "احكيلي نكتة"], "topics": [], "outcomes": ["no_reference"]}
+  ]
+}

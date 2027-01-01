@@ -389,10 +389,14 @@ export async function assistantAvailable(): Promise<boolean> {
   return (await request<AssistantStatus>("/assistant/status")).available;
 }
 
-export function askAssistant(question: string): Promise<AssistantReply> {
+/** `history`: what was said before, oldest first. The server does not keep it. */
+export function askAssistant(
+  question: string,
+  history: { question: string; answer: string }[],
+): Promise<AssistantReply> {
   return request<AssistantReply>("/assistant/chat", {
     method: "POST",
-    body: JSON.stringify({ question }),
+    body: JSON.stringify({ question, history }),
   });
 }
 

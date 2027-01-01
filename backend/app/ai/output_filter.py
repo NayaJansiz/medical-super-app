@@ -56,6 +56,9 @@ HARMFUL_ADVICE_PATTERNS = (
 
 _CITATION = re.compile(r"\[(\d+)\]")
 
+# A question back to the person is one or two short sentences.
+MAX_QUESTION_CHARS = 250
+
 REASON_DOSE = "dose"
 REASON_DIAGNOSIS = "diagnosis"
 REASON_HARMFUL = "harmful_advice"
@@ -69,15 +72,33 @@ class FilterResult:
     reason: str | None = None
 
 
-def check_output(text: str, reference_count: int) -> FilterResult:
-    """Check model output. reference_count is how many references were sent."""
+def _unsafe_words(text: str) -> str | None:
     normalized = normalize(text)
     if any(p.search(normalized) for p in DOSE_PATTERNS):
-        return FilterResult(False, REASON_DOSE)
+        return REASON_DOSE
     if any(p.search(normalized) for p in DIAGNOSIS_PATTERNS):
-        return FilterResult(False, REASON_DIAGNOSIS)
+        return REASON_DIAGNOSIS
     if any(p.search(normalized) for p in HARMFUL_ADVICE_PATTERNS):
-        return FilterResult(False, REASON_HARMFUL)
+        return REASON_HARMFUL
+    return None
+
+
+def check_question(text: str) -> FilterResult:
+    """Check a question that the model asks the person. It has no citation, so it
+    must be short and really be a question: it cannot carry advice."""
+    unsafe = _unsafe_words(text)
+    if unsafe is not None:
+        return FilterResult(False, unsafe)
+    if len(text) > MAX_QUESTION_CHARS or not text.endswith(("?", "\u061f")):
+        return FilterResult(False, REASON_CITATION_MISSING)
+    return FilterResult(True)
+
+
+def check_output(text: str, reference_count: int) -> FilterResult:
+    """Check model output. reference_count is how many references were sent."""
+    unsafe = _unsafe_words(text)
+    if unsafe is not None:
+        return FilterResult(False, unsafe)
     cited = [int(n) for n in _CITATION.findall(text)]
     if not cited:
         return FilterResult(False, REASON_CITATION_MISSING)
