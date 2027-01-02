@@ -56,7 +56,6 @@ from app.ai.output_filter import (
 from app.ai.privacy import redact
 from app.ai.retrieval import Reference, retrieve
 from app.ai.schemas import AIRequest, AIResponse, Message
-from app.ai.text import detect_language
 from app.ai.triage import TriageResult, escalation, triage
 
 logger = logging.getLogger("app.ai.assistant")
@@ -339,7 +338,7 @@ def _find_references(
 
     Or a fixed reply, when the message gives nothing to look up.
     """
-    language = detect_language(text)
+    language = conversation.language_of(text, history)
     if not gateway.is_live():
         command = actions.demo(text) if can_act else ""
         if command:
@@ -436,7 +435,7 @@ def answer(
     text = question.strip()
     if not text:
         raise ValueError("question must not be empty")
-    language = detect_language(text)
+    language = conversation.language_of(text, history)
 
     emergency = triage(text)
     if emergency is not None:

@@ -10,6 +10,7 @@ import re
 from pydantic import BaseModel
 
 from app.ai.privacy import redact
+from app.ai.text import detect_language
 
 MAX_TURNS = 4
 # The start of an answer is enough to know what "it" means in the next question.
@@ -46,6 +47,13 @@ def prepare(
         )
         for turn in history[-turns:]
     )
+
+
+def language_of(text: str, history: tuple[Turn, ...]) -> str:
+    """The language to reply in. "72" has none, so the message before it decides."""
+    messages = [text, *(turn.question for turn in reversed(history))]
+    with_words = (m for m in messages if any(char.isalpha() for char in m))
+    return detect_language(next(with_words, text))
 
 
 def must_answer(history: tuple[Turn, ...]) -> bool:
