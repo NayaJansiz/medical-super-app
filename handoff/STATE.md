@@ -1,6 +1,6 @@
 # STATE (the baton). Update at the end of every batch.
 
-Last updated: Fri 1 Jan 2027 · 1373 backend tests pass · 161 frontend tests · 11 browser tests in Arabic · migration head: 0014 · live on Render, deployed by hand.
+Last updated: Sat 2 Jan 2027 · 1380 backend tests pass · 161 frontend tests · 11 browser tests in Arabic · migration head: 0014 · live on Render, deployed by hand.
 Schedule: `handoff/MASTER_PLAN.md`. Nothing is cut.
 Rule: nothing on this board is done until it is merged to `main` and green in CI.
 
@@ -19,10 +19,10 @@ Rule: nothing on this board is done until it is merged to `main` and green in CI
 | B6b-1 | Done. Has a migration (0013, one new empty table). A clinician must confirm the limits and advice before Gate G3 |
 | R2 | Real health topics in the assistant. No migration and no new setting. Needs native Syrian speakers to correct the questions in `retrieval_questions.json`, and a clinician (DEC7) |
 | R4 | The assistant remembers the conversation and asks back. No migration, no new setting |
-| R5 | The assistant uses the patient's own record when they turn it on. Migration 0014, one new empty table. Still to do: the last check on the real model, see PR |
-| R6 | The assistant prepares a reading, a visit or a page, and the patient taps to confirm. No migration, no new setting. Still to do: the check on the real model, see PR |
-| R7 | A photo of a lab report: cover the name, check the numbers, then the assistant explains. The photo is not stored. No migration, no new setting. Still to do: the check on the real model, see PR |
-| R9 | One page for the doctor from the conversation and the record, to print. Nothing is stored. No migration, no new setting. Still to do: the check on the real model, see PR |
+| R5 | The assistant uses the patient's own record when they turn it on. Migration 0014, one new empty table. Checked on the real model on 2 Jan, see PR |
+| R6 | The assistant prepares a reading, a visit or a page, and the patient taps to confirm. No migration, no new setting. Checked on the real model on 2 Jan, see PR |
+| R7 | A photo of a lab report: cover the name, check the numbers, then the assistant explains. The photo is not stored. No migration, no new setting. Checked on the real model on 2 Jan, see PR |
+| R9 | One page for the doctor from the conversation and the record, to print. Nothing is stored. No migration, no new setting. Checked on the real model on 2 Jan, see PR |
 | R8 | To do, in this order (Naya, 1 Jan) |
 | B7a | To do, first in v0.2 (Naya, 28 Dec) |
 | F6, F7 | To do. Owner: Nadeem, from start to end (Naya, 1 Jan) |
