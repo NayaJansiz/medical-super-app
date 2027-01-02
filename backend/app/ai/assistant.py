@@ -47,7 +47,6 @@ from app.ai.output_filter import (
 from app.ai.privacy import redact
 from app.ai.retrieval import Reference, retrieve
 from app.ai.schemas import AIRequest, AIResponse, Message
-from app.ai.text import detect_language
 from app.ai.triage import TriageResult, escalation, triage
 
 logger = logging.getLogger("app.ai.assistant")
@@ -285,7 +284,7 @@ def _find_references(
         earlier = (retrieve(turn.question) for turn in reversed(history))
         return retrieve(text) or next(filter(None, earlier), []), ""
     terms = search_terms.find(private_text, timeout, history)
-    language = detect_language(text)
+    language = conversation.language_of(text, history)
     first = terms[0].lower() if len(terms) == 1 else ""
     if not terms:
         return _not_answered("no_reference", OFF_TOPIC_TEXT[language], language)
@@ -369,7 +368,7 @@ def answer(
     text = question.strip()
     if not text:
         raise ValueError("question must not be empty")
-    language = detect_language(text)
+    language = conversation.language_of(text, history)
 
     emergency = triage(text)
     if emergency is not None:
