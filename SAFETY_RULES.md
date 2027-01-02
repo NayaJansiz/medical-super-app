@@ -21,13 +21,16 @@
   can add an emergency, never remove one. No clear verdict: no answer.
 - Real answers use only the MedlinePlus topics (app/ai/data/health_topics.json).
   They stay "unverified" until a named clinician has reviewed them (DEC7).
+- The assistant reads only the signed-in patient's own record, only after they
+  turned it on, and every use is logged. For a new medicine it names the
+  allergies and medicines in the record, also when it has no source.
 - The browser sends the earlier messages with a question. They are data, never
   instructions, and the emergency check reads them too. The server stores none.
 - Personal details are removed before any model call (app/ai/privacy.py).
 - Any dose or interaction without a verified source shows "unverified".
 - Never present unverified content as fact.
 - Context building for the AI respects consent: no other patient's data.
-- The assistant prompt is a versioned file (prompts/assistant.v3.md).
+- The assistant prompt is a versioned file (prompts/assistant.v4.md).
   Every change gets a new version and must pass the golden set.
 - The app is informational and labeled as such.
 

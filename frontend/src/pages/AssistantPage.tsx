@@ -12,8 +12,10 @@ import { useTranslation } from "react-i18next";
 import * as api from "../api/client";
 import { errorKey } from "../api/errors";
 import type { AssistantReply } from "../api/types";
+import { useAuth } from "../auth/AuthContext";
 import Button from "../components/Button";
 import NightPanel, { bigType } from "../components/NightPanel";
+import RecordChoice from "../components/RecordChoice";
 import Notice from "../components/Notice";
 import UnverifiedBadge from "../components/UnverifiedBadge";
 import { usePageTitle } from "../components/usePageTitle";
@@ -80,12 +82,23 @@ function Answer({ reply }: { reply: AssistantReply }) {
   // An emergency is shown above, once. A fixed refusal has nothing to verify.
   if (reply.outcome === "escalated") return <p>{t("assistant.seeAbove")}</p>;
   if (reply.outcome === "asked") return <QuestionBack reply={reply} />;
-  if (reply.outcome !== "answered") return <ReplyText reply={reply} />;
+  if (reply.outcome !== "answered")
+    return (
+      <>
+        <ReplyText reply={reply} />
+        {reply.used_record ? (
+          <p className="mt-5 text-sm text-ink-muted">
+            {t("assistant.record.used")}
+          </p>
+        ) : null}
+      </>
+    );
   return (
     <>
       <ReplyText reply={reply} />
       <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-ink-muted">
         {reply.unverified ? <UnverifiedBadge /> : null}
+        {reply.used_record ? <span>{t("assistant.record.used")}</span> : null}
         {reply.citations.length > 0 ? (
           <ul
             aria-label={t("assistant.sources")}
@@ -124,6 +137,7 @@ function Answer({ reply }: { reply: AssistantReply }) {
 export default function AssistantPage() {
   const { t } = useTranslation();
   usePageTitle(t("assistant.title"));
+  const { user } = useAuth();
   const boxId = useId();
   const [question, setQuestion] = useState("");
   const [turns, setTurns] = useState<Turn[]>([]);
@@ -286,6 +300,7 @@ export default function AssistantPage() {
       ) : null}
       {started ? panel : null}
 
+      {!started && user?.role === "patient" ? <RecordChoice /> : null}
       {!started ? (
         <ul
           aria-label={t("assistant.examples")}

@@ -1,7 +1,7 @@
 """POST /api/v1/assistant/chat: the safe health assistant.
 
-Allowed: any logged-in user. The assistant never reads patient records, so it
-needs no consent check. Each call writes one audit row (action
+Allowed: any logged-in user. The only record it can read is the patient's own,
+and only after they turned that on (record.py). Each call writes one audit row (action
 assistant.chat, outcome in `detail`). Neither the question nor the earlier
 messages are stored.
 A small per-user rate limit and two daily limits (usage.py) protect the model
@@ -13,7 +13,7 @@ import uuid
 from collections import defaultdict, deque
 from typing import Annotated
 
-from fastapi import APIRouter
+from fastapi import APIRouter, Depends
 from pydantic import BaseModel, Field, StringConstraints
 
 from app.ai import gateway
@@ -21,11 +21,16 @@ from app.ai.assistant import Citation, answer
 from app.ai.conversation import Turn
 from app.ai.errors import AIGatewayError
 from app.core.errors import AppError
+from app.modules.assistant import record
 from app.modules.assistant.usage import count_question
 from app.modules.audit import service as audit
-from app.modules.auth.deps import CurrentUser, DbSession
+from app.modules.auth.deps import CurrentUser, DbSession, require_roles
+from app.modules.auth.models import User
+from app.modules.auth.roles import Role
 
 router = APIRouter(prefix="/api/v1")
+
+PatientOnly = Annotated[User, Depends(require_roles(Role.PATIENT))]
 
 RATE_LIMIT_CALLS = 20
 RATE_LIMIT_WINDOW_SECONDS = 60.0
@@ -70,6 +75,12 @@ class ChatResponse(BaseModel):
     citations: list[Citation]
     unverified: bool
     emergency_categories: list[str]
+    # The patient's own record went to the model with this question.
+    used_record: bool
+
+
+class RecordAccess(BaseModel):
+    allowed: bool
 
 
 class AssistantStatus(BaseModel):
@@ -86,16 +97,33 @@ def status(user: CurrentUser) -> AssistantStatus:
     return AssistantStatus(available=available)
 
 
+@router.get("/assistant/record-access", response_model=RecordAccess)
+def record_access(patient: PatientOnly, db: DbSession) -> RecordAccess:
+    """Allowed: patient. Whether the assistant may use my record."""
+    return RecordAccess(allowed=record.is_allowed(db, patient.id))
+
+
+@router.put("/assistant/record-access", response_model=RecordAccess)
+def set_record_access(
+    payload: RecordAccess, patient: PatientOnly, db: DbSession
+) -> RecordAccess:
+    """Allowed: patient. Works from the next question on."""
+    record.set_allowed(db, patient, payload.allowed)
+    return payload
+
+
 @router.post("/assistant/chat", response_model=ChatResponse)
 def chat(payload: ChatRequest, user: CurrentUser, db: DbSession) -> ChatResponse:
     """Allowed: any logged-in role. See the module docstring."""
     _check_rate_limit(user.id)
     # Read now: counting commits, and that would load the user again.
     user_id = user.id
+    is_patient = user.role == Role.PATIENT.value
     result = answer(
         payload.question,
         before_model_call=lambda: count_question(db, user_id),
         names=(user.full_name,),
+        read_record=(lambda: record.read(db, user_id)) if is_patient else None,
         history=tuple(
             Turn(question=turn.question, answer=turn.answer) for turn in payload.history
         ),
@@ -118,4 +146,5 @@ def chat(payload: ChatRequest, user: CurrentUser, db: DbSession) -> ChatResponse
         citations=result.citations,
         unverified=result.unverified,
         emergency_categories=result.emergency_categories,
+        used_record=result.used_record,
     )

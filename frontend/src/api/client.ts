@@ -4,6 +4,7 @@ import {
   type Appointment,
   type AssistantReply,
   type AssistantStatus,
+  type RecordAccess,
   type Attention,
   type PatientReadings,
   type Reading,
@@ -387,6 +388,19 @@ export function listAccessLog(offset: number): Promise<AccessEntry[]> {
 
 export async function assistantAvailable(): Promise<boolean> {
   return (await request<AssistantStatus>("/assistant/status")).available;
+}
+
+/** Whether the assistant may use my own record. */
+export async function recordAccess(): Promise<boolean> {
+  return (await request<RecordAccess>("/assistant/record-access")).allowed;
+}
+
+export async function setRecordAccess(allowed: boolean): Promise<boolean> {
+  const access = await request<RecordAccess>("/assistant/record-access", {
+    method: "PUT",
+    body: JSON.stringify({ allowed }),
+  });
+  return access.allowed;
 }
 
 /** `history`: what was said before, oldest first. The server does not keep it. */

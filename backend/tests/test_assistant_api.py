@@ -43,6 +43,7 @@ def test_every_logged_in_role_can_ask(
         "citations",
         "unverified",
         "emergency_categories",
+        "used_record",
     }
 
 

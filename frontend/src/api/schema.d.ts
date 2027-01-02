@@ -166,6 +166,30 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/assistant/record-access": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Record Access
+         * @description Allowed: patient. Whether the assistant may use my record.
+         */
+        get: operations["record_access_api_v1_assistant_record_access_get"];
+        /**
+         * Set Record Access
+         * @description Allowed: patient. Works from the next question on.
+         */
+        put: operations["set_record_access_api_v1_assistant_record_access_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/assistant/status": {
         parameters: {
             query?: never;
@@ -1399,6 +1423,8 @@ export interface components {
             text: string;
             /** Unverified */
             unverified: boolean;
+            /** Used Record */
+            used_record: boolean;
         };
         /** Citation */
         Citation: {
@@ -2163,6 +2189,11 @@ export interface components {
              */
             scope: "records:read" | "records:write";
         };
+        /** RecordAccess */
+        RecordAccess: {
+            /** Allowed */
+            allowed: boolean;
+        };
         /** RegisterRequest */
         RegisterRequest: {
             /** Email */
@@ -2648,6 +2679,59 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ChatResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    record_access_api_v1_assistant_record_access_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecordAccess"];
+                };
+            };
+        };
+    };
+    set_record_access_api_v1_assistant_record_access_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RecordAccess"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecordAccess"];
                 };
             };
             /** @description Validation Error */

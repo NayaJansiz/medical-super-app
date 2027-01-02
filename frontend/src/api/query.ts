@@ -24,6 +24,7 @@ export const queryKeys = {
   payments: ["payments"] as const,
   accessLog: ["accessLog"] as const,
   assistant: ["assistant"] as const,
+  assistantRecord: ["assistantRecord"] as const,
   drugs: (text: string) => ["drugs", text] as const,
   drug: (id: string) => ["drug", id] as const,
   drugAlternatives: (id: string) => ["drugAlternatives", id] as const,

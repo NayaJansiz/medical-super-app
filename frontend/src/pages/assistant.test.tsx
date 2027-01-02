@@ -5,7 +5,11 @@ import { expect, test } from "vitest";
 import type { AssistantReply } from "../api/types";
 import { failed, fakeServer, patient, renderApp } from "../test/render";
 
-const signedIn = { "GET /me": { status: 200, body: patient } };
+const ACCESS = "/assistant/record-access";
+const signedIn = {
+  "GET /me": { status: 200, body: patient },
+  [`GET ${ACCESS}`]: { status: 200, body: { allowed: false } },
+};
 const CHAT = "POST /assistant/chat";
 
 const answered: AssistantReply = {
@@ -24,6 +28,7 @@ const answered: AssistantReply = {
   ],
   unverified: true,
   emergency_categories: [],
+  used_record: false,
 };
 const escalated: AssistantReply = {
   outcome: "escalated",
@@ -32,6 +37,7 @@ const escalated: AssistantReply = {
   citations: [],
   unverified: true,
   emergency_categories: ["chest_pain"],
+  used_record: false,
 };
 
 async function ask(text: string) {
@@ -264,3 +270,57 @@ test.each([
     );
   },
 );
+
+test("a patient can let the assistant use their record, and stop it", async () => {
+  const server = fakeServer({
+    ...signedIn,
+    [`PUT ${ACCESS}`]: { status: 200, body: { allowed: true } },
+  });
+  renderApp("/assistant");
+  const choice = await screen.findByRole("switch", { name: "Use my record" });
+  expect(choice).not.toBeChecked();
+  expect(screen.getByText(/without your name/)).toBeVisible();
+
+  await userEvent.click(choice);
+  await waitFor(() => expect(choice).toBeChecked());
+  expect(server.calls[server.calls.length - 1].body).toEqual({ allowed: true });
+
+  server.replies[`PUT ${ACCESS}`] = { status: 200, body: { allowed: false } };
+  await userEvent.click(choice);
+  await waitFor(() => expect(choice).not.toBeChecked());
+});
+
+test("without a profile it says what to do first", async () => {
+  fakeServer({
+    ...signedIn,
+    [`PUT ${ACCESS}`]: failed(409, "PROFILE_REQUIRED"),
+  });
+  renderApp("/assistant");
+  const choice = await screen.findByRole("switch", { name: "Use my record" });
+  await userEvent.click(choice);
+  const alert = await screen.findByRole("alert");
+  expect(alert).toHaveTextContent("Fill in your health profile first");
+  expect(choice).not.toBeChecked();
+  expect(screen.getByRole("link", { name: "Open my profile" })).toHaveAttribute(
+    "href",
+    "/profile",
+  );
+});
+
+test("an answer says when it used the record", async () => {
+  const body = { ...answered, used_record: true };
+  fakeServer({ ...signedIn, [CHAT]: { status: 200, body } });
+  renderApp("/assistant");
+  await ask("Fever?");
+  expect(await screen.findByText("Used your record")).toBeVisible();
+});
+
+test("a doctor has no such choice", async () => {
+  fakeServer({
+    ...signedIn,
+    "GET /me": { status: 200, body: { ...patient, role: "doctor" } },
+  });
+  renderApp("/assistant");
+  await screen.findByLabelText("Your question");
+  expect(screen.queryByRole("switch")).toBeNull();
+});

@@ -175,3 +175,58 @@ def test_a_question_that_comes_first_is_the_whole_reply(
     result = answer("my belly hurts")
     assert result.outcome == "asked"
     assert result.text == f"Since when?\n\n{EMERGENCY_LINE['en']}"
+
+
+@pytest.mark.parametrize(
+    "mark", ["[RECORD]", "[Rule 4]", "[لا يوجد مرجع]", "[no reference]"]
+)
+def test_marks_that_are_not_a_source_number_are_left_out(
+    live: type[Live], mark: str
+) -> None:
+    live.replies["assistant"] = f"Your record mentions asthma {mark}. Rest helps [1]."
+    text = answer("how am I?", read_record=lambda: "Conditions: asthma").text
+    assert text.startswith("Your record mentions asthma. Rest helps [1].")
+
+
+RECORD = "Allergies: Penicillin\nMedicines: Warfarin\nConditions: Asthma"
+
+
+@pytest.mark.parametrize(
+    ("terms", "reply"), [("zzzqqq", "Rest [1]."), ("Fever", "NOT_COVERED")]
+)
+def test_without_a_source_it_still_warns_about_the_record(
+    live: type[Live], terms: str, reply: str
+) -> None:
+    live.replies |= {"search_terms": terms, "assistant": reply}
+    result = answer("can I take voltaren?", read_record=lambda: RECORD)
+    assert result.outcome == "no_reference"
+    assert result.used_record is True
+    for known in ("Penicillin", "Warfarin", "pharmacist"):
+        assert known in result.text
+    assert "Asthma" not in result.text
+
+
+def test_a_record_without_medicines_adds_no_warning(live: type[Live]) -> None:
+    live.replies["search_terms"] = "zzzqqq"
+    result = answer("what is that?", read_record=lambda: "Conditions: Asthma")
+    assert result.used_record is False
+    assert "record" not in result.text
+
+
+@pytest.mark.parametrize(
+    ("before", "message", "language"),
+    [
+        (["بدي سجل وزني"], "72", "ar"),
+        (["عندي صداع", "3"], "13/8", "ar"),
+        (["عندي صداع"], "٧٢", "ar"),
+        (["I have a fever"], "39", "en"),
+        (["عندي صداع"], "what about children?", "en"),
+        (["I have a fever"], "وللأطفال؟", "ar"),
+        ([], "72", "en"),
+    ],
+)
+def test_a_reply_without_words_keeps_the_language(
+    live: type[Live], before: list[str], message: str, language: str
+) -> None:
+    history = tuple(Turn(question=text, answer="Rest [1].") for text in before)
+    assert answer(message, history=history).language == language
