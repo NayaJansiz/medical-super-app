@@ -211,3 +211,22 @@ def test_a_record_without_medicines_adds_no_warning(live: type[Live]) -> None:
     result = answer("what is that?", read_record=lambda: "Conditions: Asthma")
     assert result.used_record is False
     assert "record" not in result.text
+
+
+@pytest.mark.parametrize(
+    ("before", "message", "language"),
+    [
+        (["بدي سجل وزني"], "72", "ar"),
+        (["عندي صداع", "3"], "13/8", "ar"),
+        (["عندي صداع"], "٧٢", "ar"),
+        (["I have a fever"], "39", "en"),
+        (["عندي صداع"], "what about children?", "en"),
+        (["I have a fever"], "وللأطفال؟", "ar"),
+        ([], "72", "en"),
+    ],
+)
+def test_a_reply_without_words_keeps_the_language(
+    live: type[Live], before: list[str], message: str, language: str
+) -> None:
+    history = tuple(Turn(question=text, answer="Rest [1].") for text in before)
+    assert answer(message, history=history).language == language
