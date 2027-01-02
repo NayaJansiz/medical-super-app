@@ -21,7 +21,8 @@ _UNITS = (
 )
 
 DOSE_PATTERNS = (
-    re.compile(rf"\b{_DIGITS}( {_DIGITS})? ?{_UNITS}\b"),
+    # "12 g/dL" is a lab value, not an amount to take.
+    re.compile(rf"\b{_DIGITS}( {_DIGITS})? ?{_UNITS}\b(?! (dl|l)\b)"),
     re.compile(
         r"\b(once|twice|three times|four times|\d+ times) (a |per )?(day|daily)\b"
     ),

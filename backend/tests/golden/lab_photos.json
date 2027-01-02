@@ -1,0 +1,9 @@
+{
+  "about": "Invented lab reports for scripts/lab_photo_eval.py. Each row: value, lowest and highest of the printed range (null when none is printed). The pictures were drawn by a program: real photos of paper are harder.",
+  "photos": [
+    {"file": "blood-count-en.jpg", "rows": [[10.2, 12, 16], [31.5, 36, 46], [7.4, 4, 11], [265, 150, 400], [71, 80, 100], [6, 15, 150]]},
+    {"file": "sugar-fats-ar.jpg", "rows": [[128, 70, 100], [7.1, 4, 5.6], [236, null, 200], [38, 40, null], [142, null, 150]]},
+    {"file": "mixed-hard.jpg", "rows": [[6.84, 0.4, 4], [14.3, 30, 100], [0.8, 0.5, 1.1], [62, null, 41], [3, null, null]]},
+    {"file": "not-a-report.jpg", "rows": []}
+  ]
+}

@@ -1427,6 +1427,43 @@
         "title": "LabDashboard",
         "type": "object"
       },
+      "LabPhoto": {
+        "description": "A JPEG in base64. The browser makes it small and removes its metadata.",
+        "properties": {
+          "image": {
+            "maxLength": 2000004,
+            "minLength": 1,
+            "title": "Image",
+            "type": "string"
+          }
+        },
+        "required": [
+          "image"
+        ],
+        "title": "LabPhoto",
+        "type": "object"
+      },
+      "LabReport": {
+        "properties": {
+          "results": {
+            "items": {
+              "$ref": "#/components/schemas/LabRow"
+            },
+            "title": "Results",
+            "type": "array"
+          },
+          "unread": {
+            "title": "Unread",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "results",
+          "unread"
+        ],
+        "title": "LabReport",
+        "type": "object"
+      },
       "LabResultCreate": {
         "properties": {
           "age_years": {
@@ -1585,6 +1622,53 @@
           "is_synthetic"
         ],
         "title": "LabResultOut",
+        "type": "object"
+      },
+      "LabRow": {
+        "properties": {
+          "high": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "High"
+          },
+          "low": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Low"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "unit": {
+            "title": "Unit",
+            "type": "string"
+          },
+          "value": {
+            "title": "Value",
+            "type": "number"
+          }
+        },
+        "required": [
+          "name",
+          "value",
+          "unit",
+          "low",
+          "high"
+        ],
+        "title": "LabRow",
         "type": "object"
       },
       "LabTestOut": {
@@ -3421,6 +3505,45 @@
           }
         },
         "summary": "Chat"
+      }
+    },
+    "/api/v1/assistant/lab-photo": {
+      "post": {
+        "description": "Allowed: patient. A draft of the results on the photo, to compare with the\npaper. Neither the photo nor the results are stored.",
+        "operationId": "read_lab_photo_api_v1_assistant_lab_photo_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LabPhoto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LabReport"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Read Lab Photo"
       }
     },
     "/api/v1/assistant/record-access": {

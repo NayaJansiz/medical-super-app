@@ -344,3 +344,28 @@ def test_emergency_never_reaches_the_network(monkeypatch: pytest.MonkeyPatch) ->
     opener = use(monkeypatch, GOOD)
     assert answer("I have chest pain").outcome == "escalated"
     assert opener.requests == []
+
+
+def test_a_picture_goes_out_as_its_own_part(monkeypatch: pytest.MonkeyPatch) -> None:
+    opener = FakeOpener(GOOD)
+    monkeypatch.setattr(http, "_opener", opener)
+    monkeypatch.setenv("AI_BASE_URL", PRIMARY_URL)
+    monkeypatch.setenv("AI_MODEL", "example-model")
+    monkeypatch.setenv("AI_API_KEY", KEY)
+    picture = "data:image/jpeg;base64,AAAA"
+    messages = [
+        Message(role="system", content="Read it."),
+        Message(role="user", content="The report:", image=picture),
+    ]
+    gateway.probe("primary", AIRequest(task="lab_photo", messages=messages))
+    sent = json.loads(opener.requests[0].data)["messages"]
+    assert sent == [
+        {"role": "system", "content": "Read it."},
+        {
+            "role": "user",
+            "content": [
+                {"type": "text", "text": "The report:"},
+                {"type": "image_url", "image_url": {"url": picture}},
+            ],
+        },
+    ]

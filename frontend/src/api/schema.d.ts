@@ -166,6 +166,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/assistant/lab-photo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Read Lab Photo
+         * @description Allowed: patient. A draft of the results on the photo, to compare with the
+         *     paper. Neither the photo nor the results are stored.
+         */
+        post: operations["read_lab_photo_api_v1_assistant_lab_photo_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/assistant/record-access": {
         parameters: {
             query?: never;
@@ -1787,6 +1808,21 @@ export interface components {
             /** Awaiting Confirmation */
             awaiting_confirmation: number;
         };
+        /**
+         * LabPhoto
+         * @description A JPEG in base64. The browser makes it small and removes its metadata.
+         */
+        LabPhoto: {
+            /** Image */
+            image: string;
+        };
+        /** LabReport */
+        LabReport: {
+            /** Results */
+            results: components["schemas"]["LabRow"][];
+            /** Unread */
+            unread: number;
+        };
         /** LabResultCreate */
         LabResultCreate: {
             /** Age Years */
@@ -1853,6 +1889,19 @@ export interface components {
             unit: string;
             /** Unverified */
             unverified: boolean;
+            /** Value */
+            value: number;
+        };
+        /** LabRow */
+        LabRow: {
+            /** High */
+            high: number | null;
+            /** Low */
+            low: number | null;
+            /** Name */
+            name: string;
+            /** Unit */
+            unit: string;
             /** Value */
             value: number;
         };
@@ -2734,6 +2783,39 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ChatResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    read_lab_photo_api_v1_assistant_lab_photo_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LabPhoto"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LabReport"];
                 };
             };
             /** @description Validation Error */

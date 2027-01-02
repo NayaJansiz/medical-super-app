@@ -8,6 +8,8 @@ from pydantic import BaseModel, Field
 class Message(BaseModel):
     role: Literal["system", "user", "assistant"]
     content: str
+    # A data: URL, for models that can see.
+    image: str | None = Field(default=None, repr=False)
 
 
 class AIRequest(BaseModel):

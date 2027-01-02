@@ -80,3 +80,44 @@ test("the assistant prepares a reading, and one tap saves it", async ({
   await page.getByRole("link", { name: ar.assistant.step.card }).click();
   await expect(page).toHaveURL(/\/card$/);
 });
+
+test("a photo of a lab report: cover the name, check the numbers, explain", async ({
+  browser,
+}) => {
+  const page = await signIn(browser, "patient");
+  await page.goto("/assistant");
+  await page
+    .getByLabel(ar.assistant.lab.choose)
+    .setInputFiles("../backend/tests/golden/lab_photos/blood-count-en.jpg");
+  // The browser's own rules for pictures let it be shown.
+  const picture = page.getByRole("img", { name: ar.assistant.lab.picture });
+  await expect(picture).toBeVisible();
+  const sent = page.waitForRequest("**/assistant/lab-photo");
+  await page.getByRole("button", { name: ar.assistant.lab.read }).click();
+
+  // What leaves the phone is smaller than a photo, and its top is black.
+  const { image } = (await sent).postDataJSON() as { image: string };
+  const [top, bottom] = await page.evaluate(async (data) => {
+    const copy = new Image();
+    copy.src = `data:image/jpeg;base64,${data}`;
+    await copy.decode();
+    const canvas = document.createElement("canvas");
+    canvas.width = copy.width;
+    canvas.height = copy.height;
+    const context = canvas.getContext("2d")!;
+    context.drawImage(copy, 0, 0);
+    const light = (y: number) =>
+      context
+        .getImageData(0, Math.round(copy.height * y), copy.width, 1)
+        .data.filter((_, i) => i % 4 === 0)
+        .reduce((sum, value) => sum + value, 0) / copy.width;
+    return [light(0.1), light(0.5)];
+  }, image);
+  expect(top).toBeLessThan(10);
+  expect(bottom).toBeGreaterThan(100);
+
+  await expect(page.getByText(ar.assistant.lab.check)).toBeVisible();
+  await expect(page.getByText(ar.assistant.lab.below)).toBeVisible();
+  await page.getByRole("button", { name: ar.assistant.lab.explain }).click();
+  await expect(page.getByRole("heading", { name: /Hemoglobin/ })).toBeVisible();
+});

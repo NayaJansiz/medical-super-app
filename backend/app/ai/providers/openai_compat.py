@@ -16,12 +16,24 @@ from typing import Any
 
 from app.ai.errors import AIConfigError, AIProviderError
 from app.ai.providers.http import post_json, require_env
-from app.ai.schemas import AIRequest, AIResponse
+from app.ai.schemas import AIRequest, AIResponse, Message
 
 PREFIXES = {"primary": "AI", "fallback": "AI_FALLBACK"}
 
 # Some models write their reasoning into the answer. It is not the answer.
 _THINKING = re.compile(r"\A\s*<think>.*?</think>", re.DOTALL)
+
+
+def _as_json(message: Message) -> dict[str, Any]:
+    if message.image is None:
+        return {"role": message.role, "content": message.content}
+    return {
+        "role": message.role,
+        "content": [
+            {"type": "text", "text": message.content},
+            {"type": "image_url", "image_url": {"url": message.image}},
+        ],
+    }
 
 
 class OpenAICompatProvider:
@@ -39,7 +51,7 @@ class OpenAICompatProvider:
         key = require_env(f"{self._prefix}_API_KEY")
         payload: dict[str, Any] = {
             "model": require_env(f"{self._prefix}_MODEL"),
-            "messages": [m.model_dump() for m in request.messages],
+            "messages": [_as_json(message) for message in request.messages],
         }
         if os.environ.get(f"{self._prefix}_THINKING", "").strip().lower() == "off":
             payload["chat_template_kwargs"] = {"enable_thinking": False}
