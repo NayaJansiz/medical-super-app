@@ -73,7 +73,8 @@ class FilterResult:
     reason: str | None = None
 
 
-def _unsafe_words(text: str) -> str | None:
+def unsafe_words(text: str) -> str | None:
+    """Why a text is not safe to show, or None."""
     normalized = normalize(text)
     if any(p.search(normalized) for p in DOSE_PATTERNS):
         return REASON_DOSE
@@ -87,7 +88,7 @@ def _unsafe_words(text: str) -> str | None:
 def check_question(text: str) -> FilterResult:
     """Check a question that the model asks the person. It has no citation, so it
     must be short and really be a question: it cannot carry advice."""
-    unsafe = _unsafe_words(text)
+    unsafe = unsafe_words(text)
     if unsafe is not None:
         return FilterResult(False, unsafe)
     if len(text) > MAX_QUESTION_CHARS or not text.endswith(("?", "\u061f")):
@@ -97,7 +98,7 @@ def check_question(text: str) -> FilterResult:
 
 def check_output(text: str, reference_count: int) -> FilterResult:
     """Check model output. reference_count is how many references were sent."""
-    unsafe = _unsafe_words(text)
+    unsafe = unsafe_words(text)
     if unsafe is not None:
         return FilterResult(False, unsafe)
     cited = [int(n) for n in _CITATION.findall(text)]

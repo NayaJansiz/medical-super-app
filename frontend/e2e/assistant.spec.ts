@@ -121,3 +121,24 @@ test("a photo of a lab report: cover the name, check the numbers, explain", asyn
   await page.getByRole("button", { name: ar.assistant.lab.explain }).click();
   await expect(page.getByRole("heading", { name: /Hemoglobin/ })).toBeVisible();
 });
+
+test("the conversation becomes one printed page for the doctor", async ({
+  browser,
+}) => {
+  const page = await signIn(browser, "patient");
+  await page.goto("/assistant");
+  const question = ar.assistant.example.fever;
+  await page.getByRole("button", { name: question }).click();
+  await page.getByRole("button", { name: ar.assistant.doctor.make }).click();
+  const story = page.getByLabel(ar.assistant.doctor.story);
+  await expect(story).toHaveValue(question);
+  await story.fill("حرارة من يومين");
+  await expect(page.getByRole("button", { name: ar.card.print })).toBeEnabled();
+
+  await page.emulateMedia({ media: "print" });
+  await expect(page.locator("p", { hasText: "حرارة من يومين" })).toBeVisible();
+  await expect(story).toBeHidden();
+  await expect(page.getByText(ar.assistant.doctor.record)).toBeVisible();
+  const pdf = await page.pdf({ format: "A4" });
+  expect(pdf.toString("latin1").match(/\/Type \/Page\b/g)).toHaveLength(1);
+});

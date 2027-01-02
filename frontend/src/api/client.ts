@@ -4,6 +4,7 @@ import {
   type Appointment,
   type AssistantReply,
   type AssistantStatus,
+  type DoctorNotes,
   type LabReport,
   type RecordAccess,
   type Attention,
@@ -420,6 +421,20 @@ export function readLabPhoto(image: string): Promise<LabReport> {
   return request<LabReport>("/assistant/lab-photo", {
     method: "POST",
     body: JSON.stringify({ image }),
+  });
+}
+
+/** Notes from the conversation, in the language of the screen. */
+export function writeDoctorPage(
+  history: { question: string; answer: string }[],
+  language: string,
+): Promise<DoctorNotes> {
+  return request<DoctorNotes>("/assistant/doctor-page", {
+    method: "POST",
+    body: JSON.stringify({
+      history,
+      language: language === "ar" ? "ar" : "en",
+    }),
   });
 }
 

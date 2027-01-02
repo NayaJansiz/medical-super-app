@@ -17,6 +17,7 @@ import { useAuth } from "../auth/AuthContext";
 import AssistantStep from "../components/AssistantStep";
 import Button from "../components/Button";
 import NightPanel, { bigType } from "../components/NightPanel";
+import DoctorPage from "../components/DoctorPage";
 import LabPhoto from "../components/LabPhoto";
 import RecordChoice from "../components/RecordChoice";
 import Notice from "../components/Notice";
@@ -27,6 +28,8 @@ import { usePageTitle } from "../components/usePageTitle";
 const MAX_QUESTION = 1000;
 // The server looks back this far.
 const MAX_HISTORY = 4;
+// One page for the doctor is made from at most this many.
+const MAX_PAGE_TURNS = 20;
 const QUESTIONS = ["fever", "sleep", "throat"];
 
 interface Turn {
@@ -161,7 +164,7 @@ function Answer({ reply, latest }: { reply: AssistantReply; latest: boolean }) {
  * out forgets them.
  */
 export default function AssistantPage() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   usePageTitle(t("assistant.title"));
   const { user } = useAuth();
   const boxId = useId();
@@ -169,15 +172,21 @@ export default function AssistantPage() {
   const [turns, setTurns] = useState<Turn[]>([]);
   const box = useRef<HTMLTextAreaElement>(null);
 
+  const asHistory = (some: Turn[]) =>
+    some.map((turn) => ({
+      question: turn.question,
+      answer: turn.reply.text,
+    }));
+  const page = useMutation({
+    mutationFn: () =>
+      api.writeDoctorPage(
+        asHistory(turns.slice(-MAX_PAGE_TURNS)),
+        i18n.language,
+      ),
+  });
   const ask = useMutation({
     mutationFn: (asked: string) =>
-      api.askAssistant(
-        asked,
-        turns.slice(-MAX_HISTORY).map((turn) => ({
-          question: turn.question,
-          answer: turn.reply.text,
-        })),
-      ),
+      api.askAssistant(asked, asHistory(turns.slice(-MAX_HISTORY))),
     onSuccess: (reply, asked) => {
       setTurns((before) => [
         ...before,
@@ -218,6 +227,7 @@ export default function AssistantPage() {
     setTurns([]);
     setQuestion("");
     ask.reset();
+    page.reset();
     box.current?.focus();
   };
 
@@ -275,6 +285,22 @@ export default function AssistantPage() {
     </NightPanel>
   );
 
+  if (page.data?.story.length && user)
+    return (
+      <>
+        {emergency ? (
+          <div className="print:hidden">
+            <EmergencyBanner reply={emergency.reply} />
+          </div>
+        ) : null}
+        <DoctorPage
+          name={user.full_name}
+          notes={page.data}
+          onBack={() => page.reset()}
+        />
+      </>
+    );
+
   return (
     <>
       {emergency ? <EmergencyBanner reply={emergency.reply} /> : null}
@@ -325,6 +351,44 @@ export default function AssistantPage() {
         </div>
       ) : null}
       {started ? panel : null}
+      {turns.length > 0 && user?.role === "patient" ? (
+        <section className="mt-8 flex flex-wrap items-center justify-between gap-4 border-t border-line pt-6">
+          <div>
+            <h2 className="text-xl font-medium">
+              {t("assistant.doctor.offer")}
+            </h2>
+            <p className="mt-1 max-w-prose text-ink-muted">
+              {t("assistant.doctor.about")}
+            </p>
+          </div>
+          <Button
+            variant="plain"
+            disabled={page.isPending || ask.isPending}
+            onClick={() => page.mutate()}
+          >
+            {t(
+              page.isPending
+                ? "assistant.doctor.writing"
+                : "assistant.doctor.make",
+            )}
+          </Button>
+          <div role="status" className="basis-full">
+            {page.data ? t("assistant.doctor.nothing") : null}
+          </div>
+          {page.error ? (
+            <div className="basis-full">
+              <Notice tone="error">
+                {t(
+                  errorKey(page.error, {
+                    DAILY_LIMIT: "assistant.lab.limit",
+                    ASSISTANT_UNAVAILABLE: "assistant.doctor.unavailable",
+                  }),
+                )}
+              </Notice>
+            </div>
+          ) : null}
+        </section>
+      ) : null}
 
       {!started && user?.role === "patient" ? (
         <>

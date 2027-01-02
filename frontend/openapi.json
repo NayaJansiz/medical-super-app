@@ -823,6 +823,57 @@
         "title": "DoctorListItem",
         "type": "object"
       },
+      "DoctorPage": {
+        "properties": {
+          "questions": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Questions",
+            "type": "array"
+          },
+          "story": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Story",
+            "type": "array"
+          }
+        },
+        "required": [
+          "story",
+          "questions"
+        ],
+        "title": "DoctorPage",
+        "type": "object"
+      },
+      "DoctorPageRequest": {
+        "properties": {
+          "history": {
+            "items": {
+              "$ref": "#/components/schemas/EarlierTurn"
+            },
+            "maxItems": 20,
+            "minItems": 1,
+            "title": "History",
+            "type": "array"
+          },
+          "language": {
+            "enum": [
+              "ar",
+              "en"
+            ],
+            "title": "Language",
+            "type": "string"
+          }
+        },
+        "required": [
+          "history",
+          "language"
+        ],
+        "title": "DoctorPageRequest",
+        "type": "object"
+      },
       "DoctorProfileOut": {
         "properties": {
           "full_name": {
@@ -3505,6 +3556,45 @@
           }
         },
         "summary": "Chat"
+      }
+    },
+    "/api/v1/assistant/doctor-page": {
+      "post": {
+        "description": "Allowed: patient. Notes from this conversation to take to a doctor. The\nbrowser adds the record. Nothing is stored.",
+        "operationId": "write_doctor_page_api_v1_assistant_doctor_page_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DoctorPageRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DoctorPage"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Write Doctor Page"
       }
     },
     "/api/v1/assistant/lab-photo": {

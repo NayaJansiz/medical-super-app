@@ -14,12 +14,14 @@ import binascii
 import time
 import uuid
 from collections import defaultdict, deque
-from typing import Annotated
+from collections.abc import Iterator
+from contextlib import contextmanager
+from typing import Annotated, Literal
 
 from fastapi import APIRouter, Depends
 from pydantic import BaseModel, Field, StringConstraints, field_validator
 
-from app.ai import gateway, lab_photo
+from app.ai import doctor_page, gateway, lab_photo
 from app.ai.assistant import Citation, answer
 from app.ai.conversation import Turn
 from app.ai.errors import AIGatewayError, AILimitReachedError
@@ -61,9 +63,26 @@ def _check_rate_limit(user_id: uuid.UUID) -> None:
     calls.append(now)
 
 
+@contextmanager
+def _ai_errors() -> Iterator[None]:
+    """For what is not a chat reply, and so has no fixed text of its own."""
+    try:
+        yield
+    except AILimitReachedError:
+        raise AppError(429, "DAILY_LIMIT", "No more questions today.") from None
+    except AIGatewayError:
+        raise AppError(
+            503, "ASSISTANT_UNAVAILABLE", "The assistant is not available."
+        ) from None
+
+
 class EarlierTurn(BaseModel):
     question: Annotated[str, StringConstraints(max_length=1000)]
     answer: Annotated[str, StringConstraints(max_length=8000)]
+
+
+def _turns(history: list[EarlierTurn]) -> tuple[Turn, ...]:
+    return tuple(Turn(question=t.question, answer=t.answer) for t in history)
 
 
 class ChatRequest(BaseModel):
@@ -83,6 +102,11 @@ class ChatResponse(BaseModel):
     used_record: bool
     # A step for the person to confirm. Nothing has been saved or booked.
     action: steps.Action | None
+
+
+class DoctorPageRequest(BaseModel):
+    history: list[EarlierTurn] = Field(min_length=1, max_length=20)
+    language: Literal["ar", "en"]
 
 
 class LabPhoto(BaseModel):
@@ -143,15 +167,9 @@ def read_lab_photo(
     paper. Neither the photo nor the results are stored."""
     _check_rate_limit(patient.id)
     user_id = patient.id
-    try:
+    with _ai_errors():
         count_question(db, user_id)
         report = lab_photo.read(payload.image)
-    except AILimitReachedError:
-        raise AppError(429, "DAILY_LIMIT", "No more questions today.") from None
-    except AIGatewayError:
-        raise AppError(
-            503, "ASSISTANT_UNAVAILABLE", "The assistant is not available."
-        ) from None
     audit.log(
         db,
         actor_id=user_id,
@@ -161,6 +179,27 @@ def read_lab_photo(
     )
     db.commit()
     return report
+
+
+@router.post("/assistant/doctor-page", response_model=doctor_page.DoctorPage)
+def write_doctor_page(
+    payload: DoctorPageRequest, patient: PatientOnly, db: DbSession
+) -> doctor_page.DoctorPage:
+    """Allowed: patient. Notes from this conversation to take to a doctor. The
+    browser adds the record. Nothing is stored."""
+    _check_rate_limit(patient.id)
+    user_id, name = patient.id, patient.full_name
+    with _ai_errors():
+        count_question(db, user_id)
+        page = doctor_page.write(_turns(payload.history), payload.language, (name,))
+    audit.log(
+        db,
+        actor_id=user_id,
+        action="assistant.doctor_page",
+        resource_type="assistant",
+    )
+    db.commit()
+    return page
 
 
 @router.post("/assistant/chat", response_model=ChatResponse)
@@ -176,9 +215,7 @@ def chat(payload: ChatRequest, user: CurrentUser, db: DbSession) -> ChatResponse
         names=(user.full_name,),
         read_record=(lambda: record.read(db, user_id)) if is_patient else None,
         can_act=is_patient,
-        history=tuple(
-            Turn(question=turn.question, answer=turn.answer) for turn in payload.history
-        ),
+        history=_turns(payload.history),
     )
     result, action = steps.prepare(db, result, payload.question)
     detail: str = result.outcome

@@ -27,6 +27,8 @@ export type Drug = Schemas["DrugOut"];
 export type Finding = Schemas["Finding"];
 export type InteractionResult = Schemas["InteractionResult"];
 export type AssistantReply = Schemas["ChatResponse"];
+/** What the assistant wrote for the doctor. */
+export type DoctorNotes = Schemas["DoctorPage"];
 export type LabReport = Schemas["LabReport"];
 export type LabRow = Schemas["LabRow"];
 /** What the assistant prepared for one tap. */
