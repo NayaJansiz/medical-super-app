@@ -7,7 +7,7 @@ term can find the wrong page, never add a claim to the answer.
 import re
 from pathlib import Path
 
-from app.ai import conversation, gateway
+from app.ai import actions, conversation, gateway
 from app.ai.errors import AIProviderError, AIUnavailableError
 from app.ai.schemas import AIRequest, Message
 
@@ -34,9 +34,15 @@ _NUMBERING = re.compile(r"^\s*(?:\d+[.)]|[-*])\s*")
 
 
 def read_terms(reply: str) -> list[str]:
-    """The terms in a reply, or none when the question is not about health."""
+    """The terms in a reply, or none when the question is not about health.
+
+    A step to prepare (actions.py) is the only item in the list.
+    """
     if len(reply) > MAX_REPLY_CHARS:
         raise AIProviderError("the reply is not a list of search terms")
+    first = reply.strip().split("\n")[0].strip()
+    if first.lower().startswith(actions.PREFIX):
+        return [first]
     terms = [
         _NUMBERING.sub("", part).strip(" .\"'") for part in re.split(r"[,\n]", reply)
     ]
@@ -44,12 +50,17 @@ def read_terms(reply: str) -> list[str]:
 
 
 def find(
-    question: str, timeout: float, history: tuple[conversation.Turn, ...] = ()
+    question: str,
+    timeout: float,
+    history: tuple[conversation.Turn, ...] = (),
+    can_act: bool = False,
 ) -> list[str]:
     """Ask the model. Raises an AIGatewayError when there is no usable reply."""
     data = conversation.clean(question)
     earlier = conversation.as_block(history)
     system = PROMPT_PATH.read_text("utf-8") + (WITH_HISTORY if history else "")
+    if can_act:
+        system += actions.WITH_ACTIONS
     response = gateway.complete(
         AIRequest(
             task=TASK,

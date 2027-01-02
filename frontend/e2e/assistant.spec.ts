@@ -10,7 +10,8 @@ test("the assistant in Arabic: every example is answered, an emergency comes fir
   await page.getByRole("link", { name: ar.assistant.open }).click();
   const box = page.getByLabel(ar.assistant.question);
 
-  for (const question of Object.values(ar.assistant.example)) {
+  const { fever, sleep, throat } = ar.assistant.example;
+  for (const question of [fever, sleep, throat]) {
     await page.getByRole("button", { name: question }).click();
     await expect(page.getByRole("heading", { name: question })).toBeVisible();
     await expect(page.getByText(ar.common.unverified)).toBeVisible();
@@ -61,4 +62,21 @@ test("the patient lets the assistant use their record, and it says so", async ({
   await page.getByRole("button", { name: question }).click();
   await expect(page.getByRole("heading", { name: question })).toBeVisible();
   await expect(page.getByText(ar.assistant.record.used)).toHaveCount(0);
+});
+
+test("the assistant prepares a reading, and one tap saves it", async ({
+  browser,
+}) => {
+  const page = await signIn(browser, "patient");
+  await page.goto("/assistant");
+  // Sugar, because readings.spec.ts needs its blood pressure to be the newest.
+  await page.getByLabel(ar.assistant.question).fill("سجل سكري ١١٠");
+  await page.getByRole("button", { name: ar.assistant.ask }).click();
+  await page.getByRole("button", { name: ar.assistant.step.save }).click();
+  await expect(page.getByText(ar.readings.saved)).toBeVisible();
+
+  await page.getByLabel(ar.assistant.question).fill("افتح بطاقتي");
+  await page.getByRole("button", { name: ar.assistant.ask }).click();
+  await page.getByRole("link", { name: ar.assistant.step.card }).click();
+  await expect(page).toHaveURL(/\/card$/);
 });

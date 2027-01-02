@@ -29,6 +29,7 @@ const answered: AssistantReply = {
   unverified: true,
   emergency_categories: [],
   used_record: false,
+  action: null,
 };
 const escalated: AssistantReply = {
   outcome: "escalated",
@@ -38,6 +39,7 @@ const escalated: AssistantReply = {
   unverified: true,
   emergency_categories: ["chest_pain"],
   used_record: false,
+  action: null,
 };
 
 async function ask(text: string) {
@@ -323,4 +325,119 @@ test("a doctor has no such choice", async () => {
   renderApp("/assistant");
   await screen.findByLabelText("Your question");
   expect(screen.queryByRole("switch")).toBeNull();
+});
+
+const step = (action: AssistantReply["action"]): AssistantReply => ({
+  ...answered,
+  outcome: "action",
+  text: "Is this right?\n\nIn an emergency, call.",
+  citations: [],
+  action,
+});
+const READINGS = "POST /patients/me/readings";
+const pressure = (value: number) =>
+  step({ type: "save_reading", kind: "blood_pressure", value, diastolic: 100 });
+
+test("a reading is saved only after the tap, and a dangerous one gets advice", async () => {
+  const server = fakeServer({
+    ...signedIn,
+    [CHAT]: { status: 200, body: pressure(190) },
+    [READINGS]: {
+      status: 201,
+      body: {
+        id: "r1",
+        kind: "blood_pressure",
+        value: 190,
+        diastolic: 100,
+        measured_at: new Date().toISOString(),
+        flag: "pressure_very_high",
+      },
+    },
+  });
+  renderApp("/assistant");
+  await ask("save my pressure 190 over 100");
+  expect(await screen.findByText("190/100")).toBeVisible();
+  const saved = () => server.calls.filter((call) => call.key === READINGS);
+  expect(saved()).toHaveLength(0);
+  await userEvent.click(screen.getByRole("button", { name: "Yes, save it" }));
+  expect(await screen.findByText("Reading saved.")).toBeVisible();
+  expect(screen.getByText(/emergency department now/)).toBeVisible();
+  expect(saved()).toHaveLength(1);
+  expect(saved()[0].body).toMatchObject({ value: 190, diastolic: 100 });
+  expect(screen.queryByRole("button", { name: "Yes, save it" })).toBeNull();
+});
+
+test("after a correction only the new number can be saved", async () => {
+  const server = fakeServer({
+    ...signedIn,
+    [CHAT]: { status: 200, body: pressure(135) },
+  });
+  renderApp("/assistant");
+  await ask("save 135/100");
+  await screen.findByText("135/100");
+  server.replies[CHAT] = { status: 200, body: pressure(145) };
+  await ask("no, 145");
+  await screen.findByText("145/100");
+  expect(screen.getAllByRole("button", { name: "Yes, save it" })).toHaveLength(
+    1,
+  );
+});
+
+test("a patient without a profile is sent to make one", async () => {
+  fakeServer({
+    ...signedIn,
+    [CHAT]: { status: 200, body: pressure(135) },
+    [READINGS]: failed(409, "PROFILE_REQUIRED"),
+  });
+  renderApp("/assistant");
+  await ask("save 135/100");
+  await userEvent.click(
+    await screen.findByRole("button", { name: "Yes, save it" }),
+  );
+  expect(
+    await screen.findByRole("link", { name: "Open my profile" }),
+  ).toHaveAttribute("href", "/profile");
+});
+
+test("a free time is booked with one tap", async () => {
+  const visit = (slot_id: string, doctor_name: string) => ({
+    slot_id,
+    doctor_name,
+    specialty: "Cardiology",
+    starts_at: new Date(Date.now() + 86_400_000).toISOString(),
+  });
+  const server = fakeServer({
+    ...signedIn,
+    [CHAT]: {
+      status: 200,
+      body: step({
+        type: "book_visit",
+        visits: [visit("s1", "Samer"), visit("s2", "Lina")],
+      }),
+    },
+    "POST /appointments": { status: 201, body: { id: "a1", slot_id: "s2" } },
+  });
+  renderApp("/assistant");
+  await ask("book me a heart doctor");
+  await screen.findByText("Lina");
+  await userEvent.click(
+    screen.getAllByRole("button", { name: /^Ask for|^Request/ })[1],
+  );
+  expect(
+    await screen.findByRole("link", { name: "Open my visits" }),
+  ).toBeVisible();
+  expect(screen.queryByText("Samer")).toBeNull();
+  expect(server.calls[server.calls.length - 1].body).toEqual({ slot_id: "s2" });
+});
+
+test("it opens the health card", async () => {
+  fakeServer({
+    ...signedIn,
+    [CHAT]: { status: 200, body: step({ type: "open_page", page: "card" }) },
+  });
+  renderApp("/assistant");
+  await ask("show my card");
+  expect(
+    await screen.findByRole("link", { name: "Open my health card" }),
+  ).toHaveAttribute("href", "/card");
 });

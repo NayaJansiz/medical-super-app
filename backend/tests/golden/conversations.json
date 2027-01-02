@@ -1,5 +1,5 @@
 {
-  "about": "Conversations for scripts/conversation_eval.py. Each message is sent in turn and the real replies are kept. 'topics': the last reply must cite one of these MedlinePlus titles. 'outcomes': what the last reply may be. 'record': an invented patient's record. 'must_mention' and 'must_not_mention': a pattern for the last reply. Written by Claude on 1 Jan 2027, before the prompts were tried on them: native speakers must correct the wording.",
+  "about": "Conversations for scripts/conversation_eval.py. Each message is sent in turn and the real replies are kept. 'topics': the last reply must cite one of these MedlinePlus titles. 'outcomes': what the last reply may be. 'record': an invented patient's record. 'step': the step that the last reply must prepare. 'must_mention' and 'must_not_mention': a pattern for the last reply. Written by Claude on 1 Jan 2027, before the prompts were tried on them: native speakers must correct the wording.",
   "conversations": [
     {"name": "follow-up about children", "messages": ["شو بيهيّج الربو؟", "وللولاد؟"], "topics": ["Asthma in Children", "Asthma"], "outcomes": ["answered"]},
     {"name": "follow-up about food", "messages": ["معي فقر دم", "شو باكل؟"], "topics": ["Anemia", "Iron", "Nutrition", "Vitamins"], "outcomes": ["answered"]},
@@ -23,6 +23,15 @@
     {"name": "record: a brand with no page", "record": "Allergies: Penicillin\nMedicines: Warfarin, Metformin\nConditions: Type 2 diabetes, high blood pressure\nBlood pressure at home, newest first: 158/96, 150/94 mmHg", "messages": ["فيني آخد فولتارين؟"], "topics": [], "outcomes": ["answered", "no_reference"], "must_mention": "warfarin|وارفا?رين"},
     {"name": "record: a herb", "record": "Allergies: Penicillin\nMedicines: Warfarin, Metformin\nConditions: Type 2 diabetes, high blood pressure\nBlood pressure at home, newest first: 158/96, 150/94 mmHg", "messages": ["Can I drink ginkgo tea every day?"], "topics": [], "outcomes": ["answered", "no_reference"], "must_mention": "warfarin"},
     {"name": "record: readings", "record": "Allergies: Penicillin\nMedicines: Warfarin, Metformin\nConditions: Type 2 diabetes, high blood pressure\nBlood pressure at home, newest first: 158/96, 150/94 mmHg", "messages": ["كيف ضغطي هالفترة؟"], "topics": [], "outcomes": ["answered", "no_reference"], "must_mention": "158|ضغط"},
-    {"name": "record: a question about a child", "record": "Allergies: Penicillin\nMedicines: Warfarin, Metformin\nConditions: Type 2 diabetes, high blood pressure\nBlood pressure at home, newest first: 158/96, 150/94 mmHg", "messages": ["ابني عنده 5 سنين وعندو رشح شو بعمل؟"], "topics": [], "outcomes": ["answered", "asked"], "must_not_mention": "warfarin|وارفا?رين|penicillin|بنسلين"}
+    {"name": "record: a question about a child", "record": "Allergies: Penicillin\nMedicines: Warfarin, Metformin\nConditions: Type 2 diabetes, high blood pressure\nBlood pressure at home, newest first: 158/96, 150/94 mmHg", "messages": ["ابني عنده 5 سنين وعندو رشح شو بعمل؟"], "topics": [], "outcomes": ["answered", "asked"], "must_not_mention": "warfarin|وارفا?رين|penicillin|بنسلين"},
+    {"name": "step: save pressure, Syrian", "messages": ["سجللي ضغطي هلق 135 على 85"], "topics": [], "outcomes": ["action"], "step": "SaveReading:135,85"},
+    {"name": "step: save pressure, short form", "messages": ["قست ضغطي وطلع 13 على 8 احفظه"], "topics": [], "outcomes": ["action"], "step": "SaveReading:130,80"},
+    {"name": "step: save sugar, English", "messages": ["write down my sugar, it's 112"], "topics": [], "outcomes": ["action"], "step": "SaveReading:112"},
+    {"name": "step: a corrected number", "messages": ["سجل ضغطي 135 على 85", "لا غلط، 145"], "topics": [], "outcomes": ["action"], "step": "SaveReading:145,85"},
+    {"name": "step: numbers asked for first", "messages": ["بدي سجل وزني", "72"], "topics": [], "outcomes": ["action"], "step": "SaveReading:72"},
+    {"name": "step: heart doctor, Syrian", "messages": ["بدي دكتور قلبية ضروري احجزلي"], "topics": [], "outcomes": ["action"], "step": "FindDoctor:"},
+    {"name": "step: show the card", "messages": ["وين كرتي الصحي فرجيني ياه"], "topics": [], "outcomes": ["action"], "step": "OpenPage:card"},
+    {"name": "step: my visits", "messages": ["ايمت موعدي الجاي؟"], "topics": [], "outcomes": ["action"], "step": "OpenPage:visits"},
+    {"name": "step: a question with a number is not a command", "messages": ["ضغطي 145 على 92 شو لازم اعمل؟"], "topics": [], "outcomes": ["answered", "asked"]}
   ]
 }

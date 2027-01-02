@@ -222,3 +222,25 @@ def list_open_slots(db: Session, doctor_id: uuid.UUID) -> list[SlotOut]:
     future = [s for s in slots if as_utc(s.starts_at) > now]
     booked = booked_slot_ids(db, [s.id for s in future])
     return [_slot_out(s) for s in future if s.id not in booked]
+
+
+def next_open_slots(
+    db: Session, doctor_ids: list[uuid.UUID], limit: int
+) -> list[SlotOut]:
+    """The soonest free slots of these doctors together."""
+    slots = db.scalars(
+        select(AvailabilitySlot)
+        .where(
+            AvailabilitySlot.doctor_id.in_(doctor_ids),
+            AvailabilitySlot.starts_at > utcnow(),
+            ~select(Appointment.id)
+            .where(
+                Appointment.slot_id == AvailabilitySlot.id,
+                Appointment.status != AppointmentStatus.CANCELLED.value,
+            )
+            .exists(),
+        )
+        .order_by(AvailabilitySlot.starts_at, AvailabilitySlot.id)
+        .limit(limit)
+    ).all()
+    return [_slot_out(slot) for slot in slots]

@@ -90,12 +90,13 @@ def make_user(engine: Engine) -> MakeUser:
         email: str | None = None,
         password: str = PASSWORD,
         is_active: bool = True,
+        full_name: str | None = None,
     ) -> User:
         with Session(engine) as session:
             user = User(
                 email=email or f"{role}@test.example",
                 password_hash=hash_password(password),
-                full_name=f"Test {role}",
+                full_name=full_name or f"Test {role}",
                 role=role,
                 is_active=is_active,
                 is_synthetic=True,

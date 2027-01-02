@@ -381,6 +381,8 @@
     "looking": "Looking for an answer...",
     "examples": "You could ask",
     "example": {
+      "pressure": "Save my blood pressure: 125 over 80",
+      "doctor": "Find me a free doctor",
       "fever": "What helps with a fever?",
       "sleep": "How can I sleep better?",
       "throat": "What can I do for a sore throat?"
@@ -391,6 +393,13 @@
       "used": "Used your record",
       "noProfile": "Fill in your health profile first, then turn this on.",
       "openProfile": "Open my profile"
+    },
+    "step": {
+      "save": "Yes, save it",
+      "book": "Book",
+      "allTimes": "See all doctors",
+      "visits": "Open my visits",
+      "card": "Open my health card"
     },
     "answers": "Conversation",
     "continue": "Answer or ask more",

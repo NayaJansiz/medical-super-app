@@ -8,6 +8,8 @@ Order of work (SAFETY_RULES.md):
 4. Find references: a model names the topic in English (search_terms.py) and a
    word search finds the MedlinePlus pages. The mock uses a small demo corpus.
    None found -> "I don't know", and the model is not asked for an answer.
+   The same reply may name a step that the person asked for, such as saving a
+   reading. It is only prepared (actions.py): the person confirms it.
 5. Build the request: versioned system prompt, numbered references, and any
    untrusted documents inside a delimited data block.
 6. Call the model through the gateway (kill switch and timeout apply; all
@@ -31,7 +33,14 @@ from typing import Literal
 
 from pydantic import BaseModel
 
-from app.ai import conversation, emergency_check, gateway, health_topics, search_terms
+from app.ai import (
+    actions,
+    conversation,
+    emergency_check,
+    gateway,
+    health_topics,
+    search_terms,
+)
 from app.ai.conversation import Turn
 from app.ai.errors import AIGatewayError, AILimitReachedError
 from app.ai.output_filter import (
@@ -78,6 +87,7 @@ Outcome = Literal[
     "escalated",
     "answered",
     "asked",
+    "action",
     "small_talk",
     "no_reference",
     "blocked",
@@ -131,6 +141,27 @@ SMALL_TALK_TEXT = {
     "en": "I'm here whenever you want to ask about your health.",
     "ar": "أهلًا بك. أنا هنا متى أردت أن تسأل عن صحتك.",
 }
+ACTION_TEXT = {
+    "reading": {
+        "en": "Is this right? I save it only when you tap.",
+        "ar": "هل هذا صحيح؟ لن أحفظه إلا إذا ضغطت.",
+    },
+    "numbers": {
+        "en": (
+            "Which numbers should I save? I use mmHg for blood pressure, mg/dL "
+            "for blood sugar and kg for weight."
+        ),
+        "ar": (
+            "ما الأرقام التي تريد حفظها؟ الضغط بالملم زئبق، والسكر بوحدة mg/dL، "
+            "والوزن بالكيلوغرام."
+        ),
+    },
+    "doctor": {
+        "en": "These are the next free times. I book only when you tap.",
+        "ar": "هذه أقرب الأوقات المتاحة. لن أحجز إلا إذا ضغطت.",
+    },
+    "page": {"en": "Here it is.", "ar": "تفضل."},
+}
 BLOCKED_TEXT = {
     "en": (
         "I can't give a safe answer to this. I can't confirm doses or give a "
@@ -169,6 +200,8 @@ class AssistantAnswer(BaseModel):
     emergency_categories: list[str] = []
     model_called: bool = False
     used_record: bool = False
+    # Only prepared. The person confirms it on the screen.
+    wanted: actions.Wanted | None = None
     blocked_reason: str | None = None
     prompt_version: str = PROMPT_VERSION
 
@@ -272,21 +305,53 @@ def _not_answered(outcome: Outcome, text: str, language: str) -> AssistantAnswer
     )
 
 
+def ask_numbers(language: str) -> AssistantAnswer:
+    return _not_answered("asked", ACTION_TEXT["numbers"][language], language)
+
+
+def _prepared(
+    command: str, text: str, history: tuple[Turn, ...], language: str
+) -> AssistantAnswer:
+    said = (text, *(turn.question for turn in history))
+    wanted = actions.read(command, said)
+    if isinstance(wanted, actions.SaveReading):
+        if not wanted.numbers:
+            return ask_numbers(language)
+        reply = ACTION_TEXT["reading"]
+    elif isinstance(wanted, actions.FindDoctor):
+        reply = ACTION_TEXT["doctor"]
+    else:
+        reply = ACTION_TEXT["page"]
+    return _not_answered("action", reply[language], language).model_copy(
+        update={"wanted": wanted}
+    )
+
+
 def _find_references(
-    text: str, private_text: str, timeout: float, history: tuple[Turn, ...]
+    text: str,
+    private_text: str,
+    timeout: float,
+    history: tuple[Turn, ...],
+    can_act: bool,
 ) -> tuple[list[Reference], str] | AssistantAnswer:
     """The references, and what the question is about in English.
 
     Or a fixed reply, when the message gives nothing to look up.
     """
+    language = conversation.language_of(text, history)
     if not gateway.is_live():
+        command = actions.demo(text) if can_act else ""
+        if command:
+            return _prepared(command, text, history, language)
         # "and for children?" has no keyword of its own.
         earlier = (retrieve(turn.question) for turn in reversed(history))
         return retrieve(text) or next(filter(None, earlier), []), ""
-    terms = search_terms.find(private_text, timeout, history)
-    language = conversation.language_of(text, history)
+    terms = search_terms.find(private_text, timeout, history, can_act)
     first = terms[0].lower() if len(terms) == 1 else ""
-    if not terms:
+    is_step = first.startswith(actions.PREFIX)
+    if is_step and can_act:
+        return _prepared(first, text, history, language)
+    if is_step or not terms:
         return _not_answered("no_reference", OFF_TOPIC_TEXT[language], language)
     if first == search_terms.HELLO:
         return AssistantAnswer(
@@ -355,6 +420,7 @@ def answer(
     names: tuple[str, ...] = (),
     history: tuple[Turn, ...] = (),
     read_record: Callable[[], str] | None = None,
+    can_act: bool = False,
 ) -> AssistantAnswer:
     """Answer a question safely. See the module docstring for the order.
 
@@ -364,6 +430,7 @@ def answer(
     `history`: the earlier turns, oldest first (conversation.py).
     `read_record`: returns the signed-in patient's own record, or "". It is called
     only when a question is about to be answered.
+    `can_act`: the person may also ask for the steps in actions.py.
     """
     text = question.strip()
     if not text:
@@ -387,7 +454,9 @@ def answer(
                 escalation((emergency_check.category(verdict),), language)
             )
 
-        found = _find_references(text, private_text, budget * SEARCH_SHARE, earlier)
+        found = _find_references(
+            text, private_text, budget * SEARCH_SHARE, earlier, can_act
+        )
         if isinstance(found, AssistantAnswer):
             return found
         references, meaning = found

@@ -1,6 +1,6 @@
 # STATE (the baton). Update at the end of every batch.
 
-Last updated: Fri 1 Jan 2027 · 1280 backend tests pass · 147 frontend tests · 8 browser tests in Arabic · migration head: 0014 · live on Render, deployed by hand.
+Last updated: Fri 1 Jan 2027 · 1314 backend tests pass · 152 frontend tests · 9 browser tests in Arabic · migration head: 0014 · live on Render, deployed by hand.
 Schedule: `handoff/MASTER_PLAN.md`. Nothing is cut.
 Rule: nothing on this board is done until it is merged to `main` and green in CI.
 
@@ -20,14 +20,15 @@ Rule: nothing on this board is done until it is merged to `main` and green in CI
 | R2 | Real health topics in the assistant. No migration and no new setting. Needs native Syrian speakers to correct the questions in `retrieval_questions.json`, and a clinician (DEC7) |
 | R4 | The assistant remembers the conversation and asks back. No migration, no new setting |
 | R5 | The assistant uses the patient's own record when they turn it on. Migration 0014, one new empty table. Still to do: the last check on the real model, see PR |
-| R6 to R9 | To do, in this order (Naya, 1 Jan) |
+| R6 | The assistant prepares a reading, a visit or a page, and the patient taps to confirm. No migration, no new setting. Still to do: the check on the real model, see PR |
+| R7 to R9 | To do, in this order (Naya, 1 Jan) |
 | B7a | To do, first in v0.2 (Naya, 28 Dec) |
 | F5, F6, F7 and the rest of v0.2 | To do, after those |
 
 Also merged on 26 Dec, outside the plan: open sign-up on the demo (PR 60), "doctor" as a choice at sign-up (PR 61), `DEMO_MEDICINES` to load the invented medicines (PR 62).
 
 ## Next batch
-Lane A: R6, the assistant does things, and the person confirms each one.
+Lane A: R7, the assistant explains a photo of a lab report.
 Lane B: B7a files.
 Say in the session log which one you took, so two people do not build the same batch.
 
@@ -41,7 +42,7 @@ Lab, education, dashboard and CSV import are built (B1 to B3); fields as in `doc
 - Import: multipart field `file`; `dry_run` is a QUERY parameter (`?dry_run=false` to save). CSV columns: brand, active_ingredient, strength, form, source (required); manufacturer, indications, contraindications, dose_guidance (optional). Row numbers count the header as row 1.
 
 ## Session log (newest first)
-2027-01-01 claude R2, R4, R5
+2027-01-01 claude R2, R4, R5, R6
 2026-12-28 claude R1b, HC1, HC2, HC3, B6b-1
 2026-12-26 claude open sign-up, doctor sign-up, DEMO_MEDICINES, plan and this file brought up to date
 2026-12-26 claude F0a, F0b, F1, F2a, F2b, Q1a, F3, F4, O1a (without Sentry), D2a (not switched on), R1a

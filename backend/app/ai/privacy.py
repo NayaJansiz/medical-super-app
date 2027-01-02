@@ -13,7 +13,7 @@ import re
 
 from app.ai.text import normalize
 
-_DIGITS = str.maketrans("٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹", "01234567890123456789")
+DIGITS = str.maketrans("٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹", "01234567890123456789")
 # Invisible direction marks can sit inside a copied phone number.
 _INVISIBLE = re.compile(r"[\u200b-\u200f\u202a-\u202e\u2066-\u2069\ufeff]")
 
@@ -65,7 +65,7 @@ def _without_names(text: str, names: tuple[str, ...]) -> str:
 
 def redact(text: str, names: tuple[str, ...] = ()) -> str:
     """The text without personal details. `names`: the signed-in user's own."""
-    value = _INVISIBLE.sub("", text).translate(_DIGITS)
+    value = _INVISIBLE.sub("", text).translate(DIGITS)
     value = _LINK.sub("[link]", value)
     value = _EMAIL.sub("[email]", value)
     value = _DATE.sub("[date]", value)

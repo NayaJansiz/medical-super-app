@@ -367,6 +367,28 @@
         "title": "Body_import_drugs_api_v1_admin_drugs_import_post",
         "type": "object"
       },
+      "BookVisit": {
+        "properties": {
+          "type": {
+            "const": "book_visit",
+            "default": "book_visit",
+            "title": "Type",
+            "type": "string"
+          },
+          "visits": {
+            "items": {
+              "$ref": "#/components/schemas/FreeVisit"
+            },
+            "title": "Visits",
+            "type": "array"
+          }
+        },
+        "required": [
+          "visits"
+        ],
+        "title": "BookVisit",
+        "type": "object"
+      },
       "CardOpen": {
         "properties": {
           "token": {
@@ -481,6 +503,35 @@
       },
       "ChatResponse": {
         "properties": {
+          "action": {
+            "anyOf": [
+              {
+                "discriminator": {
+                  "mapping": {
+                    "book_visit": "#/components/schemas/BookVisit",
+                    "open_page": "#/components/schemas/OpenPage",
+                    "save_reading": "#/components/schemas/SaveReading"
+                  },
+                  "propertyName": "type"
+                },
+                "oneOf": [
+                  {
+                    "$ref": "#/components/schemas/SaveReading"
+                  },
+                  {
+                    "$ref": "#/components/schemas/BookVisit"
+                  },
+                  {
+                    "$ref": "#/components/schemas/OpenPage"
+                  }
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Action"
+          },
           "citations": {
             "items": {
               "$ref": "#/components/schemas/Citation"
@@ -523,7 +574,8 @@
           "citations",
           "unverified",
           "emergency_categories",
-          "used_record"
+          "used_record",
+          "action"
         ],
         "title": "ChatResponse",
         "type": "object"
@@ -1049,6 +1101,43 @@
         ],
         "title": "Flag",
         "type": "string"
+      },
+      "FreeVisit": {
+        "properties": {
+          "doctor_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Doctor Name"
+          },
+          "slot_id": {
+            "format": "uuid",
+            "title": "Slot Id",
+            "type": "string"
+          },
+          "specialty": {
+            "title": "Specialty",
+            "type": "string"
+          },
+          "starts_at": {
+            "format": "date-time",
+            "title": "Starts At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "slot_id",
+          "starts_at",
+          "doctor_name",
+          "specialty"
+        ],
+        "title": "FreeVisit",
+        "type": "object"
       },
       "HTTPValidationError": {
         "properties": {
@@ -1652,6 +1741,30 @@
           "token"
         ],
         "title": "NewCardShareOut",
+        "type": "object"
+      },
+      "OpenPage": {
+        "properties": {
+          "page": {
+            "enum": [
+              "card",
+              "readings",
+              "visits"
+            ],
+            "title": "Page",
+            "type": "string"
+          },
+          "type": {
+            "const": "open_page",
+            "default": "open_page",
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "page"
+        ],
+        "title": "OpenPage",
         "type": "object"
       },
       "PatientDashboard": {
@@ -2502,6 +2615,41 @@
           "message"
         ],
         "title": "RowError",
+        "type": "object"
+      },
+      "SaveReading": {
+        "properties": {
+          "diastolic": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Diastolic"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/Kind"
+          },
+          "type": {
+            "const": "save_reading",
+            "default": "save_reading",
+            "title": "Type",
+            "type": "string"
+          },
+          "value": {
+            "title": "Value",
+            "type": "number"
+          }
+        },
+        "required": [
+          "kind",
+          "value",
+          "diastolic"
+        ],
+        "title": "SaveReading",
         "type": "object"
       },
       "ServedQuestion": {
